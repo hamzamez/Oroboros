@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl1faf23f103178546___byte = []byte{120}
+var oroGentbl1faf23f103178546___byte = [1]byte{120}
 
 func GenMain() {
 	v1 := (new([]int))
@@ -596,7 +596,7 @@ func GenMain() {
 							} else {
 								var v791 []byte
 								if ((v710 % 100) == 9) {
-									v793 := oroGentbl1faf23f103178546___byte
+									v793 := oroGentbl1faf23f103178546___byte[:]
 									v791 = v793
 								} else {
 									v799 := []byte{byte((48 + (v710 % 10)))}

@@ -6,7 +6,7 @@ import "fmt"
 import "math/bits"
 import "strconv"
 
-var oroGentbl2b532106304da6cc___byte = []byte{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
+var oroGentbl2b532106304da6cc___byte = [12]byte{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
 
 func GenIntGcd(v0 int, v1 int) int {
 	var v3 int = v0
@@ -240,7 +240,7 @@ func GenResiduePart(v0 int) int {
 			v2 = 0
 			break
 		}
-		v11 := oroGentbl2b532106304da6cc___byte
+		v11 := oroGentbl2b532106304da6cc___byte[:]
 		v12 := int(v11[v3])
 		v14 := ((v12 < v0) && (v0 == ((v0 / v12) * v12)))
 		if v14 {
@@ -370,9 +370,9 @@ func GenResiduePrime(v0 int) bool {
 			v2 = 0
 			break
 		}
-		v11 := oroGentbl2b532106304da6cc___byte
+		v11 := oroGentbl2b532106304da6cc___byte[:]
 		if ((v0 % int(v11[v3])) == 0) {
-			v17 := oroGentbl2b532106304da6cc___byte
+			v17 := oroGentbl2b532106304da6cc___byte[:]
 			v2 = int(v17[v3])
 			break
 		}
@@ -400,7 +400,7 @@ func GenResiduePrime(v0 int) bool {
 			v63 = true
 			break
 		}
-		v72 := oroGentbl2b532106304da6cc___byte
+		v72 := oroGentbl2b532106304da6cc___byte[:]
 		if (GenResiduePasses(int(v72[v64]), v44, v45, v0)) {
 			continue
 		}

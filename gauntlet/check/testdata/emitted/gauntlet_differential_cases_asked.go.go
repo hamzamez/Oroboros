@@ -4,12 +4,12 @@ package gauntlet
 
 import "math/bits"
 
-var oroGentbl22c25fac00cc283c___int = []int{0, 12345678901234567, 9223372036854775807, 4611686018427387904, 1103515245}
+var oroGentbl22c25fac00cc283c___int = [5]int{0, 12345678901234567, 9223372036854775807, 4611686018427387904, 1103515245}
 
 func GenRun(v0 int) int {
-	v1 := oroGentbl22c25fac00cc283c___int
+	v1 := oroGentbl22c25fac00cc283c___int[:]
 	v2 := v1[v0]
-	v5 := oroGentbl22c25fac00cc283c___int
+	v5 := oroGentbl22c25fac00cc283c___int[:]
 	v6 := v5[(4 - v0)]
 	v8 := (v0 + 20)
 	var v11 int = v2

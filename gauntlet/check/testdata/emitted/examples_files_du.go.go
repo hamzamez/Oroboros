@@ -2,12 +2,14 @@
 
 package gauntlet
 
+import "bytes"
 import "fmt"
 import "io/fs"
 import "os"
 import "strconv"
 import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -57,8 +59,8 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl2bdc501809c3b030___byte = []byte{47}
-var oroGentbl72f46b3a68f7d19c___byte = []byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
+var oroGentbl2bdc501809c3b030___byte = [1]byte{47}
+var oroGentbl72f46b3a68f7d19c___byte = [157]byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
 
 func GenMain() {
 	v0 := (os.Args)
@@ -194,7 +196,8 @@ func GenMain() {
 				v288 := ([]byte((v238[v256].Name())))
 				var v290 string
 				if (utf8.Valid(v288)) {
-					v290 = (string(v288))
+					v291 := (unsafe.String(unsafe.SliceData(v288), len(v288)))
+					v290 = v291
 				} else {
 					v290 = ""
 				}
@@ -269,7 +272,7 @@ func GenMain() {
 												v456 = false
 												break
 											}
-											v470 := oroGentbl72f46b3a68f7d19c___byte
+											v470 := oroGentbl72f46b3a68f7d19c___byte[:]
 											if (int(v470[v457]) == 32) {
 												if (v459 && (v458 == v421)) {
 													v456 = true
@@ -289,7 +292,7 @@ func GenMain() {
 													} else {
 														v505 = v495
 													}
-													v510 := oroGentbl72f46b3a68f7d19c___byte
+													v510 := oroGentbl72f46b3a68f7d19c___byte[:]
 													v492 = (v505 == int(v510[v457]))
 												} else {
 													v492 = false
@@ -706,7 +709,7 @@ func GenMain() {
 										v1139 = true
 										break
 									}
-									v1150 := oroGentbl2bdc501809c3b030___byte
+									v1150 := oroGentbl2bdc501809c3b030___byte[:]
 									if (!(int(v1090[(v1105 + v1140)]) == int(v1150[v1140]))) {
 										v1139 = false
 										break
@@ -730,192 +733,180 @@ func GenMain() {
 					}
 					continue
 				}
-				var v1186 int = 0
-				var v1187 int = 0
-				for ; ; v1186 = (v1186 + 1) {
-					if (v1186 >= len(v1107)) {
-						break
-					}
-					var v1206 int
-					if (int(v1107[v1186]) == 1) {
-						v1206 = (v1187 + 1)
-					} else {
-						v1206 = v1187
-					}
-					v1187 = v1206
-					continue
-				}
-				if (v1187 > 2147483638) {
+				v1184 := int(bytes.Count(v1107, []byte{byte(1)}))
+				if (v1184 > 2147483638) {
 					panic("split.cut: more pieces than a table holds on every target")
 				}
-				v1221 := (v1187 + 1)
-				v1222 := make([]string, v1221)
-				var v1225 int = 0
-				v1226 := v1222
-				for ; ; v1225 = (v1225 + 1) {
-					if (v1225 >= v1221) {
+				v1195 := (v1184 + 1)
+				v1196 := make([]string, v1195)
+				var v1199 int = 0
+				v1200 := v1196
+				for ; ; v1199 = (v1199 + 1) {
+					if (v1199 >= v1195) {
 						break
 					}
-					v1226[v1225] = ""
+					v1200[v1199] = ""
 					continue
 				}
-				var v1240 int = 0
-				var v1241 int = 0
-				var v1242 int = 0
-				v1243 := v1226
-				for ; ; v1240 = (v1240 + 1) {
-					if (v1240 >= v1091) {
-						var n1260 int = (v1091 - v1241)
-						v1260 := make([]byte, n1260)
-						for v1261 := 0; v1261 < n1260; v1261++ {
-							var e1260 int
-							e1260 = int(v1090[(v1241 + v1261)])
-							v1260[v1261] = byte(e1260)
+				var v1214 int = 0
+				var v1215 int = 0
+				var v1216 int = 0
+				v1217 := v1200
+				for ; ; v1214 = (v1214 + 1) {
+					if (v1214 >= v1091) {
+						var n1234 int = (v1091 - v1215)
+						v1234 := make([]byte, n1234)
+						for v1235 := 0; v1235 < n1234; v1235++ {
+							var e1234 int
+							e1234 = int(v1090[(v1215 + v1235)])
+							v1234[v1235] = byte(e1234)
 						}
-						var v1265 string
-						if (utf8.Valid(v1260)) {
-							v1265 = (string(v1260))
+						var v1239 string
+						if (utf8.Valid(v1234)) {
+							v1240 := (unsafe.String(unsafe.SliceData(v1234), len(v1234)))
+							v1239 = v1240
 						} else {
 							panic("a text cut inside a character")
 						}
-						v1243[v1242] = v1265
+						v1217[v1216] = v1239
 						break
 					}
-					if ((int(v1107[v1240]) == 1) && (v1240 <= (v1091 - 1))) {
-						var n1287 int = (v1240 - v1241)
-						v1287 := make([]byte, n1287)
-						for v1288 := 0; v1288 < n1287; v1288++ {
-							var e1287 int
-							e1287 = int(v1090[(v1241 + v1288)])
-							v1287[v1288] = byte(e1287)
+					if ((int(v1107[v1214]) == 1) && (v1214 <= (v1091 - 1))) {
+						var n1261 int = (v1214 - v1215)
+						v1261 := make([]byte, n1261)
+						for v1262 := 0; v1262 < n1261; v1262++ {
+							var e1261 int
+							e1261 = int(v1090[(v1215 + v1262)])
+							v1261[v1262] = byte(e1261)
 						}
-						var v1292 string
-						if (utf8.Valid(v1287)) {
-							v1292 = (string(v1287))
+						var v1266 string
+						if (utf8.Valid(v1261)) {
+							v1267 := (unsafe.String(unsafe.SliceData(v1261), len(v1261)))
+							v1266 = v1267
 						} else {
 							panic("a text cut inside a character")
 						}
-						v1243[v1242] = v1292
-						v1241, v1242 = (v1240 + 1), (v1242 + 1)
+						v1217[v1216] = v1266
+						v1215, v1216 = (v1214 + 1), (v1216 + 1)
 						continue
 					}
 					continue
 				}
-				v1085 = v1243
+				v1085 = v1217
 			}
 			v1081 = len(v1085)
 		}
-		v1309 := v55
-		var v1310 int = v57
+		v1283 := v55
+		var v1284 int = v57
 		for {
-			if ((v1310 <= v1081) || (v1310 < 1)) {
+			if ((v1284 <= v1081) || (v1284 < 1)) {
 				break
 			}
-			v1329 := (v1310 - 1)
-			fmt.Println((((strconv.Itoa(v1309[v1329])) + "\t") + v56[v1329]))
-			var v1340 []int
-			if (v1329 > 0) {
-				v1346 := v1309[(v1329 - 1)]
-				v1347 := v1309[v1329]
-				var v1351 int
-				if (v1347 >= (4611686018427387903 - v1346)) {
-					v1351 = 4611686018427387903
+			v1303 := (v1284 - 1)
+			fmt.Println((((strconv.Itoa(v1283[v1303])) + "\t") + v56[v1303]))
+			var v1314 []int
+			if (v1303 > 0) {
+				v1320 := v1283[(v1303 - 1)]
+				v1321 := v1283[v1303]
+				var v1325 int
+				if (v1321 >= (4611686018427387903 - v1320)) {
+					v1325 = 4611686018427387903
 				} else {
-					v1351 = (v1346 + v1347)
+					v1325 = (v1320 + v1321)
 				}
-				v1309[(v1329 - 1)] = v1351
-				v1340 = v1309
+				v1283[(v1303 - 1)] = v1325
+				v1314 = v1283
 			} else {
-				v1340 = v1309
+				v1314 = v1283
 			}
-			v1309, v1310 = v1340, v1329
+			v1283, v1284 = v1314, v1303
 			continue
 		}
 		if v240 {
-			if (v1310 < 32768) {
-				v56[v1310] = v178
-				var v1367 int = 0
-				var v1368 int = 0
-				for ; ; v1367 = (v1367 + 1) {
-					if (v1367 >= len(v758)) {
+			if (v1284 < 32768) {
+				v56[v1284] = v178
+				var v1341 int = 0
+				var v1342 int = 0
+				for ; ; v1341 = (v1341 + 1) {
+					if (v1341 >= len(v758)) {
 						break
 					}
-					v1381 := v759[v1367]
-					var v1385 int
-					if (v1381 >= (4611686018427387903 - v1368)) {
-						v1385 = 4611686018427387903
+					v1355 := v759[v1341]
+					var v1359 int
+					if (v1355 >= (4611686018427387903 - v1342)) {
+						v1359 = 4611686018427387903
 					} else {
-						v1385 = (v1368 + v1381)
+						v1359 = (v1342 + v1355)
 					}
-					v1368 = v1385
+					v1342 = v1359
 					continue
 				}
-				v1309[v1310] = v1368
-				v55, v57, v59, v60 = v1309, (v1310 + 1), v762, v763
+				v1283[v1284] = v1342
+				v55, v57, v59, v60 = v1283, (v1284 + 1), v762, v763
 				continue
 			}
-			v55, v57, v59, v60 = v1309, v1310, v762, v763
+			v55, v57, v59, v60 = v1283, v1284, v762, v763
 			continue
 		}
-		var v1402 string
+		var v1376 string
 		if (v760 == 0) {
-			v1402 = "there is none"
+			v1376 = "there is none"
 		} else {
-			var v1408 string
+			var v1382 string
 			if (v760 == 1) {
-				v1408 = "something is there already"
+				v1382 = "something is there already"
 			} else {
-				var v1414 string
+				var v1388 string
 				if (v760 == 2) {
-					v1414 = "not allowed"
+					v1388 = "not allowed"
 				} else {
-					var v1420 string
+					var v1394 string
 					if (v760 == 3) {
-						v1420 = "it is not of the kind that was asked for"
+						v1394 = "it is not of the kind that was asked for"
 					} else {
-						var v1426 string
+						var v1400 string
 						if (v760 == 4) {
-							v1426 = (oroGentext((fmt.Sprint(v761))))
+							v1400 = (oroGentext((fmt.Sprint(v761))))
 						} else {
-							v1426 = "this system keeps no such name"
+							v1400 = "this system keeps no such name"
 						}
-						v1420 = v1426
+						v1394 = v1400
 					}
-					v1414 = v1420
+					v1388 = v1394
 				}
-				v1408 = v1414
+				v1382 = v1388
 			}
-			v1402 = v1408
+			v1376 = v1382
 		}
-		v1434 := (os.Stderr)
-		fmt.Fprintln(v1434, ((("du: " + v178) + ": ") + v1402))
-		v55, v57, v58, v59, v60 = v1309, v1310, true, v762, v763
+		v1408 := (os.Stderr)
+		fmt.Fprintln(v1408, ((("du: " + v178) + ": ") + v1376))
+		v55, v57, v58, v59, v60 = v1283, v1284, true, v762, v763
 		continue
 	}
-	v1439 := v55
-	var v1440 int = v57
+	v1413 := v55
+	var v1414 int = v57
 	for {
-		if ((v1440 <= 0) || (v1440 < 1)) {
+		if ((v1414 <= 0) || (v1414 < 1)) {
 			break
 		}
-		v1457 := (v1440 - 1)
-		fmt.Println((((strconv.Itoa(v1439[v1457])) + "\t") + v56[v1457]))
-		var v1468 []int
-		if (v1457 > 0) {
-			v1474 := v1439[(v1457 - 1)]
-			v1475 := v1439[v1457]
-			var v1479 int
-			if (v1475 >= (4611686018427387903 - v1474)) {
-				v1479 = 4611686018427387903
+		v1431 := (v1414 - 1)
+		fmt.Println((((strconv.Itoa(v1413[v1431])) + "\t") + v56[v1431]))
+		var v1442 []int
+		if (v1431 > 0) {
+			v1448 := v1413[(v1431 - 1)]
+			v1449 := v1413[v1431]
+			var v1453 int
+			if (v1449 >= (4611686018427387903 - v1448)) {
+				v1453 = 4611686018427387903
 			} else {
-				v1479 = (v1474 + v1475)
+				v1453 = (v1448 + v1449)
 			}
-			v1439[(v1457 - 1)] = v1479
-			v1468 = v1439
+			v1413[(v1431 - 1)] = v1453
+			v1442 = v1413
 		} else {
-			v1468 = v1439
+			v1442 = v1413
 		}
-		v1439, v1440 = v1468, v1457
+		v1413, v1414 = v1442, v1431
 		continue
 	}
 	if v58 {

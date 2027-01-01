@@ -65,7 +65,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl25c398bf3faf9800___byte = []byte{120, 156, 3, 0, 0, 0, 0, 1}
+var oroGentbl25c398bf3faf9800___byte = [8]byte{120, 156, 3, 0, 0, 0, 0, 1}
 
 func GenMain() {
 	var v19c int
@@ -74,7 +74,7 @@ func GenMain() {
 	v3 := (v1 == 2)
 	var v4 int
 	if v3 {
-		v6 := oroGentbl25c398bf3faf9800___byte
+		v6 := oroGentbl25c398bf3faf9800___byte[:]
 		v7 := (bytes.NewReader(v6))
 		v8, v9 := zlib.NewReader(v7)
 		var v11 int

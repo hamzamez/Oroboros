@@ -6,7 +6,7 @@ import "math/bits"
 import "strconv"
 import "unsafe"
 
-var oroGentbl7a73afa1cd639d8___byte = []byte{0, 1, 0}
+var oroGentbl7a73afa1cd639d8___byte = [3]byte{0, 1, 0}
 
 func GenTable(v0 []byte) string {
 	v5 := make([]uint32, 256)
@@ -333,7 +333,7 @@ func GenTable(v0 []byte) string {
 			}
 			v578 := ((v550 * 3) + v566)
 			v581 := (v522[v566] - v482[v578])
-			v582 := oroGentbl7a73afa1cd639d8___byte
+			v582 := oroGentbl7a73afa1cd639d8___byte[:]
 			v583 := int(v582[v566])
 			if (v583 == 0) {
 				v592 := uint64(0)

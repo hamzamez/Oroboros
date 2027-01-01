@@ -5,9 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 import "unicode/utf8"
+import "unsafe"
 
-var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
-var oroGentblf2aefd083d7c2084___byte = []byte{202, 254}
+var oroGentblea3e057b8ddbbcc9___byte = [6]byte{102, 111, 111, 98, 97, 114}
+var oroGentblf2aefd083d7c2084___byte = [2]byte{202, 254}
 
 func GenMain() {
 	var v1 int = 0
@@ -19,7 +20,7 @@ func GenMain() {
 		v6 := make([]byte, n6)
 		for v7 := 0; v7 < n6; v7++ {
 			var e6 int
-			v8 := oroGentblea3e057b8ddbbcc9___byte
+			v8 := oroGentblea3e057b8ddbbcc9___byte[:]
 			e6 = int(v8[v7])
 			v6[v7] = byte(e6)
 		}
@@ -146,20 +147,22 @@ func GenMain() {
 		}
 		var v295 string
 		if (utf8.Valid(v17)) {
-			v295 = (string(v17))
+			v296 := (unsafe.String(unsafe.SliceData(v17), len(v17)))
+			v295 = v296
 		} else {
 			v295 = "?"
 		}
 		var v303 string
 		if (utf8.Valid(v133)) {
-			v303 = (string(v133))
+			v304 := (unsafe.String(unsafe.SliceData(v133), len(v133)))
+			v303 = v304
 		} else {
 			v303 = "?"
 		}
 		fmt.Println((((("\"" + v295) + "\" \"") + v303) + "\""))
 		continue
 	}
-	v318 := oroGentblf2aefd083d7c2084___byte
+	v318 := oroGentblf2aefd083d7c2084___byte[:]
 	v320 := (5 == 5)
 	v321 := (v320 && ((5 & 1) == 0))
 	var v329 []byte

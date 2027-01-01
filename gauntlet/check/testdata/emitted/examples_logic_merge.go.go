@@ -5,11 +5,11 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl281ca558946ab237___byte = []byte{10, 21, 31, 11, 2}
-var oroGentbl8323584ce0d308fb___byte = []byte{1, 2, 3, 4, 9, 10, 11}
+var oroGentbl281ca558946ab237___byte = [5]byte{10, 21, 31, 11, 2}
+var oroGentbl8323584ce0d308fb___byte = [7]byte{1, 2, 3, 4, 9, 10, 11}
 
 func GenMain() {
-	v3 := oroGentbl8323584ce0d308fb___byte
+	v3 := oroGentbl8323584ce0d308fb___byte[:]
 	var v5 int = 0
 	for ; ; v5 = (v5 + 1) {
 		if (v5 < len(v3)) {
@@ -18,7 +18,7 @@ func GenMain() {
 		}
 		break
 	}
-	v21 := oroGentbl281ca558946ab237___byte
+	v21 := oroGentbl281ca558946ab237___byte[:]
 	var v23 int = 0
 	for ; ; v23 = (v23 + 1) {
 		if (v23 < len(v21)) {

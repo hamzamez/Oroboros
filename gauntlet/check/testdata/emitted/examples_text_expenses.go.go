@@ -2,6 +2,7 @@
 
 package gauntlet
 
+import "bytes"
 import "fmt"
 import "math/big"
 import "math/bits"
@@ -58,7 +59,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentblcc95d55698073234___byte = []byte{0, 1, 1, 1}
+var oroGentblcc95d55698073234___byte = [4]byte{0, 1, 1, 1}
 
 func GenCents(v0 string) (int, int) {
 	v1 := ([]byte(v0))
@@ -250,7 +251,8 @@ func GenFormatThrees(v0 []byte, v1 int, v2 int, v3 []byte) string {
 		v48, v50 = (v48 + 1), v117
 		continue
 	}
-	return (string(v51[0:(0)+(len(v51))]))
+	v126 := (unsafe.String(unsafe.SliceData(v51), len(v51)))
+	return v126
 }
 
 func GenFormatWidth(v0 string) int {
@@ -1076,7 +1078,7 @@ func GenMain() int {
 				}
 				v1408 := ((v1380 * 4) + v1396)
 				v1411 := (v1352[v1396] - v1343[v1408])
-				v1412 := oroGentblcc95d55698073234___byte
+				v1412 := oroGentblcc95d55698073234___byte[:]
 				v1413 := int(v1412[v1396])
 				if (v1413 == 0) {
 					v1423 := uint64(0)
@@ -1370,32 +1372,27 @@ func GenNextCsvRowBy(v0 []string, v1 int) string {
 }
 
 func GenNextCsvSaid(v0 int, v1 int) string {
-	if (v0 == 0) {
+	switch v0 {
+	case 0:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a field begins with a quote and has no other")
-	}
-	if (v0 == 1) {
+	case 1:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a quote in a field that does not begin with one")
-	}
-	if (v0 == 2) {
+	case 2:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a field goes on after its last quote")
-	}
-	if (v0 == 3) {
+	case 3:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a carriage return with no newline after it")
-	}
-	if (v0 == 4) {
+	case 4:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "the bytes are no UTF-8")
-	}
-	if (v0 == 5) {
+	case 5:
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a row longer than this program takes, or a quote that has no other")
-	}
-	if (v0 == 6) {
+	case 6:
 		v73 := ("no column is named " + "")
 		return v73
-	}
-	if (v0 == 7) {
+	case 7:
 		return ((("row " + ((*big.Int)(nil).String())) + " has no ") + "")
+	default:
+		return (((((("row " + ((*big.Int)(nil).String())) + ": ") + "") + " cannot be \"") + "") + "\"")
 	}
-	return (((((("row " + ((*big.Int)(nil).String())) + ": ") + "") + " cannot be \"") + "") + "\"")
 }
 
 func GenNumPlaces(v0 int, v1 int) string {
@@ -1499,55 +1496,41 @@ func GenSplitCut(v0 string, v1 string) []string {
 		}
 		continue
 	}
-	var v74 int = 0
-	var v75 int = 0
-	for ; ; v74 = (v74 + 1) {
-		if (v74 >= len(v35)) {
-			break
-		}
-		var v94 int
-		if (int(v35[v74]) == 1) {
-			v94 = (v75 + 1)
-		} else {
-			v94 = v75
-		}
-		v75 = v94
-		continue
-	}
-	if (v75 > 2147483638) {
+	v72 := int(bytes.Count(v35, []byte{byte(1)}))
+	if (v72 > 2147483638) {
 		panic("split.cut: more pieces than a table holds on every target")
 	}
-	v109 := (v75 + 1)
-	v110 := make([]string, v109)
-	var v113 int = 0
-	v114 := v110
-	for ; ; v113 = (v113 + 1) {
-		if (v113 >= v109) {
+	v83 := (v72 + 1)
+	v84 := make([]string, v83)
+	var v87 int = 0
+	v88 := v84
+	for ; ; v87 = (v87 + 1) {
+		if (v87 >= v83) {
 			break
 		}
-		v114[v113] = ""
+		v88[v87] = ""
 		continue
 	}
-	var v128 int = 0
-	var v129 int = 0
-	var v130 int = 0
-	v131 := v114
+	var v102 int = 0
+	var v103 int = 0
+	var v104 int = 0
+	v105 := v88
 	for {
-		if (v128 >= v9) {
-			v147 := (GenTextPart(v7, v129, v9))
-			v131[v130] = v147
+		if (v102 >= v9) {
+			v121 := (GenTextPart(v7, v103, v9))
+			v105[v104] = v121
 			break
 		}
-		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
-			v173 := (GenTextPart(v7, v129, v128))
-			v131[v130] = v173
-			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
+		if ((int(v35[v102]) == 1) && ((v102 <= (v9 - v10)) && (v10 > 0))) {
+			v147 := (GenTextPart(v7, v103, v102))
+			v105[v104] = v147
+			v102, v103, v104 = (v102 + v10), (v102 + v10), (v104 + 1)
 			continue
 		}
-		v128 = (v128 + 1)
+		v102 = (v102 + 1)
 		continue
 	}
-	return v131
+	return v105
 }
 
 func GenSplitFits(v0 []string, v1 string) bool {
@@ -1683,7 +1666,8 @@ func GenTextPart(v0 []byte, v1 int, v2 int) string {
 		v7[v8] = byte(e7)
 	}
 	if (utf8.Valid(v7)) {
-		return (string(v7))
+		v15 := (unsafe.String(unsafe.SliceData(v7), len(v7)))
+		return v15
 	}
 	panic("a text cut inside a character")
 }
@@ -1790,7 +1774,8 @@ func GenUtf16OfFile(v0 []byte) (int, string) {
 			v137[v138] = byte(e137)
 		}
 		if (utf8.Valid(v137)) {
-			return 0, (string(v137))
+			v143 := (unsafe.String(unsafe.SliceData(v137), len(v137)))
+			return 0, v143
 		}
 		return 1, ""
 	}

@@ -19,7 +19,8 @@ func GenName(v0 []byte, v1 int, v2 int) string {
 		e3 = v11
 		v3[v4] = byte(e3)
 	}
-	return (string(v3[0:(0)+(v2)]))
+	v22 := (unsafe.String(unsafe.SliceData(v3), len(v3)))
+	return v22
 }
 
 func GenNextLine(v0 []byte, v1 int) int {

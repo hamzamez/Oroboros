@@ -55,45 +55,39 @@ export function genCalendarMoment(v0, v1, v2, v3, v4, v5, v6, v7) {
 	return ((((((((genCalendarDays(v7, v3, v0)) * 24 + 0) + v1) * 60 + 0) + v2) * 60000 + 0) + (v5 * 1000)) + v4);
 }
 
-export function genCalendarNumber(v0, v1, v2) {
-	const {f0: v9, f1: v10} = genIntReadIn(v0, v1, v2);
-	if ((v9 === 0)) {
-		return v10;
-	}
-	return -1;
-}
-
 export function genCalendarRead(v0) {
 	const v1 = (new TextEncoder().encode(v0));
 	const v2 = v1.length;
 	if ((((!(v2 === 10)) && (!(v2 === 19))) || ((!(v1[4] === 45)) || (!(v1[7] === 45))))) {
 		return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
 	}
-	const v59 = (genCalendarNumber(v1, 0, 4));
-	const v62 = (genCalendarNumber(v1, 5, 7));
-	const v65 = (genCalendarNumber(v1, 8, 10));
-	let v68;
-	let v69;
-	let v70;
+	const v58 = (genCalendarTwo(v1, 0));
+	const v60 = (genCalendarTwo(v1, 2));
+	const v63 = ((v60 < 0) ? -1 : ((100 * v58 + 0) + v60));
+	const v71 = (genCalendarTwo(v1, 5));
+	const v73 = (genCalendarTwo(v1, 8));
+	let v76;
+	let v77;
+	let v78;
 	if ((v2 === 10)) {
-		v68 = 0;
-		v69 = 0;
-		v70 = 0;
+		v76 = 0;
+		v77 = 0;
+		v78 = 0;
 	} else {
 		if (((v1[10] === 32) && ((v1[13] === 58) && (v1[16] === 58)))) {
-			v68 = (genCalendarNumber(v1, 11, 13));
-			v69 = (genCalendarNumber(v1, 14, 16));
-			v70 = (genCalendarNumber(v1, 17, 19));
+			v76 = (genCalendarTwo(v1, 11));
+			v77 = (genCalendarTwo(v1, 14));
+			v78 = (genCalendarTwo(v1, 17));
 		} else {
-			v68 = -1;
-			v69 = -1;
-			v70 = -1;
+			v76 = -1;
+			v77 = -1;
+			v78 = -1;
 		}
 	}
-	if (((!(genCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59)))))))) {
+	if (((!(genCalendarReal(v63, v71, v73))) || ((v76 < 0) || ((v76 > 23) || ((v77 < 0) || ((v77 > 59) || ((v78 < 0) || (v78 > 59)))))))) {
 		return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
 	}
-	return {f0: 0, f1: v65, f2: v68, f3: v69, f4: v62, f5: 0, f6: v70, f7: (genCalendarWeekday(v59, v62, v65)), f8: v59};
+	return {f0: 0, f1: v73, f2: v76, f3: v77, f4: v71, f5: 0, f6: v78, f7: (genCalendarWeekday(v63, v71, v73)), f8: v63};
 }
 
 export function genCalendarReal(v0, v1, v2) {
@@ -101,6 +95,15 @@ export function genCalendarReal(v0, v1, v2) {
 		return false;
 	}
 	return (v2 <= (genCalendarLength(v0, v1)));
+}
+
+export function genCalendarTwo(v0, v1) {
+	const v8 = (v0[v1] - 48);
+	const v13 = (v0[(v1 + 1)] - 48);
+	if (((v8 < 0) || ((v8 > 9) || ((v13 < 0) || (v13 > 9))))) {
+		return -1;
+	}
+	return ((10 * v8) + v13);
 }
 
 export function genCalendarWeekday(v0, v1, v2) {
@@ -121,43 +124,6 @@ export function genFollows(v0, v1) {
 		return (genNextRulesRows(v51, 2));
 	}
 	throw new Error("more follows from the policy than there is room for");
-}
-
-export function genIntNatural(v0, v1, v2) {
-	if ((v1 >= v2)) {
-		return {f0: 1, f1: 0};
-	}
-	let v19 = v1;
-	let v20 = 0;
-	let v17;
-	let v18;
-	for (;; v19 = (v19 + 1)) {
-		if ((v19 >= v2)) {
-			v17 = 0;
-			v18 = v20;
-			break;
-		}
-		const v35 = (v0[v19] - 48);
-		if (((v35 < 0) || ((v35 > 9) || ((v20 > 999) || ((v20 === 999) && (v35 > 9)))))) {
-			v17 = 1;
-			v18 = 0;
-			break;
-		}
-		v20 = ((v20 * 10) + v35);
-		continue;
-	}
-	return {f0: v17, f1: v18};
-}
-
-export function genIntReadIn(v0, v1, v2) {
-	const {f0: v9, f1: v10} = genIntNatural(v0, v1, v2);
-	if ((v9 === 1)) {
-		return {f0: 1, f1: 0};
-	}
-	if ((v10 < 0)) {
-		return {f0: 1, f1: 0};
-	}
-	return {f0: 0, f1: v10};
 }
 
 export function genLasts(v0, v1) {

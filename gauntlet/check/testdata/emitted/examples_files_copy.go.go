@@ -10,6 +10,7 @@ import "os"
 import "strconv"
 import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -59,7 +60,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl72f46b3a68f7d19c___byte = []byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
+var oroGentbl72f46b3a68f7d19c___byte = [157]byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
 
 func GenCopied(v0 string, v1 string) (int, int, error) {
 	v2 := int(os.PathSeparator)
@@ -722,7 +723,8 @@ func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, 
 			v95 := ([]byte((v38[v60].Name())))
 			var v97 string
 			if (utf8.Valid(v95)) {
-				v97 = (string(v95))
+				v98 := (unsafe.String(unsafe.SliceData(v95), len(v95)))
+				v97 = v98
 			} else {
 				v97 = ""
 			}
@@ -1029,7 +1031,7 @@ func GenPathDevice(v0 []byte) bool {
 			v61 = false
 			break
 		}
-		v75 := oroGentbl72f46b3a68f7d19c___byte
+		v75 := oroGentbl72f46b3a68f7d19c___byte[:]
 		if (int(v75[v62]) == 32) {
 			if (v64 && (v63 == v27)) {
 				v61 = true
@@ -1049,7 +1051,7 @@ func GenPathDevice(v0 []byte) bool {
 				} else {
 					v110 = v100
 				}
-				v115 := oroGentbl72f46b3a68f7d19c___byte
+				v115 := oroGentbl72f46b3a68f7d19c___byte[:]
 				v97 = (v110 == int(v115[v62]))
 			} else {
 				v97 = false
@@ -1208,7 +1210,8 @@ func GenTextPart(v0 []byte, v1 int, v2 int) string {
 		v7[v8] = byte(e7)
 	}
 	if (utf8.Valid(v7)) {
-		return (string(v7))
+		v15 := (unsafe.String(unsafe.SliceData(v7), len(v7)))
+		return v15
 	}
 	panic("a text cut inside a character")
 }

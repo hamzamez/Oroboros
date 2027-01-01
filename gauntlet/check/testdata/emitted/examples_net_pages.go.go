@@ -63,10 +63,10 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl2baceabe9dfc8168___byte = []byte{67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101}
-var oroGentbl5403c23793b59047___byte = []byte{99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103}
-var oroGentbl87a446f8596599c9___byte = []byte{104, 116, 116, 112, 58, 47, 47}
-var oroGentbla77ab89e8fc49998___byte = []byte{104, 116, 116, 112, 115, 58, 47, 47}
+var oroGentbl2baceabe9dfc8168___byte = [12]byte{67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101}
+var oroGentbl5403c23793b59047___byte = [16]byte{99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103}
+var oroGentbl87a446f8596599c9___byte = [7]byte{104, 116, 116, 112, 58, 47, 47}
+var oroGentbla77ab89e8fc49998___byte = [8]byte{104, 116, 116, 112, 115, 58, 47, 47}
 
 func GenCharsValue(v0 int) int {
 	if ((48 <= v0) && (v0 <= 57)) {
@@ -304,7 +304,7 @@ func GenMain() {
 						} else {
 							var v198 bool
 							if (len(v178) >= 7) {
-								v200 := oroGentbl87a446f8596599c9___byte
+								v200 := oroGentbl87a446f8596599c9___byte[:]
 								v198 = (GenNextWebBegins2(v178, v200))
 							} else {
 								v198 = false
@@ -599,7 +599,7 @@ func GenNextWebBegins(v0 []byte) bool {
 			v5 = false
 			break
 		}
-		v20 := oroGentbla77ab89e8fc49998___byte
+		v20 := oroGentbla77ab89e8fc49998___byte[:]
 		if (!(int(v0[v6]) == int(v20[v6]))) {
 			v5 = false
 			break
@@ -804,7 +804,7 @@ func GenNextWebNamed(v0 []byte, v1 int, v2 int) bool {
 		} else {
 			v39 = v29
 		}
-		v44 := oroGentbl5403c23793b59047___byte
+		v44 := oroGentbl5403c23793b59047___byte[:]
 		v45 := int(v44[v22])
 		var v55 int
 		if ((65 <= v45) && (v45 <= 90)) {
@@ -839,7 +839,7 @@ func GenNextWebNamed4(v0 []byte, v1 int, v2 int) bool {
 		} else {
 			v39 = v29
 		}
-		v44 := oroGentbl2baceabe9dfc8168___byte
+		v44 := oroGentbl2baceabe9dfc8168___byte[:]
 		v45 := int(v44[v22])
 		var v55 int
 		if ((65 <= v45) && (v45 <= 90)) {
@@ -1016,7 +1016,8 @@ func GenNextWebValue(v0 []byte, v1 int, v2 int) string {
 		v72[v73] = byte(e72)
 	}
 	if (utf8.Valid(v72)) {
-		return (string(v72))
+		v80 := (unsafe.String(unsafe.SliceData(v72), len(v72)))
+		return v80
 	}
 	v83 := ([]byte(nil))
 	var v85 int = 0

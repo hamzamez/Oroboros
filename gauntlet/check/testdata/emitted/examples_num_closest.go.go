@@ -5,8 +5,8 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl446ceaa8763b872b___int32 = []int32{9, 30000000, -20, -33554432, 5, -700}
-var oroGentblf04cb1f58d8a463___int32 = []int32{3, -30000000, 17, 33554431, -4, 600}
+var oroGentbl446ceaa8763b872b___int32 = [6]int32{9, 30000000, -20, -33554432, 5, -700}
+var oroGentblf04cb1f58d8a463___int32 = [6]int32{3, -30000000, 17, 33554431, -4, 600}
 
 func GenMain() {
 	var v2 int = 0
@@ -17,10 +17,10 @@ func GenMain() {
 			var v11 int = v3
 			for ; ; v10 = (v10 + 1) {
 				if (v10 < 6) {
-					v17 := oroGentblf04cb1f58d8a463___int32
-					v19 := oroGentbl446ceaa8763b872b___int32
-					v21 := oroGentblf04cb1f58d8a463___int32
-					v23 := oroGentbl446ceaa8763b872b___int32
+					v17 := oroGentblf04cb1f58d8a463___int32[:]
+					v19 := oroGentbl446ceaa8763b872b___int32[:]
+					v21 := oroGentblf04cb1f58d8a463___int32[:]
+					v23 := oroGentbl446ceaa8763b872b___int32[:]
 					v25 := (int(v17[v2]) - int(v21[v10]))
 					v26 := (int(v19[v2]) - int(v23[v10]))
 					v29 := ((v25 * v25) + (v26 * v26))

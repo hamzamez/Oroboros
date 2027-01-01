@@ -28,8 +28,8 @@ func TestAFoldSaysWhyItEnded(t *testing.T) {
 		"use windows/winevt\nuse windows/winnls\nuse windows/winsvc\n" +
 		"fn told(r) { (bad, n) = r; ignore(print.print_str(decimal(bad) ++ (if n > 0 { \" some\" } else { \" none\" }))) }\n" +
 		"fn one(n) { if n < 2^30 { n + 1 } else { n } }\n"
-	query := func(provider string) string { // two logs' events, those of a query, of which there are none
-		return "    case winevt.EvtQuery('none, stringapiset.wide(\"System\"), stringapiset.wide(\"*[System[Provider[@Name='" + provider + "']]]\"), 1) { 'none -> (); 'some(q) -> { told(winevt.events(q, 5000, 0, fn(n, e) { one(n) })); ignore(winevt.EvtClose(q)) } }\n"
+	query := func(provider string) string { // two logs' events, those of a query, of which there are none, waited for as long as Windows takes: on a busy machine 5 s were not enough, and the fold said so, 1460
+		return "    case winevt.EvtQuery('none, stringapiset.wide(\"System\"), stringapiset.wide(\"*[System[Provider[@Name='" + provider + "']]]\"), 1) { 'none -> (); 'some(q) -> { told(winevt.events(q, 4294967295, 0, fn(n, e) { one(n) })); ignore(winevt.EvtClose(q)) } }\n"
 	}
 	const (
 		mounted = "    told(winbase.mount_points(\"Q:\\\\nothing\\\\\", 0, fn(n, s) { one(n) }))\n" // a volume there is none of

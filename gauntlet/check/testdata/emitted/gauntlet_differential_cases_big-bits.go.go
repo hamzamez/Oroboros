@@ -22,77 +22,59 @@ var oroGenBig8, _ = new(big.Int).SetString("778816489577377922650206407496998096
 var oroGenBig9, _ = new(big.Int).SetString("-131072000000000000000000000000000000000000000000000000000000000000", 10)
 
 func GenCalc(v0 int) *big.Int {
-	if (v0 == 0) {
+	switch v0 {
+	case 0:
 		return new(big.Int).Set(oroGenBig0)
-	}
-	if (v0 == 1) {
+	case 1:
 		return new(big.Int).Set(oroGenBig1)
-	}
-	if (v0 == 2) {
+	case 2:
 		return new(big.Int).Set(oroGenBig2)
-	}
-	if (v0 == 3) {
+	case 3:
 		return new(big.Int).Set(oroGenBig3)
-	}
-	if (v0 == 4) {
+	case 4:
 		return new(big.Int).Set(oroGenBig4)
-	}
-	if (v0 == 5) {
+	case 5:
 		return new(big.Int).Set(oroGenBig5)
-	}
-	if (v0 == 6) {
+	case 6:
 		v99 := (new(big.Int).Not(oroGenBig6))
 		return v99
-	}
-	if (v0 == 7) {
+	case 7:
 		v115 := (new(big.Int).Not(oroGenBig7))
 		return v115
-	}
-	if (v0 == 8) {
+	case 8:
 		return new(big.Int).Set(oroGenBig8)
-	}
-	if (v0 == 9) {
+	case 9:
 		return new(big.Int).Set(oroGenBig9)
-	}
-	if (v0 == 10) {
+	case 10:
 		return new(big.Int).Set(oroGenBig10)
-	}
-	if (v0 == 11) {
+	case 11:
 		return new(big.Int).Set(oroGenBig11)
-	}
-	if (v0 == 12) {
+	case 12:
 		v177 := (big.NewInt(int64(-1)))
 		return v177
-	}
-	if (v0 == 13) {
+	case 13:
 		v183 := (big.NewInt(int64(0)))
 		return v183
-	}
-	if (v0 == 14) {
+	case 14:
 		v189 := (big.NewInt(int64(453249)))
 		return v189
-	}
-	if (v0 == 15) {
+	case 15:
 		return new(big.Int).Set(oroGenBig12)
-	}
-	if (v0 == 16) {
+	case 16:
 		return new(big.Int).Set(oroGenBig13)
-	}
-	if (v0 == 17) {
+	case 17:
 		v221 := (big.NewInt(int64(209)))
 		return v221
-	}
-	if (v0 == 18) {
+	case 18:
 		v227 := (big.NewInt(int64(62063)))
 		return v227
-	}
-	if (v0 == 19) {
+	case 19:
 		v233 := (big.NewInt(int64(32)))
 		return v233
-	}
-	if (v0 == 20) {
+	case 20:
 		return new(big.Int).Set(oroGenBig14)
+	default:
+		return new(big.Int).Set(oroGenBig15)
 	}
-	return new(big.Int).Set(oroGenBig15)
 }
 

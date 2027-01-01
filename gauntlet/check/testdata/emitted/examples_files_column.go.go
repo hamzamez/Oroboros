@@ -10,6 +10,7 @@ import "math/bits"
 import "os"
 import "strconv"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -350,7 +351,8 @@ func GenMain() {
 											}
 											var v595 string
 											if (utf8.Valid(v590)) {
-												v595 = (string(v590))
+												v596 := (unsafe.String(unsafe.SliceData(v590), len(v590)))
+												v595 = v596
 											} else {
 												panic("a text cut inside a character")
 											}
@@ -389,7 +391,8 @@ func GenMain() {
 								var v676 string
 								var v677 int
 								if (utf8.Valid(v671)) {
-									v676, v677 = (string(v671)), v155
+									v678 := (unsafe.String(unsafe.SliceData(v671), len(v671)))
+									v676, v677 = v678, v155
 								} else {
 									panic("a text cut inside a character")
 								}
@@ -489,7 +492,8 @@ func GenMain() {
 									}
 									var v902 string
 									if (utf8.Valid(v897)) {
-										v902 = (string(v897))
+										v903 := (unsafe.String(unsafe.SliceData(v897), len(v897)))
+										v902 = v903
 									} else {
 										panic("a text cut inside a character")
 									}
@@ -749,7 +753,8 @@ func GenMain() {
 											}
 											var v1276 string
 											if (utf8.Valid(v1271)) {
-												v1276 = (string(v1271))
+												v1277 := (unsafe.String(unsafe.SliceData(v1271), len(v1271)))
+												v1276 = v1277
 											} else {
 												panic("a text cut inside a character")
 											}
@@ -786,7 +791,8 @@ func GenMain() {
 										var v1357 string
 										var v1358 int
 										if (utf8.Valid(v1352)) {
-											v1357, v1358 = (string(v1352)), v30
+											v1359 := (unsafe.String(unsafe.SliceData(v1352), len(v1352)))
+											v1357, v1358 = v1359, v30
 										} else {
 											panic("a text cut inside a character")
 										}
@@ -886,7 +892,8 @@ func GenMain() {
 											}
 											var v1583 string
 											if (utf8.Valid(v1578)) {
-												v1583 = (string(v1578))
+												v1584 := (unsafe.String(unsafe.SliceData(v1578), len(v1578)))
+												v1583 = v1584
 											} else {
 												panic("a text cut inside a character")
 											}

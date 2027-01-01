@@ -285,7 +285,7 @@ entry:
   %v86 = icmp eq i64 %v84, 0
   br i1 %v86, label %.then72, label %.else73
 .then72:
-  %v89 = call ptr @"hex.encode~696e522831"(ptr %v80)
+  %v89 = call ptr @"hex.encode~5eca919f57"(ptr %v80)
   %v103 = getelementptr i8, ptr %v89, i64 0
   store ptr %v103, ptr %.s77
   br label %.join74
@@ -1044,14 +1044,14 @@ entry:
   ret { i64, ptr } %.r13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~26355bcb8e"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~d883ccd6f1"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
   %v2 = load i64, ptr %v0
   %v4 = mul nuw nsw i64 2, %v2
-  %v6 = call ptr @term.lang.allocate(i64 %v4, i64 1)
+  %v6 = call ptr @term.lang.allocate_raw(i64 %v4, i64 1)
   store i64 %v4, ptr %v6
   store i64 0, ptr %.s5
   store ptr %v6, ptr %.s6
@@ -1107,7 +1107,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~696e522831"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~5eca919f57"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s14 = alloca i64
@@ -1169,7 +1169,7 @@ entry:
   store i64 %.k33, ptr %.s19
   br label %.tab20
 .tabdone23:
-  %v15 = call ptr @"hex.encode_by~26355bcb8e"(ptr %v0, ptr %v3)
+  %v15 = call ptr @"hex.encode_by~d883ccd6f1"(ptr %v0, ptr %v3)
   ret ptr %v15
 }
 

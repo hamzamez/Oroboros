@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentblcef1671a06574f07___int8 = []int8{3, -2, 0, 5, -1, 7}
+var oroGentblcef1671a06574f07___int8 = [6]int8{3, -2, 0, 5, -1, 7}
 
 func GenMain() {
 	fmt.Println("89")
@@ -17,7 +17,7 @@ func GenMain() {
 			var v16 int = 0
 			for ; ; v15 = (v15 + 1) {
 				if (v15 < 6) {
-					v20 := oroGentblcef1671a06574f07___int8
+					v20 := oroGentblcef1671a06574f07___int8[:]
 					v21 := int(v20[v15])
 					var v31 int
 					if ((-1000000000 < v16) && (v16 < 1000000000)) {
@@ -43,7 +43,7 @@ func GenMain() {
 						}
 						break
 					}
-					v80 := oroGentblcef1671a06574f07___int8
+					v80 := oroGentblcef1671a06574f07___int8[:]
 					v43 = (v43 + (int(v80[v42]) * v59))
 					continue
 				}

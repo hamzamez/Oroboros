@@ -2,13 +2,13 @@
 
 package gauntlet
 
-var oroGentbl7e1c49fdd6d78641___int = []int{4294967294, 6, 2251791223750659, 2147483649}
-var oroGentbld63adfdaa5a7f70a___int = []int{4294967295, 1099511627777, 2251799813685247, 2147483653}
+var oroGentbl7e1c49fdd6d78641___int = [4]int{4294967294, 6, 2251791223750659, 2147483649}
+var oroGentbld63adfdaa5a7f70a___int = [4]int{4294967295, 1099511627777, 2251799813685247, 2147483653}
 
 func GenRun(v0 int) int {
-	v1 := oroGentbld63adfdaa5a7f70a___int
+	v1 := oroGentbld63adfdaa5a7f70a___int[:]
 	v2 := v1[v0]
-	v3 := oroGentbl7e1c49fdd6d78641___int
+	v3 := oroGentbl7e1c49fdd6d78641___int[:]
 	v4 := v3[v0]
 	v6 := (v2 & 4294967295)
 	v8 := (v4 & 4294967295)

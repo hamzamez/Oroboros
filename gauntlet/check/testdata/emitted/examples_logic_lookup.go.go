@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl9e4f253df84fc472___uint16 = []uint16{503, 87, 512, 61, 908, 170, 897, 275}
+var oroGentbl9e4f253df84fc472___uint16 = [8]uint16{503, 87, 512, 61, 908, 170, 897, 275}
 
 func GenMain() {
 	v1 := make([]uint16, 8)
@@ -15,7 +15,7 @@ func GenMain() {
 		if (v4 >= 8) {
 			break
 		}
-		v12 := oroGentbl9e4f253df84fc472___uint16
+		v12 := oroGentbl9e4f253df84fc472___uint16[:]
 		v5[v4] = uint16(int(v12[v4]))
 		continue
 	}
@@ -26,7 +26,7 @@ func GenMain() {
 		if (v19 >= 8) {
 			break
 		}
-		v27 := oroGentbl9e4f253df84fc472___uint16
+		v27 := oroGentbl9e4f253df84fc472___uint16[:]
 		v20[v19] = uint16(int(v27[v19]))
 		continue
 	}

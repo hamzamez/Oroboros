@@ -1,4 +1,4 @@
-# 36. Claims
+# 38. Claims
 
 Since [chapter 5](integers.md) this book has leaned on one sentence: *the compiler proves it, or refuses the
 program.* An addition fits the word. A divisor is not zero. A position is inside its table. A
@@ -28,7 +28,7 @@ docs/book/claims.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 36.1 Three ways of knowing
+## 38.1 Three ways of knowing
 
 How do you know a function is right?
 
@@ -53,7 +53,7 @@ the statements are kept to a kind it is good at. That kind is what this chapter 
 
 ---
 
-## 36.2 What gets proven
+## 38.2 What gets proven
 
 Here is every obligation this book has met, in one table. Each row is something that must
 be true at a particular place, and each was a refusal you have seen.
@@ -147,7 +147,7 @@ oro: top, line 3: grade's parameter v is in -2^63..2^63-1, and is given a value 
 
 ---
 
-## 36.3 The first method: intervals
+## 38.3 The first method: intervals
 
 [Chapter 5](integers.md) introduced this, and it is worth doing once slowly. For every value in the program
 the compiler keeps the smallest and largest it could be.
@@ -208,7 +208,7 @@ note: gap: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 because a claim that intervals do not establish is not refused yet: it goes to the second
-method, facts ([§36.4](#the-second-method-facts)), which reads `a <= c` and `c <= b` together and finds `a <= b`.
+method, facts ([§38.4](#the-second-method-facts)), which reads `a <= c` and `c <= b` together and finds `a <= b`.
 
 Intervals themselves do keep two kinds of relation, the ones a program writes as a single
 comparison of two names. A `where` is one, everywhere in the function:
@@ -278,12 +278,12 @@ note: gcd: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
 ```
 
 Each difference is at least 1 under its arm's comparison, so `p` and `q` stay in 1..1000 and so
-does the answer. (That the loop stops is true and not proven yet: **0 of 1**. [§36.5](#where-facts-come-from) comes back
+does the answer. (That the loop stops is true and not proven yet: **0 of 1**. [§38.5](#where-facts-come-from) comes back
 to it.)
 
 ---
 
-## 36.4 The second method: facts
+## 38.4 The second method: facts
 
 For relations the compiler keeps a second thing: a list of **facts**, formulas known to be
 true at a point. Here is the same function, with the claim moved onto a binding:
@@ -305,7 +305,7 @@ func ClaimsGap(v0 int, v1 int) int {
 
 `d ∈ 0..100 = b - a` is a binding with a claim: *`d` is `b - a`, and I say it is in 0..100.*
 A claim on a binding is decided by the second method, which can use `a <= b`. It is proven,
-`d` is then known to be in 0..100, and the result claim follows. ([§36.6](#a-claim-on-a-binding) is about this
+`d` is then known to be in 0..100, and the result claim follows. ([§38.6](#a-claim-on-a-binding) is about this
 construct.)
 
 Take the `where` away to see what the compiler was working with:
@@ -326,7 +326,7 @@ oro: gap, line 2: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 
   run at a = 1, b = 0: false there
 ```
 
-You have met this second line since [chapter 21](fn.md). Here is what it is. The first line gives the
+You have met this second line since [chapter 25](fn.md). Here is what it is. The first line gives the
 goal, the two inequalities the set stands for. The `known:` line gives what the goal was set
 against: the facts in force at that place, written in the program's own names. Here there are
 four, all from the header. Inside, the compiler keeps each in one standard shape, *something
@@ -349,7 +349,7 @@ The `known:` line is not everything the compiler knows. It lists the facts that 
 directly or through another fact, the nearest first. It stops at eight and says how many it
 left out. It also leaves out what is always true, such as a length being at least 0. So a fact
 you expected may be absent because it has nothing to do with the goal, or because the compiler
-never had it. [§36.6](#a-claim-on-a-binding) shows how to ask about one fact directly.
+never had it. [§38.6](#a-claim-on-a-binding) shows how to ask about one fact directly.
 
 ### A fault in the program, or a gap in the compiler
 
@@ -379,7 +379,7 @@ oro: share, line 1: `/` requires n & 6 - 1 != 0, which does not follow here
   run at n = 1: it holds there: what the compiler knows does not decide it
 ```
 
-The divisor is 0 only where `n & 6` is 1. But `n & 6` keeps the bits worth 2 and 4 and no other ([chapter 28](bits.md)),
+The divisor is 0 only where `n & 6` is 1. But `n & 6` keeps the bits worth 2 and 4 and no other ([chapter 32](bits.md)),
 so it is always even, and never 1. The compiler does not know that. To its second method `n & 6` is a number
 somewhere in a range, and for all it can tell it might be 1. It offered n = 1, ran `share(1)`, and got a divisor
 of −1. So it says so: *it holds there*. The refusal stands, since one good run proves nothing about the
@@ -388,7 +388,7 @@ wanted is a fact or a test, not a repair.
 
 There is a third answer, *not decided there either*. The compiler says *false there* only when it has shown the
 claim false at those values, and a run can stop short of that, for one where it meets a host's function, whose
-answer the compiler cannot compute. Then the line tells you only that the run did not settle it. ([§37.10](proofs.md#sound-and-not-complete) shows
+answer the compiler cannot compute. Then the line tells you only that the run did not settle it. ([§39.10](proofs.md#sound-and-not-complete) shows
 one.)
 
 Where the values speak of a table there is no `run at` line, and there are two cases. `len(t) = 0` says how
@@ -524,7 +524,7 @@ shows it without running anything.
 
 ---
 
-## 36.5 Where facts come from
+## 38.5 Where facts come from
 
 You have written facts in headers. Most of them the compiler collects for itself.
 
@@ -845,11 +845,11 @@ true every time round* found it, and the repair was one more comparison.
 
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. It may also speak of what a buffer the loop fills *holds*, which needs a `∀` over its
-positions, so it waits for [chapter 37](proofs.md) ([§37.4](proofs.md#claims-about-a-table)). And it may say what the loop has computed so far,
+positions, so it waits for [chapter 39](proofs.md) ([§39.4](proofs.md#claims-about-a-table)). And it may say what the loop has computed so far,
 "`p` is the factorial of `i - 1`", which needs a word for *factorial* that no formula here has:
-[chapter 38](induction.md) gives it.
+[chapter 40](induction.md) gives it.
 
-**An invariant may also be why a loop ends.** [§36.3](#the-first-method-intervals) left Euclid's subtracting loop at *0 of 1
+**An invariant may also be why a loop ends.** [§38.3](#the-first-method-intervals) left Euclid's subtracting loop at *0 of 1
 loop(s) proven terminating*. On one way back `p` becomes `p - q` and `q` stays; on the other `q`
 becomes `q - p` and `p` stays. So one number falls and the other does not rise, whichever way is
 taken, provided that what is subtracted is at least 1. The compiler asks exactly that of a loop
@@ -881,9 +881,9 @@ again: subtracting 0 makes nothing fall.
 
 ---
 
-## 36.6 A claim on a binding
+## 38.6 A claim on a binding
 
-`x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. [§36.4](#the-second-method-facts) used one to get a
+`x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. [§38.4](#the-second-method-facts) used one to get a
 relational fact to a result. It has a second use that is worth more. A refusal's `known:` line shows
 the facts round one goal, and only when something is refused. A claim on a binding is how you
 *ask the compiler what it knows*, about anything, anywhere.
@@ -929,7 +929,7 @@ the compiler's part ways: the line just above is the last thing you both believe
 Mathematicians do the same and call the intermediate statement a *lemma*: a small thing
 proven on the way to a larger one. Proving the lemma once, and then using it, is often what
 turns a proof that will not go through into one that does. (When the small thing is wanted in
-several places, or is true of every length, it gets a name and a proof of its own: [chapter 38](induction.md).)
+several places, or is true of every length, it gets a name and a proof of its own: [chapter 40](induction.md).)
 
 The set's ends may mention other values, as a header's may. This claims that `i` lies in a
 window of the table, and nothing says so:
@@ -1001,5 +1001,5 @@ or there is no program.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#claims).
 
-Next: [chapter 37](proofs.md), Proofs. Saying more than a range: what a function promises
+Next: [chapter 39](proofs.md), Proofs. Saying more than a range: what a function promises
 about its result, statements about every element of a table, and where the method stops.

@@ -429,8 +429,8 @@ func TourMain() {
 **Unlike** C's `assert` or Python's: **an `assert` does not run.** It is proven when the program is
 compiled, for every argument the header admits, or the program is refused; then it is erased. Here
 both calls had known arguments, so `main` is its two answers. (The flag `-checked`, in [§1.13](#modules-and-the-host), turns
-what could not be proven into a test.) [Chapter 37](proofs.md) is the logic: what it proves, how, and what it
-cannot. [Chapter 38](induction.md) adds theorems with names and proofs by induction.
+what could not be proven into a test.) [Chapter 39](proofs.md) is the logic: what it proves, how, and what it
+cannot. [Chapter 40](induction.md) adds theorems with names and proofs by induction.
 
 ## 1.5 An integer is an integer
 
@@ -556,7 +556,7 @@ func TourMain() {
 ```
 
 Every value in that loop is written in the program, so the compiler runs the loop itself and the
-Go only prints the number, a `*big.Int` constant ([§24.12](choice-staged.md#where-staging-stops-in-a-loop): a loop whose values are all known is run
+Go only prints the number, a `*big.Int` constant ([§28.12](choice-staged.md#where-staging-stops-in-a-loop): a loop whose values are all known is run
 while compiling). Read the 3 or the 7 from outside and the loop is Go's own, its counter `i` an
 `int` and its product a `*big.Int`. Windows has no big-integer library to call, and prints the
 same 62 digits from a table of 64-bit digits, written in this language:
@@ -591,7 +591,7 @@ oro: square, line 3: its parameter n ∈ Int is any integer, and an entry point 
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. [Chapter 45](c.md) says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. [Chapter 47](c.md) says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -777,7 +777,7 @@ func TourMain() {
 ```
 
 On Go everything vanished. Every value is known, so each call of `triangle` was run while
-compiling, its loop and all ([§24.12](choice-staged.md#where-staging-stops-in-a-loop)), and is its answer, 45 or 4950. `twice` and its anonymous
+compiling, its loop and all ([§28.12](choice-staged.md#where-staging-stops-in-a-loop)), and is its answer, 45 or 4950. `twice` and its anonymous
 function are the constant 10. Even the turning of 45 into the text `45` was done while compiling, so
 `io.print_int` is Go's own `fmt.Println` of a text. (For a number known only when the program runs,
 Go's `strconv.Itoa` makes the text first.)
@@ -882,7 +882,7 @@ differ by a line. The rules, in short:
   33 times, so a few dozen lines can be enough.
 - **In a smaller one every definition is written out at each call.** On Go and in the browser the
   exports are then the only functions in the output. On the Windows target two pieces of the
-  finished code that are the same become one function, unless they are very short ([§22.9](def.md#what-reaches-the-host) shows
+  finished code that are the same become one function, unless they are very short ([§26.9](def.md#what-reaches-the-host) shows
   one).
 - **No answer changes and no proof is lost.** Where a proof needs to see inside a function, the
   compiler opens it at that call.
@@ -945,8 +945,8 @@ func TourMain() {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. [Chapter 42](targets.md) is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. [Chapter 45](c.md) is the one function
+outlives the call. [Chapter 44](targets.md) is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. [Chapter 47](c.md) is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1014,7 +1014,7 @@ func TourMain() {
 `gcd` is the oldest program in this book. It is Proposition 2 of Book VII of Euclid's *Elements*,
 written about 300 BC, and it has been run unchanged ever since. `fact` is the first one most of us
 wrote. Here both are given numbers the program writes, so the compiler runs both loops itself and
-the Go prints their answers ([§24.12](choice-staged.md#where-staging-stops-in-a-loop), a loop whose values are all known is run while compiling);
+the Go prints their answers ([§28.12](choice-staged.md#where-staging-stops-in-a-loop), a loop whose values are all known is run while compiling);
 called with numbers read at run time, each is a loop in the Go.
 
 Read a `loop` as a table. `loop i = 1, acc = 1` names the variables and their first values. Each
@@ -1370,7 +1370,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. [Chapter 48](words.md) reads a whole program that does it a third way.
+Unix pipes that did the same job. [Chapter 50](words.md) reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1899,7 +1899,7 @@ func NotationMain() {
 its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
 the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
-and one for a grammar, `grammar.peg { … }` ([chapter 40](notations.md)).
+and one for a grammar, `grammar.peg { … }` ([chapter 42](notations.md)).
 
 ## What to remember
 

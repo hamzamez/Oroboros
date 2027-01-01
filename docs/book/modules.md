@@ -1,4 +1,4 @@
-# 23. Modules
+# 27. Modules
 
 Two chapters, two bricks. [`fn`](fn.md) makes a function, and a [definition](def.md) gives a
 term a name. Everything so far has lived in one file, and every name has been one word.
@@ -6,7 +6,7 @@ term a name. Everything so far has lived in one file, and every name has been on
 This chapter is the third brick: **where a name lives.** It adds three words, `use`, `pub` and
 `module`, and one character, `.`.
 
-It also answers a question [chapter 22](def.md) left open. [§22.7](def.md#the-target-s-own-beats-a-definition-and-that-is-the-design) said the target's own name beats a
+It also answers a question [chapter 26](def.md) left open. [§26.7](def.md#the-target-s-own-beats-a-definition-and-that-is-the-design) said the target's own name beats a
 definition, and called that the design. It did not say how a library's definition and a target's
 operation can be *the same name* in the first place. This chapter is that mechanism.
 
@@ -16,14 +16,14 @@ The examples are files in [code/](code/), run as before:
 oro stage -target=tutorial area.oro
 ```
 
-Two targets appear: `tutorial`, from chapters [21](fn.md) and [22](def.md), and `tutorial-native`, which is the same
-target with one more declaration; [§23.10](#the-four-cells) is what that declaration does. A file named `no-…` is
+Two targets appear: `tutorial`, from chapters [25](fn.md) and [26](def.md), and `tutorial-native`, which is the same
+target with one more declaration; [§27.10](#the-four-cells) is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/modules.md` re-runs every block.
 Checked 2026-12-23.
 
 ---
 
-## 23.1 A file is a module
+## 27.1 A file is a module
 
 Here is a file, [code/geometry.oro](code/geometry.oro):
 
@@ -68,14 +68,14 @@ Four things happened.
 - **`use geometry` found the file**, beside the one that asked for it.
 - **`geometry.area` names a member of it.** The dot separates a module from one of its
   definitions.
-- **The definition unfolded exactly as in [chapter 22](def.md).** δ does not care which file a name came
+- **The definition unfolded exactly as in [chapter 26](def.md).** δ does not care which file a name came
   from. `scale` calls `area` by its plain name, since inside a module its definitions see each
   other unqualified, and both unfolded.
 
 `area.oro` defines its own `area`, and that is no conflict with `geometry.area`: they are
 different names. A module is a namespace.
 
-## 23.2 Paths
+## 27.2 Paths
 
 A module in a directory is named by its path, with `/`:
 
@@ -110,7 +110,7 @@ fn(r, a) { r * `math/trig`.cos(a) }
 - **`use shapes/circle` binds the last segment**, `circle`. The path is the module's identity;
   the last segment is the local name it is used by.
 - **`/` separates a path's segments, and `.` separates a module from a member.** They are
-  different characters doing different jobs, which is why chapters [21](fn.md) and [22](def.md) refused `a.b` as a
+  different characters doing different jobs, which is why chapters [25](fn.md) and [26](def.md) refused `a.b` as a
   parameter and as a definition's name: it already means *member b of module a*.
 
 One spelling rule, because you will meet it. **A path is a file's name, and a name in a program is
@@ -135,11 +135,11 @@ The `use` spells the path as the file system does, `noisy-lib`; the program call
 
 **Name your own files as identifiers**, `noisy_lib.oro`, and the file and the program say the same
 thing. The hyphen is allowed for a module you did not name: a path is the name its owner gave it,
-and a host's packages have hyphens in theirs, a Go module path or an npm package ([§23.9](#a-module-the-target-provides)'s modules
-come from the target, and keep their host's names). [§23.3](#use) shows the one thing the rule can collide
+and a host's packages have hyphens in theirs, a Go module path or an npm package ([§27.9](#a-module-the-target-provides)'s modules
+come from the target, and keep their host's names). [§27.3](#use) shows the one thing the rule can collide
 on.
 
-## 23.3 `use`
+## 27.3 `use`
 
 ```oro
 use PATH            // binds PATH's last segment
@@ -196,7 +196,7 @@ oro: docs/book/code/no-unqualified.oro: in run, line 3: area is not bound — it
 ```
 
 That is a refusal on purpose. In this language what a name means can already depend on the target
-you build for ([§23.10](#the-four-cells)). An unqualified import would add a second, invisible source of the same
+you build for ([§27.10](#the-four-cells)). An unqualified import would add a second, invisible source of the same
 dependence: a bare `area` whose meaning changes when a library you use adds a definition.
 Qualified, every name says where it came from, at the place it is used.
 
@@ -213,7 +213,7 @@ oro: docs/book/code/no-import.oro: run, line 1: geometry is not imported: add `u
 ```
 
 And one local name for two modules is one of the two naming conflicts the system can produce (the
-other, one path naming two modules, is at the end of [§23.6](#several-modules-in-one-file)):
+other, one path naming two modules, is at the end of [§27.6](#several-modules-in-one-file)):
 
 <!-- file docs/book/code/no-clash.oro -->
 ```oro
@@ -231,7 +231,7 @@ oro: docs/book/code/no-clash.oro: the program binds g to both geometry and shape
 Both modules really do have an `area`, so `g.area` would have meant whichever import was noticed
 first.
 
-[§23.2](#paths)'s spelling rule can make the same conflict by itself. `mod-1.oro` and `mod_1.oro` are two files,
+[§27.2](#paths)'s spelling rule can make the same conflict by itself. `mod-1.oro` and `mod_1.oro` are two files,
 so two modules, and the program would call both `mod_1`:
 
 <!-- file docs/book/code/mod-1.oro -->
@@ -273,7 +273,7 @@ run =
 fn(n) { n * 3 + n * 5 }
 ```
 
-## 23.4 `pub`: what another module may name
+## 27.4 `pub`: what another module may name
 
 `geometry` defines four things and marks three `pub`. The fourth is private:
 
@@ -304,7 +304,7 @@ oro: docs/book/code/no-member.oro: run, line 3: module geometry has no member vo
 ```
 
 - **Private is the default.** A module's interface is exactly what it marks. `pub` goes on a
-  function, a value or a `set`, and on the two kinds of definition that [chapter 38](induction.md) adds for proofs.
+  function, a value or a `set`, and on the two kinds of definition that [chapter 40](induction.md) adds for proofs.
 - **`pub` controls only the outside view.** Inside the module every definition is in scope: a
   `pub` function may call a private one, and the private one is unfolded into the caller's code
   like any other.
@@ -320,7 +320,7 @@ reason for a `pub` (or its absence) ever since. Private by default is the same a
 the path of least effort.
 
 **`pub` and `export` answer different questions**, and neither implies the other. `pub`: *may
-another module name this?* `export`: *does the host get a function for this?* ([§23.5](#the-file-you-run-and-the-files-it-uses)). `box.oro`
+another module name this?* `export`: *does the host get a function for this?* ([§27.5](#the-file-you-run-and-the-files-it-uses)). `box.oro`
 exports `box` and does not mark it `pub`:
 
 <!-- file docs/book/code/no-exported.oro -->
@@ -335,7 +335,7 @@ export fn run(u) { box.box(u, u) }
 oro: docs/book/code/no-exported.oro: run, line 3: module box defines box and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
 ```
 
-## 23.5 The file you run, and the files it uses
+## 27.5 The file you run, and the files it uses
 
 Any `.oro` file can be either of two things, and which one is decided by how it was reached:
 
@@ -347,7 +347,7 @@ when you run it directly; then it has no `export`, and nothing to print.
 
 | | entry file | library file |
 |---|---|---|
-| found by | being named | its path, from the entry file's directory, then on the search path (`lib/`, or what `-path` names, [chapter 0](compiling.md) [§0.6](compiling.md#a-project-of-your-own)); or as a block of its parent's file ([§23.6](#several-modules-in-one-file)) |
+| found by | being named | its path, from the entry file's directory, then on the search path (`lib/`, or what `-path` names, [chapter 0](compiling.md) [§0.6](compiling.md#a-project-of-your-own)); or as a block of its parent's file ([§27.6](#several-modules-in-one-file)) |
 | its `export`s | the program's entry points | not the program's |
 | `export fn main()` | where a built program starts | ignored |
 
@@ -421,7 +421,7 @@ export fn rule() { format.repeated(chars.dash(), 5) }
 oro: docs/book/code/own/no-rule.oro: chars is two modules here: docs/book/code/own/chars.oro, which the program uses, and lib/chars.oro, which the library's module format uses. One path is one module (ADR 0166): give the first another name
 ```
 
-A module is named by its path ([§23.2](#paths)), and this program would have two under the path `chars`:
+A module is named by its path ([§27.2](#paths)), and this program would have two under the path `chars`:
 ours, which its own first line asks for, and the library's, which `format` cannot do without.
 Had the compiler quietly taken one for both, either our `chars.dash` or the names `format`
 reads from its `chars` would be unbound, or bound to something else that happens to have the
@@ -499,7 +499,7 @@ oro: the program has no entry point: it needs `export fn main() { … }`
 
 Otherwise adding a dependency could change where your program begins.
 
-## 23.6 Several modules in one file
+## 27.6 Several modules in one file
 
 The entry file may hold several modules, each in a `module` block (a file reached by `use` may hold
 blocks too, as its children, at the end of this section):
@@ -644,7 +644,7 @@ fn(n) { h(n * n, n + n) }
 ```
 
 That is the whole benefit of qualified names, and it is why the naming conflicts between modules
-are only two: [§23.3](#use)'s alias clash, and one path naming two modules, below.
+are only two: [§27.3](#use)'s alias clash, and one path naming two modules, below.
 
 **A block in a library file is a child of the file.** A file reached by `use` is the module its path
 names, and a block inside it is that module's child: `module inner { … }` in `holder.oro` is the
@@ -697,7 +697,7 @@ in `holder.oro` would be two modules under one path, and the program is refused,
 on its own, `holder.oro` is an entry file, and an entry file has no path of its own, so there its
 block is the module `inner`.
 
-## 23.7 Modules may use each other
+## 27.7 Modules may use each other
 
 Two modules may each call the other:
 
@@ -740,7 +740,7 @@ the two files in whatever order the first import happened to start: the second m
 half-made first one, and the error, *cannot import name … from partially initialized module*,
 arrives or does not depending on which file the program was started from. Both troubles come from
 a module being something that *runs* when it is imported. Here a module is a set of definitions,
-nothing in it runs ([§22.1](def.md#naming-a-term)), and so there is no order for a cycle to confuse.
+nothing in it runs ([§26.1](def.md#naming-a-term)), and so there is no order for a cycle to confuse.
 
 What may not form a cycle is the calls. Two modules can be arranged the same way with the calls
 closing on themselves, `a.f` calling `b.g` and `b.g` calling `a.f`:
@@ -771,19 +771,19 @@ export fn run(u) { a.f(u) }
 oro: docs/book/code/no-mutual.oro: mutual/a.f, mutual/b.g are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015)
 ```
 
-That is recursion ([§22.8](def.md#a-definition-may-not-mention-itself)), whichever modules the definitions live in. So there are two graphs, and
+That is recursion ([§26.8](def.md#a-definition-may-not-mention-itself)), whichever modules the definitions live in. So there are two graphs, and
 they answer different questions. The graph of `use`s says where names are found, and it may have
 cycles. The graph of which definition mentions which says whether unfolding ends, and it may not:
 in the first program it is `a.f → b.g → a.base`, which stops, and in the second `a.f → b.g → a.f`,
 which does not.
 
-## 23.8 What staging sees: nothing
+## 27.8 What staging sees: nothing
 
 > **Modules are resolution, not computation.** Before the compiler starts to run the program,
 > every name has been replaced by its full, qualified one, and there are no modules left.
 > Staging cannot tell that they ever existed.
 
-You have already seen the evidence. `circle.point_at` calls `trig.cos`, and [§23.2](#paths)'s output says:
+You have already seen the evidence. `circle.point_at` calls `trig.cos`, and [§27.2](#paths)'s output says:
 
 <!-- oro tutorial docs/book/code/round.oro -->
 ```oro
@@ -796,10 +796,10 @@ because a path with a `/` is not an identifier.) An alias is a convenience of on
 resolution erases it. What the compiler runs is one flat set of fully named definitions, as if
 you had written every name out by hand.
 
-This is why chapters [21](fn.md) and [22](def.md) needed nothing added. `geometry.area` unfolds for the reason
+This is why chapters [25](fn.md) and [26](def.md) needed nothing added. `geometry.area` unfolds for the reason
 `square` does: it is a name with a definition.
 
-## 23.9 A module the target provides
+## 27.9 A module the target provides
 
 <!-- file docs/book/code/trig.oro -->
 ```oro
@@ -827,7 +827,7 @@ module math/trig {
 
 Each of those is a declaration with a host's code for a body, which is what a target is made of, and each is `pub`: a
 target's module has an interface as yours does, and a member it does not mark is the target's own.
-The compiler writes `math/trig.sin` down and goes no further because it is the target's own, [chapter 21](fn.md)'s rule unchanged.
+The compiler writes `math/trig.sin` down and goes no further because it is the target's own, [chapter 25](fn.md)'s rule unchanged.
 [Chapter 1](tour.md)'s `use go/strings` was this: Go's `strings` package, as a module the `go` target
 provides.
 
@@ -862,7 +862,7 @@ export fn run(u) { trig.tan(u) }
 oro: docs/book/code/no-tan.oro: in run, line 3: `math/trig`.tan is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
-## 23.10 The four cells
+## 27.10 The four cells
 
 Everything in this chapter has been building one table. A qualified name can be **defined by a
 library**, **provided by a target**, both, or neither:
@@ -907,7 +907,7 @@ module geometry {
 }
 ```
 
-That is what [§22.7](def.md#the-target-s-own-beats-a-definition-and-that-is-the-design) promised and could not show, and it works because of a rule this chapter has
+That is what [§26.7](def.md#the-target-s-own-beats-a-definition-and-that-is-the-design) promised and could not show, and it works because of a rule this chapter has
 assumed throughout:
 
 > **One namespace.** A target and a library name into the *same* space of qualified names. The
@@ -938,7 +938,7 @@ others, which is what `use io` inside the block is for: `io.print_int` is define
 
 ---
 
-## 23.11 What a module is not
+## 27.11 What a module is not
 
 Modules here are much less than the word usually promises, and the gaps hold weight.
 
@@ -954,13 +954,13 @@ called. An interface without a body would preserve exactly the call the language
 remove, and would hide the lines whose claims each caller is owed.
 
 So compilation is **whole-program**, and that is a real trade: no compiled library to hand
-someone, and build time that grows with everything you use. What it buys is [chapter 21](fn.md)'s free
+someone, and build time that grows with everything you use. What it buys is [chapter 25](fn.md)'s free
 abstraction. It is right *here*, because parity with hand-written code is the requirement.
 
 ### Not a value
 
 You cannot pass a module to a function, store one or return one. `use` takes a path written out,
-and nothing in a running program can refer to a module, which is [§23.8](#what-staging-sees-nothing) said as a limitation.
+and nothing in a running program can refer to a module, which is [§27.8](#what-staging-sees-nothing) said as a limitation.
 
 ### No functors, and none needed
 
@@ -968,7 +968,7 @@ ML's parameterised module is the **functor**: a function from modules to modules
 typing and its own syntax, and a reputation as the hardest part of the language. We cannot have
 one, since a module is not a value. But look at what a functor *does*: it takes the operations you
 are parameterised over and gives back what you built from them. That is a function returning a
-function, and [chapter 21](fn.md) had those.
+function, and [chapter 25](fn.md) had those.
 
 <!-- file docs/book/code/functor.oro -->
 ```oro
@@ -1002,7 +1002,7 @@ knows nothing about. In algebra's words, `accumulate` is written over any monoid
 hands it one. **Nothing survives the application**: no dictionary, no table of functions, no
 indirection, and no mention of `accumulate`.
 
-A structure with several members works the same way, because [§22.10](def.md#everything-from-nothing)'s Church pair holds as many
+A structure with several members works the same way, because [§26.10](def.md#everything-from-nothing)'s Church pair holds as many
 things as you like:
 
 <!-- file docs/book/code/vec2.oro -->
@@ -1040,12 +1040,12 @@ in, and the structure and the parameterisation are gone.
 
 **So what costs ML a second language costs nothing here, because it was already there.** What
 modules give that functions cannot is the thing functors were never about: a namespace a target
-can also write into. That is [§23.10](#the-four-cells), and it is the reason modules exist.
+can also write into. That is [§27.10](#the-four-cells), and it is the reason modules exist.
 
 ### Not `import *`, not `#include`, not a package manager
 
-- No unqualified import, by refusal ([§23.3](#use)).
-- `use` is a dependency, not a textual inclusion ([§23.5](#the-file-you-run-and-the-files-it-uses)).
+- No unqualified import, by refusal ([§27.3](#use)).
+- `use` is a dependency, not a textual inclusion ([§27.5](#the-file-you-run-and-the-files-it-uses)).
 - A module is found on a search path, the entry file's own directory and then `lib/` (or what
   `-path` names), and that is all. Versions, fetching and publishing do not exist and are not
   designed.

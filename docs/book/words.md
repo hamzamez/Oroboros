@@ -1,6 +1,6 @@
-# 48. A second program: counting words
+# 50. A second program: counting words
 
-[Chapter 47](whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
+[Chapter 49](whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
 of state. This chapter reads a program of the other common kind, one that *collects*. It keeps a
 map that grows with its input, sorts what it gathered, and reports the top of the list. It is
 63 lines, it introduces nothing, and it is the best-known small program in the literature of
@@ -52,7 +52,7 @@ was standing in for. McIlroy's `sort | uniq -c` is the same computation done wit
 
 ---
 
-## 48.1 Running it
+## 50.1 Running it
 
 The text is the first sentence of *A Tale of Two Cities*, which is 119 words long and says
 "it was the" ten times:
@@ -88,7 +88,7 @@ export fn main() {
 
 Fourteen `the`s: ten in "it was the", and four more near the end. Below the top five, many
 words occur twice, and the report shows the first five of them in alphabetical order, which
-[§48.5](#the-report) arranges on purpose. The same on a Windows executable, where the map is this language's own
+[§50.5](#the-report) arranges on purpose. The same on a Windows executable, where the map is this language's own
 table and not the host's:
 
 <!-- run windows docs/book/code/words/tale.oro -->
@@ -116,7 +116,7 @@ the file is read would run there.
 
 ---
 
-## 48.2 What a word is
+## 50.2 What a word is
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -139,9 +139,9 @@ comment at the top of the file, and it is there. It is also, as the next section
 
 Neither function has a header. They are four lines used in one place each, their arguments are
 bytes because of where they are called, and the compiler works out the rest
-([chapter 22](def.md)).
+([chapter 26](def.md)).
 
-## 48.3 Where a word ends
+## 50.3 Where a word ends
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -162,11 +162,11 @@ Otherwise the word ends here.
 The first arm is the proof that `src[j]` is a position ([chapter 14](tables.md)): the read
 is in an arm reached only when `j < len(src)` is true. A position has two ends, and the other one,
 `0 <= j`, is written nowhere. The function has no header, so it is checked where it is called
-([chapter 22](def.md)), and there `i` is a position that the caller has just read. `j` starts above
+([chapter 26](def.md)), and there `i` is a position that the caller has just read. `j` starts above
 it and only goes up. No line of this function is there for the compiler: the test is the one the
 problem needs.
 
-## 48.4 Counting
+## 50.4 Counting
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -191,16 +191,16 @@ fn count(src) {
 This is the program. Four things are worth a slow look.
 
 **`low` is the whole file, folded**, as a table by a rule stored once with `alloc`
-([chapter 14](tables.md) [§32.5](becomes.md#a-rule-takes-no-memory)). It is stored because `ascii` below needs real bytes to make
+([chapter 14](tables.md) [§36.5](becomes.md#a-rule-takes-no-memory)). It is stored because `ascii` below needs real bytes to make
 text from, and it is folded in one pass so that the words cut from it are already in small
 letters.
 
-**`var m := map(wmax)`** is a map with room for 2²⁰ keys ([chapter 33](maps.md)). The loop
+**`var m := map(wmax)`** is a map with room for 2²⁰ keys ([chapter 21](maps.md)). The loop
 fills it, and its last line, `m`, hands it out frozen: after `count` returns nobody can add a
 word to it ([chapter 18](state.md) [§19.2](buffers.md#freezing)).
 
 **`w = ascii(low, i, e - i)`** makes the text of one word: `e - i` bytes of `low` starting at
-`i` ([chapter 8](text.md) [§31.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
+`i` ([chapter 8](text.md) [§35.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
 128, since that is what makes a byte a character by itself. `low`'s elements are `fold`'s
 results, and `fold` never gives 128 or more: its third arm is what the proof rests on. Take the
 folding away and cut the word from the raw file instead:
@@ -229,7 +229,7 @@ oro: count, line 37: a map's capacity requires len(m) < 1048576, which does not 
 ```
 
 A map of capacity 2²⁰ may be stored into only where it is known to hold fewer than 2²⁰ keys
-([chapter 33](maps.md) [§33.2](maps.md#the-capacity-is-a-promise)). With the guard, the program's behaviour on a text of more than a million
+([chapter 21](maps.md) [§21.2](maps.md#the-capacity-is-a-promise)). With the guard, the program's behaviour on a text of more than a million
 different words is written down: it stops counting. Without it there would have to be another
 answer, and the languages that give one silently give "use more memory until there is none".
 
@@ -239,7 +239,7 @@ thousand), so the limit will not be met by accident, and a file built to meet it
 about its first million words. A program for a different job would print a warning there. The
 point is that the place exists, and the program had to say something at it.
 
-## 48.5 The report
+## 50.5 The report
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -260,7 +260,7 @@ McIlroy's last three commands. The map has the counts; the report wants them in 
 and a map has no order of count. So:
 
 - **`ks = keys(m)`** is every word, in ascending order: alphabetical, since text is ordered by
-  its characters ([chapter 33](maps.md) [§33.1](maps.md#a-table-with-keys-you-choose), [chapter 8](text.md)).
+  its characters ([chapter 21](maps.md) [§21.1](maps.md#a-table-with-keys-you-choose), [chapter 8](text.md)).
 - **`ns`** is the count of each, in the same positions, looked up once and stored.
 - **`ord`** is the positions 0, 1, …, n − 1, *sorted by count, largest first*. `sort.by(t, c)`
   sorts `t` by the comparison `c`, which answers a negative number when its first argument
@@ -283,7 +283,7 @@ sort of its own.
 The loop's guard, `i >= n || i >= top`, stops at ten or at the end of a short list, and both
 halves are needed for `ord[i]` to be a position.
 
-## 48.6 The world
+## 50.6 The world
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -297,12 +297,12 @@ pub fn run(path ∈ String) {
 ```
 
 The only public name, and the only place the outside world gets in. `os.ReadFile` answers with a
-result ([chapter 34](failures.md)), the `case` answers for both, and a file too large is
+result ([chapter 23](failures.md)), the `case` answers for both, and a file too large is
 turned away in a sentence. `cap_in`, 2²⁴ bytes, is not politeness. It is what lets every
 position and every count in the program fit a machine word on every target: sixteen million
 bytes cannot hold more than sixteen million words.
 
-## 48.7 What was proven
+## 50.7 What was proven
 
 <!-- intervals go docs/book/code/words/tale.oro -->
 ```
@@ -322,7 +322,7 @@ on `word_end` to say it. The other is inside `sort.by`, which sorts runs of one,
 on. A width that doubles passes any length in the end, because it starts at 1: doubling 0 would go
 nowhere, and the compiler reads that 1.
 
-## 48.8 Three programs
+## 50.8 Three programs
 
 | | Knuth, 1986 | McIlroy, 1986 | this chapter |
 |---|---|---|---|

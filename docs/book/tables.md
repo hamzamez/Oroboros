@@ -246,7 +246,7 @@ func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
   because you wrote it and it does something: it decides what to return.
 - **`maybe` answers "something or nothing"** ([chapter 11](data.md)), which is the honest result of a
   lookup that can fail. In the Go no variant is left: its `case` is taken apart inside the test
-  that chose it ([chapter 11](data.md) [§32.2](becomes.md#what-a-variant-becomes)), and the element is returned where it is read. Its
+  that chose it ([chapter 11](data.md) [§36.2](becomes.md#what-a-variant-becomes)), and the element is returned where it is read. Its
   `i ∈ Int` is any integer, since nothing in the header bounds it, so Go hands over a
   `*big.Int`: the test compares one, and inside it `i` is proven a valid position and comes back
   into an `int` to index. `tested` is the same. An index is a word; `i ∈ -2^63..2^63-1` would

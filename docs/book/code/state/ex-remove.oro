@@ -1,0 +1,12 @@
+use io
+
+fn word(found) { case found { 'some(_) -> "there"; 'none -> "gone" } }
+
+export fn main() {
+    var guests := map(8)
+    guests[7] := 1
+    guests[9] := 1
+    remove(guests, 7)
+    io.print_line(word(guests[7]))
+    io.print_line(word(guests[9]))
+}

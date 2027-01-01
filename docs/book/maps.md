@@ -1,4 +1,4 @@
-# 33. Maps
+# 21. Maps
 
 A table answers one kind of question: *what is at position 7?* Most of the questions a program
 asks are not about positions. How many times have I seen this word? What is the name for error
@@ -25,11 +25,10 @@ wrong, an IBM memorandum from 1953, the one web request that, it was shown in 20
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with [chapter 18](state.md)'s. `go run docs/book/check.go
-docs/book/maps.md` re-runs every block. Checked 2026-12-23.
+docs/book/maps.md` re-runs every block.
 
----
 
-## 33.1 A table with keys you choose
+## 21.1 A table with keys you choose
 
 A table's positions are 0, 1, 2, … in a row. Often the thing you want to look up *by* is not
 like that: a customer number, an error code, a year. A **map** is a table whose positions,
@@ -195,7 +194,7 @@ oro: pair, line 4: a map written out has each key once, and a and b are two of i
 ```
 
 With `where a != b` in `pair`'s header it compiles. (A store, `m[k] := v`, is another matter: a second
-store at a key replaces the first, [§33.2](#the-capacity-is-a-promise).)
+store at a key replaces the first, [§21.2](#the-capacity-is-a-promise).)
 
 A function that takes a map says both kinds in its header, `Map(String, Int)`, and a call is
 held to it:
@@ -343,7 +342,7 @@ end
 Seven different values, 5 seen three times, 7 never. `look(m, t[i])` reads the count so far
 (0 if the key is new), and the store writes it back one higher. The `if` around `c + 1` is
 [chapter 9](loop.md)'s stated bound, how high a count may go before it stops counting. Here it is caution and
-not need: the loop bounds the count by itself, and [§33.3](#words-as-keys) counts without one.
+not need: the loop bounds the count by itself, and [§21.3](#words-as-keys) counts without one.
 
 **`keys(m)`** is a table of the map's keys, **in ascending order**. That is a decision worth
 knowing. Most languages hand back a map's keys in whatever order their hash table happens to
@@ -370,11 +369,11 @@ The compiler builds the map from a table and the program does not change:
 end
 ```
 
-## 33.2 The capacity is a promise
+## 21.2 The capacity is a promise
 
 The 16 in `map(16)` is the most keys the map will ever hold. Go's maps and JavaScript's
 grow without limit, so why say it? Because "without limit" is not something a program can be
-held to. A bound is: it is the number an attacker cannot push you past ([§33.3](#words-as-keys) has the story), the
+held to. A bound is: it is the number an attacker cannot push you past ([§21.3](#words-as-keys) has the story), the
 number that sizes whatever the map's contents are copied into, and the one thing about a map
 the compiler can prove before the program runs.
 
@@ -682,7 +681,7 @@ of places, and where a key lands depends on what was inserted before it, so two 
 be two different tables: there `==` is a loop in the language, over the keys of one, looking
 each up in the other, after comparing how many keys each has.
 
-## 33.3 Words as keys
+## 21.3 Words as keys
 
 A key may also be a string, and then a map counts words:
 
@@ -776,7 +775,7 @@ export fn flags(b ∈ Bool) (Int) {
 oro: flags, line 3: a map's key is an integer or a string, and b is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
-## 33.4 Two numbers that add up
+## 21.4 Two numbers that add up
 
 The best-known small problem a map solves is the first one on the list every programmer
 practises from before an interview: *given some numbers and a target, find two of them that add
@@ -850,424 +849,13 @@ Three small things, each from an earlier section.
   such key was ever stored, the answer is `'none`, and nothing needed guarding. A table could
   not be asked that question at all.
 - **`j < 16` is the room.** The map was made for sixteen keys and one is stored per trip, so
-  the guard is what proves each store fits ([§33.2](#the-capacity-is-a-promise)). A real version would take the capacity
+  the guard is what proves each store fits ([§21.2](#the-capacity-is-a-promise)). A real version would take the capacity
   from the table's length.
 - **`first < 0` stops at the first pair.** A `loop` has no `break`; the condition for going on
   says it.
 
 The quadratic program and this one give the same answers, and `examples/map/twosum.oro` in the
 repository runs both on every target and counts the agreements.
-
-## 33.5 A map as a value
-
-A map made in a scope and handed out of it is a value, as a table is ([chapter 18](state.md)): it is read
-and never changes. A definition given one may read it. It may not store into it:
-
-<!-- file docs/book/code/state/no-map-store.oro -->
-```oro
-use io
-
-fn add(m ∈ Map(Int, Int), k ∈ Int) { m[k] := 1 }
-
-export fn main() {
-    var m := map(16)
-    add(m, 3)
-    io.print_int(len(m))
-}
-```
-
-<!-- gen go docs/book/code/state/no-map-store.oro -->
-```
-oro: add, line 3: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
-```
-
-`m` in `add` is a parameter bound to a value. To be written, a map is lent, `inout`, as a
-buffer is ([§20.2](lending.md#lending-a-buffer)); and a map *value* put into a `var` is a copy of it, which the program may
-then write while the value stays as it was:
-
-<!-- file docs/book/code/state/map-value.oro -->
-```oro
-use io
-
-// how often each word of a list occurs
-fn tally(ws ∈ Array(String)) {
-    var m := map(16)
-    loop i = 0 {
-        i >= len(ws) || len(m) >= 16 -> m
-        else -> { m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1; again(i + 1) }
-    }
-}
-
-fn count(m ∈ Map(String, Int), w ∈ String) (Int) { case m[w] { 'some(n) -> n; 'none -> 0 } }
-
-fn bump(m ∈ Map(String, Int) inout, w ∈ String) { m[w] := count(m, w) + 1 }
-
-export fn main() {
-    before = tally(array { "a", "rose", "is", "a", "rose" })
-    var after := before
-    bump(after, "rose")
-    bump(after, "thorn")
-    io.print_line(decimal(count(before, "rose")) ++ " " ++ decimal(len(before)))
-    io.print_line(decimal(count(after, "rose")) ++ " " ++ decimal(len(after)))
-}
-```
-
-<!-- run go docs/book/code/state/map-value.oro -->
-```
-2 3
-3 4
-```
-
-<!-- run windows docs/book/code/state/map-value.oro -->
-```
-2 3
-3 4
-```
-
-`tally` makes a map in its scope and hands it out: `before` is a value. `count` reads one,
-plain. `bump` writes one, lent. `var after := before` is a copy: the two stores into `after`
-leave `before` with its two roses and three words. The copy is made where it is first
-written, and it is each host's own: Go's `maps.Clone`, the JVM's `HashMap` copied, a
-JavaScript `Map` made from the old one. On Windows it is the map's table copied, and for a map
-keyed by text each key with it, since a map owns its keys.
-
-Being a value, a map goes where values go, a variant's tag included. An index that was built,
-or the news that there is none:
-
-<!-- file docs/book/code/state/lookup-tag.oro -->
-```oro
-use io
-
-set Lookup = 'index(Map(String, Int)) ∪ 'missing
-
-fn entries(l ∈ Lookup) (Int) {
-    case l {
-        'index(m) -> len(m)
-        'missing -> 0
-    }
-}
-
-export fn main() {
-    io.print_int(entries('index(map { "rose" : 2, "word" : 3 })))
-    io.print_int(entries('missing))
-}
-```
-
-<!-- run go docs/book/code/state/lookup-tag.oro -->
-```
-2
-0
-```
-
-The set says both kinds, `Map(String, Int)`, as a header does, and in the `'index(m)` arm `m`
-is that map.
-
-## 33.6 Taking a key out
-
-A table of who is connected, a cache of answers, a list of jobs still to do: each of these
-loses entries as well as gaining them. A map that could only grow would have to keep a mark
-for "gone" beside every value, and would count the gone among its keys for ever. So a key can
-be taken out, with `remove(m, k)`. It is written as a call because it is one: `remove` is a
-function of the language, and it is *lent* the map, as `bump` was lent it in [§33.5](#a-map-as-a-value).
-
-<!-- file docs/book/code/state/remove.oro -->
-```oro
-use io
-
-fn here?(m ∈ Map(String, Int), who ∈ String) (Int) { case m[who] { 'some(_) -> 1; 'none -> 0 } }
-
-export fn main() {
-    var room := map(8)
-    room["ada"] := 1
-    room["bob"] := 1
-    room["cy"] := 1
-    io.print_int(len(room))
-    remove(room, "bob")
-    remove(room, "dan")
-    io.print_int(len(room))
-    io.print_int(here?(room, "bob"))
-    io.print_int(here?(room, "cy"))
-}
-```
-
-<!-- run go docs/book/code/state/remove.oro -->
-```
-3
-2
-0
-1
-```
-
-- **`remove(room, "bob")`** takes the key out. The map has two keys, and a lookup of `"bob"`
-  answers `'none`, exactly as if it had never been stored.
-- **`remove(room, "dan")`** removes a key that is not there, and nothing happens. It is not a
-  failure and it is not refused. "Make sure this key is absent" is what the call means,
-  and it is true afterwards either way. A program that needs to know whether the key *was*
-  there asks first, with a `case` on `m[k]`.
-
-If `remove` could be written in this language, its header would be this one, for every kind of
-key `K` and of value `V`:
-
-```oro
-fn remove(m ∈ Map(K, V) inout, k ∈ K) ()
-```
-
-It answers nothing. All it does is in the word `inout`: the map it was lent is, afterwards, the
-same map without `k`. And the header's two claims are checked as any header's are. The key is
-one of the map's kind of key:
-
-<!-- file docs/book/code/state/no-remove-key.oro -->
-```oro
-use io
-
-export fn main() {
-    var room := map(8)
-    room["ada"] := 1
-    remove(room, 7)
-    io.print_int(len(room))
-}
-```
-
-<!-- gen go docs/book/code/state/no-remove-key.oro -->
-```
-oro: main, line 6: a key is Int, and every key of this map is in String
-```
-
-And the map is one that can be lent, which is to say one that can change. A map that is a value
-is refused:
-
-<!-- file docs/book/code/state/no-remove-value.oro -->
-```oro
-use io
-
-fn without(m ∈ Map(String, Int), who ∈ String) (Int) {
-    remove(m, who)
-    len(m)
-}
-
-export fn main() { io.print_int(without(map { "ada" : 1, "bob" : 1 }, "bob")) }
-```
-
-<!-- gen go docs/book/code/state/no-remove-value.oro -->
-```
-oro: without, line 4: `remove` takes an entry out of a map a `var` holds, and what is given here, a map, is a value, which never changes: a name bound with `=`, or a parameter without `inout` (ADR 0047)
-```
-
-The message names the two ways out. A parameter *with* `inout` is a map that was lent to you,
-and what was lent to you, you may lend on. So the question the list above left open, "was the
-key there?", is a function of four lines:
-
-<!-- file docs/book/code/state/leaves.oro -->
-```oro
-use io
-
-fn leaves(room ∈ Map(String, Int) inout, who ∈ String) (Bool) {
-    was = case room[who] { 'some(_) -> true; 'none -> false }
-    remove(room, who)
-    was
-}
-
-export fn main() {
-    var room := map(8)
-    room["ada"] := 1
-    room["bob"] := 1
-    io.print_line(if leaves(room, "bob") { "bob left" } else { "bob was not here" })
-    io.print_line(if leaves(room, "dan") { "dan left" } else { "dan was not here" })
-    io.print_int(len(room))
-}
-```
-
-<!-- run go docs/book/code/state/leaves.oro -->
-```
-bob left
-dan was not here
-1
-```
-
-`main` lends its `room` to `leaves`, and `leaves` lends it to `remove`. There is one map all
-the way down, and it is `main`'s.
-
-### Two edges
-
-**The map is named.** `remove` takes the name of a `var`, or of an `inout` parameter. A map
-that is one part of a record is not lent to it yet:
-
-<!-- file docs/book/code/state/no-remove-field.oro -->
-```oro
-use io
-
-export fn main() {
-    var club := record { name : "chess", members : map { 1 : 10, 2 : 20 } }
-    remove(club.members, 1)
-    io.print_int(len(club.members))
-}
-```
-
-<!-- gen go docs/book/code/state/no-remove-field.oro -->
-```
-oro: main, line 5: `remove` is lent a map by the name of the `var` that holds it, `remove(m, k)` (docs/spec/maps.md §3.4), and this map is given by none: a record's part is not lent yet, and `remove` is given to nobody as a value
-```
-
-`club.members` is a map, but it is not the *name* of a `var`: the `var` is `club`, and the
-map is a part of the record it holds. Until this is built, a map that loses keys
-lives in a `var` of its own, beside the record and not inside it.
-
-**`remove` is a name, and not a word of the language.** `if` and `loop` are words: no program
-can have a function called `loop`. `remove` is a function that happens to be there already, so
-a program with a `remove` of its own means its own:
-
-<!-- file docs/book/code/state/own-remove.oro -->
-```oro
-use io
-
-// what is left of n marbles when k are taken, and never less than none
-fn remove(n ∈ 0..100, k ∈ 0..100) (0..100) { if n >= k { n - k } else { 0 } }
-
-export fn main() { io.print_int(remove(10, 3)) }
-```
-
-<!-- run go docs/book/code/state/own-remove.oro -->
-```
-7
-```
-
-In that file a key cannot be taken out of a map, because `remove` is the marbles' now. A program
-that wants both gives its own function another name.
-
-### Does the room come back?
-
-[§33.2](#the-capacity-is-a-promise) said every store is proven to have room. Removing a key makes room, so this ought to
-pass:
-
-<!-- file docs/book/code/state/no-remove-room.oro -->
-```oro
-use io
-
-export fn main() {
-    var seats := map(2)
-    seats[1] := 10
-    seats[2] := 20
-    remove(seats, 1)
-    seats[3] := 30
-    io.print_int(len(seats))
-}
-```
-
-<!-- gen go docs/book/code/state/no-remove-room.oro -->
-```
-oro: main, line 8: a map's capacity requires len(seats) < 2, which does not follow
-```
-
-It does not, and the reason is honest. After `remove(seats, 1)` the compiler knows the map has
-*at most* as many keys as before, and at least one fewer than that. It does not know which,
-because it does not track whether a given key is present: the `remove` might have been of a
-key that was not there. So what it knows is `len(seats) <= 2`, and the store needs `< 2`. The
-room is there when the program runs. Say so with the guard [§33.2](#the-capacity-is-a-promise) taught:
-
-<!-- file docs/book/code/state/remove-room.oro -->
-```oro
-use io
-
-export fn main() {
-    var seats := map(2)
-    seats[1] := 10
-    seats[2] := 20
-    remove(seats, 1)
-    if len(seats) < 2 { seats[3] := 30 } else { () }
-    io.print_int(len(seats))
-    io.print_int(case seats[1] { 'some(v) -> v; 'none -> 0 })
-    io.print_int(case seats[3] { 'some(v) -> v; 'none -> 0 })
-}
-```
-
-<!-- run go docs/book/code/state/remove-room.oro -->
-```
-2
-0
-30
-```
-
-<!-- run windows docs/book/code/state/remove-room.oro -->
-```
-2
-0
-30
-```
-
-On Go and in the browser this is the host's own deletion. On Windows the map is this language's
-table, and a removed slot is closed up by the entries after it, so a lookup still stops at the
-first empty slot and no mark for "gone" is ever stored.
-
-## 33.7 A loop on what may be missing
-
-A loop's body may be a `case` by patterns, with no arms of its own ([chapter 10](loop-trust.md)), which is
-the natural way to loop on something that may be missing. A letter is sent to a house whose people
-have moved, and moved again; a map says where each address forwards to:
-
-<!-- file docs/book/code/loop/chain.oro -->
-```oro
-use io
-
-// where a letter for `from` ends up, each address forwarding to the next, and after how many hops
-fn deliver(forward ∈ Map(Int, Int), from ∈ Int) (Int, 0..100) {
-    loop at = from, hops = 0 {
-        case forward[at] {
-            'some(next) if hops < 100 -> again(next, hops + 1)
-            'some(_) -> (at, hops)
-            'none    -> (at, hops)
-        }
-    }
-}
-
-export fn main() {
-    forward = map { 12 : 40, 40 : 7, 7 : 93 }
-    (house, hops) = deliver(forward, 12)
-    io.print_int(house)
-    io.print_int(hops)
-    (same, none) = deliver(forward, 5)
-    io.print_int(same)
-    io.print_int(none)
-}
-```
-
-<!-- run go docs/book/code/loop/chain.oro -->
-```
-93
-3
-5
-0
-```
-
-Each trip looks the address up. `'some(next)` goes round again from `next`; `'none` is a house
-that forwards nowhere, and the answer. The guard `if hops < 100` is what makes the loop end: a
-map may say that 1 forwards to 2 and 2 to 1, and without the guard that letter would travel for
-ever. With it, `hops` is in `0..100`, as the header claims.
-
-## 33.8 What is not here
-
-What maps do not do today, plainly:
-
-- **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
-  every host a dictionary that decides by it, which is built for those two. A pair, a record or
-  a Boolean is no key yet.
-- **A header does not say a range for the keys** (below).
-- **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
-  a map handed to a function and stored into there is bounded by what that function says.
-
-The keys' range, as the compiler says it. A header claims a map's keys to be integers or to
-be strings, and no narrower:
-
-<!-- file docs/book/code/state/no-key-range.oro -->
-```oro
-export fn digits(m ∈ Map(0..9, Int)) (Int) { len(m) }
-```
-
-<!-- gen go docs/book/code/state/no-key-range.oro -->
-```
-oro: digits: its header's parameter m has its map's keys in 0..9, and a map's keys are claimed of Int or of String alone: that each is in a range is not built (maps.md). Write Map(Int, …)
-```
-
----
 
 ## What to remember
 
@@ -1283,18 +871,76 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
   the input, or under `len(m) < c`.
 - **Ask the map the question whose answer you want next.** Two Sum looks up the number that
   would complete the one in hand, and one pass replaces every pair.
-- **`remove(m, k)` takes a key out, and does nothing where it is absent.** It is a function
-  that is lent the map, so the map is a `var` or an `inout` parameter, given by its name. It
-  is not known to make room: a store after it wants its guard.
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.
-- **Two maps are equal when they hold the same keys with the same values.**
-- **A map handed out is a value, read plain and written lent**; put into a `var`, it is a copy.
-- **On Go, the JVM and JavaScript a map is the host's own.** On Windows it is a table in this
-  language, each key found by a hash of its bytes, and the answers are the same.
+
+## Exercises
+
+1. A shop's stock is a map from an item's number to how many are left. Write it out for three
+   items, and print what is left of one that is there and of one that is not.
+2. Write `times`, how often a digit stands in a table of digits, by counting every digit into a
+   map and looking one up at the end.
+
+### Answers
+
+<!-- file docs/book/code/state/ex-stock.oro -->
+```oro
+use io
+
+fn show(found) {
+    case found {
+        'some(n) -> io.print_int(n)
+        'none -> io.print_line("no such item")
+    }
+}
+
+export fn main() {
+    stock = map { 101 : 7, 202 : 0, 303 : 12 }
+    show(stock[202])
+    show(stock[999])
+}
+```
+
+<!-- run go docs/book/code/state/ex-stock.oro -->
+```
+0
+no such item
+```
+
+None left and no such item are two answers, and a map keeps them apart: the first is `'some(0)`.
+
+<!-- file docs/book/code/state/ex-seen.oro -->
+```oro
+use io
+
+fn times(t ∈ Array(0..9), x ∈ 0..9) (Int) where len(t) <= 100 {
+    var seen := map(10)
+    loop i = 0 {
+        i < len(t) -> {
+            seen[t[i]] := case seen[t[i]] { 'some(c) -> c + 1; 'none -> 1 }
+            again(i + 1)
+        }
+        else -> case seen[x] { 'some(c) -> c; 'none -> 0 }
+    }
+}
+
+export fn main() {
+    io.print_int(times(array { 3, 1, 3, 3 }, 3))
+    io.print_int(times(array { 3, 1, 3, 3 }, 5))
+}
+```
+
+<!-- run go docs/book/code/state/ex-seen.oro -->
+```
+3
+0
+```
+
+There are ten digits, so a map of ten keys always has room, and that is the promise `map(10)`
+makes.
 
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps).
 
-Next: [chapter 34](failures.md), Failures. What a function says when it cannot do what it was asked.
+Next: [chapter 22](map-values.md), A map as a value, and taking a key out.

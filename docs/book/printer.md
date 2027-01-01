@@ -1,6 +1,6 @@
 # 70. A target of your own
 
-[Chapter 65](targets.md) ended its tour of a target's files with a sentence that promised more than it showed:
+[Chapter 69](target-says.md) ended its tour of a target's files with a sentence that promised more than it showed:
 
 > A new host is, in principle, a new directory of such files and a printer for its syntax.
 

@@ -6,6 +6,8 @@ body links to no decision; this page is where they are.
 
 ## A tour
 
+*For [chapter 1](tour.md).*
+
 | you may look for | |
 |---|---|
 | `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` ([chapter 2](functions.md), [chapter 9](loop.md)) |
@@ -56,6 +58,8 @@ wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and
 
 ## Functions and names
 
+*For [chapter 2](functions.md).*
+
 Not in the language, each by a decision: a function that calls itself, or two that call each other
 ([ADR 0014](../decisions/0014-recursion-is-not-in-the-language.md)), repetition being `loop`
 ([0015](../decisions/0015-loop-and-again.md)); optional parameters, defaults, and arguments given by
@@ -66,6 +70,8 @@ header and one body
 
 ## Doing things in order
 
+*For [chapter 3](order.md).*
+
 Everything in this chapter is built, on every target. The decisions behind it, each with what was
 rejected: effects happen in the order written, and what has none may be dropped, copied or moved
 ([ADR 0010](../decisions/0010-effects-as-structural-rules.md)); work stays where it was written
@@ -73,6 +79,8 @@ rejected: effects happen in the order written, and what has none may be dropped,
 is refused ([0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)).
 
 ## `fn`
+
+*For [chapter 28](staging.md), [chapter 29](scope.md), [chapter 30](function-values.md).*
 
 Nothing this chapter teaches is waiting to be built. One limit stated above is deliberate and one
 is open: a function the *host* returns to the program, to be applied later, is specified and not
@@ -101,6 +109,8 @@ functions the host calls
 
 ## Definitions
 
+*For [chapter 31](church.md), [chapter 32](def.md).*
+
 Everything in this chapter is built. What it leaves open is a matter of where, not whether: only
 the windows targets keep a definition as a function today, since only their output is
 printed with functions of the compiler's own; Go, JavaScript and Java copy every definition.
@@ -124,6 +134,8 @@ warning is argued in [def.md §11](../spec/def.md).
 ---
 
 ## Modules
+
+*For [chapter 25](modules.md), [chapter 33](modules-staged.md).*
 
 Not built, and not designed: separate compilation, versions, and fetching a module from anywhere
 but the search path ([§33.11](modules-staged.md#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
@@ -150,6 +162,8 @@ into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
 
 ## Choice
 
+*For [chapter 4](choice.md), [chapter 35](choice-staged.md).*
+
 Not built: a guard chain's dead arm is not refused. `wrong_order` in [§4.7](choice.md#more-than-two-ways) compiles though two of
 its arms can never be taken; the rule that would refuse it is decided for a `case` on patterns
 ([ADR 0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md), [chapter 11](data.md)) and
@@ -168,6 +182,8 @@ owes its domain where it is used, as `/` owes a divisor that is not zero
 ---
 
 ## Effects
+
+*For [chapter 34](effects.md).*
 
 Not built, by decision: an effect in a type. No header of a definition says "this does not
 print", and none is planned. The one checked use of the word outside a target's file is a
@@ -188,6 +204,8 @@ statement whose value is a function is refused
 ---
 
 ## Integers
+
+*For [chapter 5](integers.md), [chapter 6](refusals.md), [chapter 36](word.md), [chapter 37](unsigned.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -237,6 +255,8 @@ level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
 
 ## Bits
 
+*For [chapter 38](bits.md), [chapter 39](wrap.md).*
+
 Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
 slower) unless it stands under a `mod 2^64`. And a rotation has no operator of its own: it is written
 with two shifts as in [§39.2](wrap.md#the-complement-with-a-width-and-a-rotation).
@@ -256,6 +276,8 @@ measurements of the bit operations past the word are in
 ---
 
 ## Numbers with a point
+
+*For [chapter 7](numbers.md), [chapter 40](doubles.md), [chapter 41](double-text.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -296,6 +318,8 @@ innocuous?", *SIGNUM Newsletter* 30(3), 1995.
 
 ## Text
 
+*For [chapter 8](text.md), [chapter 42](text-under.md).*
+
 Not built, each waiting for a program that needs it:
 
 - **Walking a string**: a length in characters, the n-th character, a loop over characters. Text
@@ -330,15 +354,17 @@ a C string is a string with no character 0, and that property is proven piece by
 
 ## Tuples and variants
 
+*For [chapter 11](data.md), [chapter 12](option.md), [chapter 43](becomes.md).*
+
 Not built, each waiting for a program that needs it:
 
-- **A variant as an entry point's parameter** ([§12.5](option.md#what-is-not-here)): a definition takes one, an `export`
+- **A variant as an entry point's parameter** ([§71.6](printer-more.md#what-is-not-here)): a definition takes one, an `export`
   does not yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is ([§12.2](option.md#a-pattern-is-a-set), [chapter 4](choice.md)).
 - **Symbols**, tags that belong to no declared variant, are specified and not built.
 
 Deliberately not in the language: a variant that contains itself, and a variant of one case
-([§12.5](option.md#what-is-not-here)).
+([§71.6](printer-more.md#what-is-not-here)).
 
 The decisions behind the chapter, each with what was rejected: a tag is a quoted symbol and a
 variant a union of them ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
@@ -362,6 +388,8 @@ a tag's several arguments are one pair, and a module's set is its definition whe
 
 ## Records
 
+*For [chapter 13](records.md).*
+
 Not built, each waiting for a program that needs it:
 
 - **A zero for a record with a table in it**: only an integer set holding 0, an `Option` and a
@@ -372,7 +400,7 @@ Not built, each waiting for a program that needs it:
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a
-record that contains itself ([§13.9](records.md#what-a-record-cannot-do)).
+record that contains itself ([Edges](edges.md#records)).
 
 The decisions behind the chapter, each with what was rejected: a record is built whole, with
 `with`, paths and `zero`
@@ -395,6 +423,8 @@ check"; I state it from use and did not look up when it was added.
 ---
 
 ## `loop`
+
+*For [chapter 9](loop.md), [chapter 10](loop-trust.md), [chapter 47](stops.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -435,6 +465,8 @@ Shlemiel the painter is from J. Spolsky, "Back to Basics", *Joel on Software*, 1
 ---
 
 ## Tables
+
+*For [chapter 14](tables.md), [chapter 15](table-work.md), [chapter 16](search.md), [chapter 17](rows.md).*
 
 - **A table cannot be changed.** Building one a piece at a time, or updating a position, is
   [chapter 18](state.md).
@@ -494,6 +526,8 @@ not look up.
 
 ## State
 
+*For [chapter 18](state.md), [chapter 19](buffers.md), [chapter 20](lending.md).*
+
 - **A cell or a buffer has no name outside its block.** A function may read and write the block's
   `var` ([§18.2](state.md#what-a-cell-really-is), [§19.1](buffers.md#building-a-table-in-place)), and where a block answers such functions the cell lives on with the block
   that receives them ([§18.2](state.md#what-a-cell-really-is)). Nothing the run decides may hold one: no entry point answers it, and
@@ -536,7 +570,7 @@ associativity of a block's bindings. Until then `counter` was refused, *a place 
 scope*, and a library lent its cell to a function it was given.
 
 The bank account is in Abelson, Sussman and Sussman, *Structure and Interpretation of Computer
-Programs* (MIT Press, 1985), [§28.5](staging.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
+Programs* (MIT Press, 1985), [§28.6](staging.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
 processors `W1` and `W2`. Anton van Straaten's story is a message to the ll1-discuss list in the
 thread "What's so cool about Scheme?", early June 2003; its master is named Qc Na, after Christian
 Queinnec and Norman Adams, to whom the two sayings are credited.
@@ -567,6 +601,8 @@ specification is [spec/local.md](../spec/local.md).
 ---
 
 ## Maps
+
+*For [chapter 21](maps.md), [chapter 22](map-values.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -604,6 +640,8 @@ host can decide, which today is integers and text
 
 ## Failures
 
+*For [chapter 23](failures.md), [chapter 24](results.md).*
+
 Not built, each waiting for a program that needs it:
 
 - **A handler on `try`**: doing something with a failure on its way out (adding where it
@@ -630,6 +668,8 @@ variant, `try` passes it on and `expect` gives up with a reason
 ---
 
 ## Claims
+
+*For [chapter 44](claims.md), [chapter 45](facts.md).*
 
 Not built: an invariant that speaks of a cell's value across a loop, and a word for a measure
 that is none of the loop's own numbers ([chapter 9](loop.md)). What a claim can say beyond a range is the next two
@@ -664,6 +704,8 @@ such a line now ends *for all that is known of* the function whose value it leav
 ---
 
 ## Proofs
+
+*For [chapter 46](proofs.md), [chapter 48](table-claims.md), [chapter 49](function-sets.md), [chapter 50](edge.md), [chapter 51](type-set.md).*
 
 Not built, each waiting for its turn in the plan or for a program that needs it:
 
@@ -713,6 +755,8 @@ free!", *Functional Programming Languages and Computer Architecture*, 1989.
 
 ## Induction
 
+*For [chapter 52](induction.md), [chapter 53](sums.md), [chapter 54](sorted.md).*
+
 Not built, each waiting for a program that needs it:
 
 - **A function of the logic whose values are tables, or anything but numbers, truths and texts.**
@@ -744,6 +788,8 @@ Considered Slightly Harmful*, ICFP 2009.
 ---
 
 ## A function for every set
+
+*For [chapter 61](every-set.md), [chapter 62](every-set-more.md).*
 
 - **Three in a row.** `A × B` takes pairs. `(1815, "Ada", 36)` is of `Int × String × Int`, which
   needs an arm of its own, `A × B × C`.
@@ -792,6 +838,8 @@ two and `xyzzy` were looked up for this chapter.
 
 ## Notations
 
+*For [chapter 63](notations.md), [chapter 64](grammars.md).*
+
 Not built, each waiting for a program that needs it:
 
 - **Names for a grammar's parts.** A fold over a parse compares event numbers, 6 and 7, counted by
@@ -827,6 +875,8 @@ are in ECMAScript 2015. How the passage on a guard came to say "known while comp
 ---
 
 ## State machines
+
+*For [chapter 55](machines.md), [chapter 56](runs.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -870,6 +920,8 @@ and others, "How Amazon Web Services Uses Formal Methods", *Communications of th
 ---
 
 ## Targets
+
+*For [chapter 65](targets.md), [chapter 66](declarations.md), [chapter 67](callbacks.md), [chapter 68](kept.md), [chapter 69](target-says.md).*
 
 Not built, each waiting for a program that needs it:
 
@@ -940,6 +992,8 @@ about Scheme?".
 
 ## A target of your own
 
+*For [chapter 70](printer.md), [chapter 71](printer-more.md).*
+
 Not built: a way to run what such a target writes; a library that reads the IR's text into
 values, so that a second printer need not begin with its words.
 
@@ -970,6 +1024,8 @@ printer, for the shading language of graphics cards, is in the raylib binding's 
 ---
 
 ## Memory
+
+*For [chapter 72](memory.md), [chapter 73](host-memory.md), [chapter 74](points-to.md).*
 
 Not built, each waiting for the step that brings it:
 
@@ -1030,6 +1086,8 @@ of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`; and Java's documentati
 ---
 
 ## Calling C
+
+*For [chapter 75](c.md), [chapter 76](structs.md), [chapter 77](c-tables.md), [chapter 78](windows-calls.md), [chapter 79](windows-text.md).*
 
 **A pointer that may be left out can only be left out.** A pointer to a struct that may be `NULL`, as
 `CreateFileA`'s security attributes, is `Option(ptr)`, and `'none` is all a program has for it ([§75.4](c.md#a-handle-is-a-type-of-its-own)): the
@@ -1151,6 +1209,8 @@ the six floats of a matrix its page for `D2D_MATRIX_3X2_F`. What writing the sec
 
 ## Processes
 
+*For [chapter 57](processes.md), [chapter 58](time.md), [chapter 59](process-proofs.md), [chapter 60](process-programs.md).*
+
 - **No shared memory, no lock, no thread.** A program cannot ask for them. How processes are
   run is the target's business: today a program of processes is one loop that gives each
   message to the process it is for, on every target. A consequence worth knowing: a step that
@@ -1228,6 +1288,8 @@ J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudf
 
 ## A whole program
 
+*For [chapter 26](whole.md).*
+
 What this program had to work around is in its chapters' own lists: text is examined as bytes
 ([chapter 8](text.md)), a number with a point lives in bindings and cells of a fixed
 scale ([chapter 7](numbers.md)), and the file is read whole, with a stated limit.
@@ -1241,6 +1303,8 @@ portability computed ([0026](../decisions/0026-an-int-is-an-integer.md)).
 ---
 
 ## A second program: counting words
+
+*For [chapter 27](words.md).*
 
 What this program had to work around, each named in its own chapter: there is no way to walk a
 string, so the text is handled as bytes and words are made with `ascii`

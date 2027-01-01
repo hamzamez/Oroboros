@@ -8,7 +8,7 @@ use io
 
 `io.print_line` is not part of the language. Neither is `io.print_int`, nor `os.ReadFile`,
 nor `num.decimal`. [Chapter 28](staging.md) said the compiler runs a program until only names the target provides
-are left to write down, and stopped there. Fifteen chapters later it is time to look at the other side of
+are left to write down, and stopped there. It is time to look at the other side of
 that sentence. So the question of this chapter is: **where do the names at the bottom come
 from, and how does one program come out as Go, JavaScript, Java and a Windows executable?**
 

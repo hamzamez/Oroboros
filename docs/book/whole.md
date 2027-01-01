@@ -495,7 +495,7 @@ loop(s) proven terminating*.
 It is also long: about 245 lines of Go from 74 of source, because `num.decimal` is written out
 at each of its three uses, with its loop. That is the price of writing every call out, it is
 the kind of cost this project measures and has not finished bringing down (on Windows such a
-definition is already one function, [chapter 32](def.md) [§28.7](staging.md#what-reaches-the-host)), and it should be said.
+definition is already one function, [chapter 32](def.md) [§28.8](staging.md#what-reaches-the-host)), and it should be said.
 
 ---
 

@@ -678,7 +678,7 @@ fn() { 3 * 4 }
 
 On the careless target a multiplication nobody needs is still performed, two multiplications are
 pinned in place, and `3 * 4` is left for run time, since computing it at compile time would be
-performing an effect at the wrong moment ([§28.3](staging.md#what-is-computed-and-what-waits)'s folding is replacing equals by equals, and so it
+performing an effect at the wrong moment ([§28.4](staging.md#what-is-computed-and-what-waits)'s folding is replacing equals by equals, and so it
 has this chapter's condition too). The program is **slower**. It is not wrong, and the damage can
 be seen in the output.
 

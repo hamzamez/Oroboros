@@ -478,7 +478,7 @@ oro: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined 
   If the self-reference was not deliberate, this definition is shadowing the countdown you meant.
 ```
 
-**Recursion is not in the language**, and [§28.6](staging.md#a-definition-is-unfolded-not-stored) is why. A definition is an abbreviation, and δ
+**Recursion is not in the language**, and [§28.7](staging.md#a-definition-is-unfolded-not-stored) is why. A definition is an abbreviation, and δ
 replaces it by what it abbreviates. An abbreviation that contains itself never finishes being
 written out, and since the compiler runs the program to compile it, a definition it could never
 finish running is a program that never finishes compiling. It is refused at the definition,

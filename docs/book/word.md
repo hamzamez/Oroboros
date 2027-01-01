@@ -102,7 +102,7 @@ func IntegersCube(v0 *big.Int) int {
 Past the test `v10` is the same number in a machine word, and the two products are machine
 multiplications. Nothing was cast, in the source: the test said it fits, and the compiler used that.
 
-A fact also survives a function, since the compiler runs a function where it is called ([§28.2](staging.md#applying-it)):
+A fact also survives a function, since the compiler runs a function where it is called ([§28.3](staging.md#applying-it)):
 
 <!-- file docs/book/code/integers/clamp.oro -->
 ```oro
@@ -187,7 +187,7 @@ The three targets hold these numbers three different ways, and the source names 
 | Windows | a table of 64-bit digits, written in this language, since there is no library to call |
 
 **Exactness is paid for only where it is needed.** The same `square`, used on small numbers, is
-the machine's multiplication: a function inside the program is run at each call ([§28.2](staging.md#applying-it)),
+the machine's multiplication: a function inside the program is run at each call ([§28.3](staging.md#applying-it)),
 and what decides how a value is held is what is *proven* about it there, not what was claimed
 for the function in general. The claim `Nat` gave permission to leave the word. It did not
 oblige anyone to.
@@ -274,7 +274,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 
 ### The compiler's own arithmetic obeys the rule
 
-[§28.3](staging.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
+[§28.4](staging.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
 of this chapter applies to it too:
 
 <!-- file docs/book/code/integers/no-fold.oro -->

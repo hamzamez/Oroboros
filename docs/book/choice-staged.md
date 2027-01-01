@@ -45,7 +45,7 @@ the two is called `Bool`, after George Boole. They are literals, as `7` is.
 
 Where do they come from? Mostly from **comparisons**. `3 < 4` is not a statement that something
 is so; it is an expression, with a value, and the value is `true`. The compiler worked two of
-them out, since both sides were literals ([§28.3](staging.md#what-is-computed-and-what-waits)), and left the third for run time.
+them out, since both sides were literals ([§28.4](staging.md#what-is-computed-and-what-waits)), and left the third for run time.
 
 The comparisons on integers are `<`, `<=`, `>`, `>=`, `==` and `!=`.
 
@@ -892,7 +892,7 @@ fn(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }
 ## 35.11 A choice made at compile time
 
 Put the pieces together: definitions unfold ([chapter 32](def.md)), arithmetic on literals is worked out
-([§28.3](staging.md#what-is-computed-and-what-waits)), and a choice on a known condition keeps one branch ([§35.2](#if-chooses)).
+([§28.4](staging.md#what-is-computed-and-what-waits)), and a choice on a known condition keeps one branch ([§35.2](#if-chooses)).
 
 <!-- file docs/book/code/choice/clamp.oro -->
 ```oro

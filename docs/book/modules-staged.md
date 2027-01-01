@@ -724,7 +724,7 @@ the two files in whatever order the first import happened to start: the second m
 half-made first one, and the error, *cannot import name … from partially initialized module*,
 arrives or does not depending on which file the program was started from. Both troubles come from
 a module being something that *runs* when it is imported. Here a module is a set of definitions,
-nothing in it runs ([§28.5](staging.md#naming-a-term)), and so there is no order for a cycle to confuse.
+nothing in it runs ([§28.6](staging.md#naming-a-term)), and so there is no order for a cycle to confuse.
 
 What may not form a cycle is the calls. Two modules can be arranged the same way with the calls
 closing on themselves, `a.f` calling `b.g` and `b.g` calling `a.f`:

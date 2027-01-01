@@ -392,30 +392,6 @@ that forwards nowhere, and the answer. The guard `if hops < 100` is what makes t
 map may say that 1 forwards to 2 and 2 to 1, and without the guard that letter would travel for
 ever. With it, `hops` is in `0..100`, as the header claims.
 
-## 22.4 What is not here
-
-What maps do not do today, plainly:
-
-- **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
-  every host a dictionary that decides by it, which is built for those two. A pair, a record or
-  a Boolean is no key yet.
-- **A header does not say a range for the keys** (below).
-- **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
-  a map handed to a function and stored into there is bounded by what that function says.
-
-The keys' range, as the compiler says it. A header claims a map's keys to be integers or to
-be strings, and no narrower:
-
-<!-- file docs/book/code/state/no-key-range.oro -->
-```oro
-export fn digits(m ∈ Map(0..9, Int)) (Int) { len(m) }
-```
-
-<!-- gen go docs/book/code/state/no-key-range.oro -->
-```
-oro: digits: its header's parameter m has its map's keys in 0..9, and a map's keys are claimed of Int or of String alone: that each is in a range is not built (maps.md). Write Map(Int, …)
-```
-
 ## What to remember
 
 - **`remove(m, k)` takes a key out, and does nothing where it is absent.** It is a function
@@ -456,6 +432,6 @@ there
 
 ---
 
-What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps).
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps). What a map does not do is in [Edges](edges.md#maps).
 
 Next: [chapter 23](failures.md), Failures: what a function answers when there is no answer.

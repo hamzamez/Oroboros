@@ -804,87 +804,6 @@ claim, `0..3000000`, is proven with no test in the program.
 
 ---
 
-## 13.9 What a record cannot do
-
-**A record is equal only to a record:**
-
-<!-- file docs/book/code/records/no-equal.oro -->
-```oro
-use io
-export fn main() {
-    a = record { x : 1, y : 2 }
-    io.print_line(if a == 3 { "same" } else { "different" })
-}
-```
-
-<!-- build go docs/book/code/records/no-equal.oro -->
-```
-oro: main, line 4: `==` between a record and an integer literal: Δ_S is a relation on one sort S (ADR 0186)
-```
-
-`==` relates two values of one kind, and a record is not an integer. Two records are compared as
-tuples are ([chapter 11](data.md)), part by part, `a == b`
-being `a.x == b.x && a.y == b.y`, whatever the parts are:
-
-<!-- file docs/book/code/records/equal.oro -->
-```oro
-use io
-export fn main() {
-    a = record { x : 1, y : "two" }
-    b = record { x : 1, y : "tw" ++ "o" }
-    io.print_line(if a == b { "same" } else { "different" })
-    io.print_line(if a == b with { x : 2 } { "same" } else { "different" })
-}
-```
-
-<!-- run go docs/book/code/records/equal.oro -->
-```
-same
-different
-```
-
-The same record of a number and a string, two ways. (`b with { x : 2 }` is `b` with its `x`
-replaced, [§13.5](#a-changed-copy-with).)
-
-**Two branches must give records of the same labels:**
-
-<!-- file docs/book/code/records/no-arms.oro -->
-```oro
-fn pick(c ∈ Bool) { if c { record { x : 1 } } else { record { y : 2 } } }
-export fn first(c ∈ Bool) (Int) { pick(c).x }
-```
-
-<!-- gen go docs/book/code/records/no-arms.oro -->
-```
-oro: pick, line 1: one arm of a choice gives record { x ∈ Int } and another record { y ∈ Int }: no set holds both
-```
-
-Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and
-a record's labels are known before. If `c` were a constant, [chapter 4](choice.md)'s rule would keep one branch
-and the question would go away.
-
-**A record cannot contain itself:**
-
-<!-- file docs/book/code/records/no-self.oro.txt -->
-```oro
-use io
-set Node = record { value ∈ Int, next ∈ Node }
-export fn main() { io.print_int(1) }
-```
-
-<!-- gen go docs/book/code/records/no-self.oro.txt -->
-```
-oro: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itself, so the set contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
-```
-
-[Chapter 11](data.md) refused a variant that contains itself, for the same reason: a `Node` would be infinitely
-large. A linked list, a tree, a graph: [chapter 14](tables.md) builds each from a table and positions in it.
-
-**Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
-the program runs would be a dictionary, and [chapter 21](maps.md)'s maps are that.
-
----
-
 ## What to remember
 
 - **`record { x ∈ Int, y ∈ Int }` is a set, and `record { x : 2, y : 3 }` a value.** `∈` is
@@ -963,6 +882,6 @@ export fn main() {
 
 ---
 
-What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records).
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records). What a record cannot do, each with its refusal, is in [Edges](edges.md#records).
 
 Next: [chapter 14](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

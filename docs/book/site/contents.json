@@ -9,7 +9,7 @@
     { "title": "5. Larger designs", "chapters": ["every-set", "every-set-more", "notations", "grammars"] },
     { "title": "6. Hosts and targets", "chapters": ["targets", "declarations", "callbacks", "kept", "target-says", "printer", "printer-more", "memory", "host-memory", "points-to", "c", "structs", "c-tables", "windows-calls", "windows-text"] }
   ],
-  "reference": {"title": "Reference", "chapters": ["languages", "not-built"]},
+  "reference": {"title": "Reference", "chapters": ["languages", "not-built", "edges"]},
   "moved": {
     "00-compiling": "compiling", "01-tour": "tour", "02-fn": "staging", "03-def": "def", "04-modules": "modules",
     "05-choice": "choice", "06-effects": "effects", "07-integers": "integers", "08-bits": "bits", "09-numbers": "numbers",

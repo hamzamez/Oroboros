@@ -44,10 +44,11 @@ chapter ending with exercises whose answers the checker runs; four of its chapte
 (Functions and names, Doing things in order, Choice, Modules) and the rest divided from the old chapters.
 Parts 2 to 5 were made by dividing the old chapters, with no text rewritten but openings, "Next:" lines and
 the stories that Part 1 now tells. The tour is eleven programs taken from the chapters. Processes have a part of their own (hamza, 2027-01-01), which ends with two
-whole programs read closely. **Left as it was**:
-"From a file to a program"; the text of Part 1's chapters, which the outline would shorten by a seventh
-into a reference of edges; the headings of `languages.md` and `not-built.md`, which are the old chapters'
-names; and in Part 2 the chapters that show by staging what Part 1 shows by running.
+whole programs read closely. **Finished on 2027-01-01**: the seven stages left "From a file to a program" for the chapter on staging,
+with a list of them kept; the two reference pages say under each heading which chapters it serves; a
+third, [edges.md](edges.md), holds what tuples, variants, records and maps do not do, with the refusals.
+Part 1 is about 68,000 words of prose, under the outline's 94,000, so nothing more was cut from it. In
+Part 2 some chapters show by staging what Part 1 shows by running: that is what the part is for.
 
 **The example files under `code/` are listed in `gauntlet/check/book-outcomes.txt`**, which the repository's
 check compiles and holds to its outcomes. So an example file that a chapter no longer quotes is not
@@ -61,7 +62,7 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 
 | | chapter | the one idea |
 |---|---|---|
-| 0 | [From a file to a program](compiling.md) | the tools, the eight stages, the targets, working outside the repository |
+| 0 | [From a file to a program](compiling.md) | the tools, the five commands, the seven stages as a list, the targets, working outside the repository |
 | 1 | [A tour](tour.md) | the map |
 | | **1. Writing programs** | |
 | 2 | [Functions and names](functions.md) | a function, a call, a block, a definition; a file's definitions are a set; no function calls itself |
@@ -91,7 +92,7 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | 26 | [A whole program](whole.md) | one real program read line by line |
 | 27 | [A second program: counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 | | **2. Under the program** | |
-| 28 | [Staging](staging.md) | the compiler runs the program before its inputs exist: a function is a value, β, δ, what is computed and what waits, what reaches the host |
+| 28 | [Staging](staging.md) | the seven stages, each with a program it stops; a function is a value, β, δ, what is computed and what waits, what reaches the host |
 | 29 | [Names and their scope](scope.md) | parameters; bound and free; shadowing; a name means what it meant where it was written; a block is a function applied |
 | 30 | [Functions as values](function-values.md) | functions as arguments and results; how often an argument is worked out; Ω; a λ's header; a function with an effect in it |
 | 31 | [Everything from nothing](church.md) | booleans, numbers and pairs made of functions alone |
@@ -150,6 +151,7 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | | **Reference** | |
 | | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
 | | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |
+| | [Edges](edges.md) | what tuples, variants, records and maps do not do, with the refusals |
 
 **A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
 TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.

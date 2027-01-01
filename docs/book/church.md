@@ -213,7 +213,7 @@ fn(v) { v }
 ```
 
 `S(K)(K)` came out as `fn(c) { c }`, the identity. The compiler proved *SKK = I* with no argument
-in sight, because it runs a function's body before its inputs exist ([§28.4](staging.md#the-compiler-runs-a-body-before-its-inputs-exist)).
+in sight, because it runs a function's body before its inputs exist ([§28.5](staging.md#the-compiler-runs-a-body-before-its-inputs-exist)).
 
 ### Where it stops
 

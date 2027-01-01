@@ -485,7 +485,7 @@ two functions are gone, and what is left is the `if` you would have written by h
 
 ### The same rule, for a name
 
-[Chapter 32](def.md) ([§28.6](staging.md#a-definition-is-unfolded-not-stored)) refused this, and can now say why:
+[Chapter 32](def.md) ([§28.7](staging.md#a-definition-is-unfolded-not-stored)) refused this, and can now say why:
 
 <!-- file docs/book/code/def/no-effect.oro -->
 ```oro

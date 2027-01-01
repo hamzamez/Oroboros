@@ -6,6 +6,8 @@ chapter's name, in the book's order.
 
 ## A tour
 
+*For [chapter 1](tour.md).*
+
 | elsewhere | here |
 |---|---|
 | `let x = e`, `const x = e`, `x := e` (Go) | `x = e` |
@@ -41,6 +43,8 @@ chapter's name, in the book's order.
 | `// comment` | `// comment` |
 
 ## Effects
+
+*For [chapter 30](function-values.md), [chapter 34](effects.md).*
 
 The problem of this chapter is every language's problem. The answers fall in three families.
 
@@ -83,6 +87,8 @@ with an effect in the bottom, and one word in a target's file says which.
 
 ## Integers
 
+*For [chapter 5](integers.md).*
+
 | | `n + 1` at the top of the word | to compute it exactly |
 |---|---|---|
 | C | undefined: the compiler may assume it never happens | a library |
@@ -107,6 +113,8 @@ say what your numbers are.
 
 ## Bits
 
+*For [chapter 38](bits.md).*
+
 | | xor is written | `~12` | `-7 >> 1` | `1 << 64` | `5 >> 100` | wrapping |
 |---|---|---|---|---|---|---|
 | C, C++ | `^` | −13 | −4 or 2147483644, the compiler's choice until C++20 | undefined | undefined | unsigned types always wrap; signed overflow is undefined |
@@ -128,6 +136,8 @@ matters. And the machine's fast, narrow, wrapping instruction is what runs, wher
 says it computes that meaning.
 
 ## Numbers with a point
+
+*For [chapter 7](numbers.md).*
 
 | | Oroboros | C, Java, JavaScript, Python | Go |
 |---|---|---|---|
@@ -157,6 +167,8 @@ rounding mode. Here one third is a number like any other.
 
 ## Text
 
+*For [chapter 8](text.md).*
+
 | | a string is | `length` counts | `s[i]` gives | can hold ill-formed text? |
 |---|---|---|---|---|
 | Oroboros | a sequence of Unicode scalar values | not in the language | not in the language | no |
@@ -181,6 +193,8 @@ far from where it was made.
 
 ## Tuples and variants
 
+*For [chapter 11](data.md).*
+
 | | "and" | "or" | must a choice cover every case? | "nothing" |
 |---|---|---|---|---|
 | Oroboros | tuple | variant | yes, or `else` | `'none`, a case you must handle |
@@ -201,6 +215,8 @@ C has every ingredient and none of the guarantees: an `enum` for the tag, a `uni
 payloads, and a comment asking you to check the tag before reading the union.
 
 ## Records
+
+*For [chapter 13](records.md).*
 
 | | a record is | a field the type lacks | update | two types, same fields |
 |---|---|---|---|---|
@@ -242,6 +258,8 @@ nobody else is looking.
 
 ## `loop`
 
+*For [chapter 9](loop.md).*
+
 | | repetition | what changes | may leave from the middle? | is stopping checked? |
 |---|---|---|---|---|
 | Oroboros | `loop` / `again` | nothing; variables are rebound together | yes: any arm without `again` | proven where possible, and counted |
@@ -264,6 +282,8 @@ a *claim* rests on a loop must the loop be proven to stop ([chapter 52](inductio
 
 ## Tables
 
+*For [chapter 14](tables.md).*
+
 | | a position outside the table | where the check happens | a chain of maps | the first position |
 |---|---|---|---|---|
 | Oroboros | the program is refused | when compiling | one loop, always | 0 |
@@ -284,6 +304,8 @@ The table-as-function idea is from the mathematical specification languages (Z, 
 the rule that takes no memory until needed is from APL (1962) and its descendants.
 
 ## State
+
+*For [chapter 18](state.md).*
 
 | | a changeable variable | two names for one changeable table | may a function alter its caller's table? | when does a table stop changing? |
 |---|---|---|---|---|
@@ -309,6 +331,8 @@ language Clean (1987), under the name *uniqueness*, and the theory behind it is 
 which [chapter 34](effects.md) met: a thing that must be used exactly once.
 
 ## Failures
+
+*For [chapter 23](failures.md).*
 
 | | a failure is | passing it on | can it be silently dropped? | giving up |
 |---|---|---|---|---|
@@ -339,6 +363,8 @@ passes it on with one word.
 
 ## Proofs
 
+*For [chapter 46](proofs.md).*
+
 | | what can be stated | who checks | when | if it cannot be shown |
 |---|---|---|---|---|
 | Oroboros | sets, ranges, linear relations, `∀` and `∃` over them, and functions defined by recursion ([chapter 52](induction.md)) | the compiler's own procedures | compiling | refused; add a fact, a proof, a test or `-checked` |
@@ -366,6 +392,8 @@ test* (1991), a descendant of Fourier's.
 
 ## Induction
 
+*For [chapter 52](induction.md).*
+
 | | a function only proofs use | a theorem | who finds the steps |
 |---|---|---|---|
 | Oroboros | a `fn` that calls itself | a `fn` that answers `()` and has an `ensure` | you, and the compiler fills in the arithmetic |
@@ -385,6 +413,8 @@ In the last row the theorem is there too. Every loop anyone has ever trusted had
 recursive definition a meaning. They were in somebody's head.
 
 ## A function for every set
+
+*For [chapter 61](every-set.md).*
 
 Every language with records has met [§61.1](every-set.md#the-same-line-again), and there are four answers in use.
 
@@ -417,6 +447,8 @@ used at.
 
 ## Notations
 
+*For [chapter 63](notations.md).*
+
 **Strings, checked when the program runs.** This is what nearly everyone does. A regular
 expression in Go or Java or Python is a string handed to a function, and a mistake in it is an
 error, or a crash, the first time that line runs. Go's library has a function whose name admits
@@ -444,6 +476,8 @@ with it is said where it stands.
 
 ## State machines
 
+*For [chapter 55](machines.md).*
+
 | | what you write | how it is checked | is it the program that runs? |
 |---|---|---|---|
 | Oroboros | the machine, as functions; claims on their headers | invariants proven; a search you write, run while compiling | yes |
@@ -458,6 +492,8 @@ says less. What it has that they do not is the last column. The `step` that was 
 `step` in the binary, so there is no second text to drift away from the first.
 
 ## Targets
+
+*For [chapter 65](targets.md).*
 
 Calling code written in another language is called a **foreign function interface**, and
 every language has to have one, because the operating system is foreign to all of them.
@@ -494,6 +530,8 @@ program, which hosts a given program is native to.
 
 ## A target of your own
 
+*For [chapter 70](printer.md).*
+
 **Most compilers have their printers inside.** GCC has had a new machine described in files of
 its own since the 1980s, which was a large part of why it spread, but those files are read when
 GCC itself is built. LLVM's backends are C++ in LLVM's tree. A new target for either is a change
@@ -514,6 +552,8 @@ honest: making a target takes this book, a file of declarations, and a few hundr
 
 ## Memory
 
+*For [chapter 72](memory.md).*
+
 | language | who may write | reading too late | giving back |
 |---|---|---|---|
 | C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults [§72.1](memory.md#a-value-that-changed) counted | by hand: `free` |
@@ -528,6 +568,8 @@ your functions' bodies and asks you to write it once, where it cannot read: on a
 declaration.
 
 ## Calling C
+
+*For [chapter 75](c.md).*
 
 | | a C function is declared | a struct | a pointer and a count | an out-parameter | a callback |
 |---|---|---|---|---|---|

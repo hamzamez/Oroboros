@@ -81,7 +81,7 @@ func TestALockIsGivenUpOnce(t *testing.T) {
 		{"PlantTakenIsKept", &ir.PlantTakenIsKept, "in one arm", false},
 		{"PlantTakenIsAnyones", &ir.PlantTakenIsAnyones, "its caller's", false},
 		{"PlantTakenOfAnother", &ir.PlantTakenOfAnother, "of another block", false},
-		{"PlantNicheKeeps", &ir.PlantNicheKeeps, "it leaves, and the function says so", true},
+		{"PlantPureKeeps", &ir.PlantPureKeeps, "it leaves, and the function says so", true},
 	} {
 		*c.p = true
 		_, err := genWin(t, at[c.what])

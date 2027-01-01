@@ -24,5 +24,5 @@ The ends stay in the `where`, as `F64`'s do, and the prover decides them: `root(
 |---|---|
 | bought | a `where` of two whole ends on any number of the host's that is no integer |
 | compiler | two lines fewer, and one planted fault fewer |
-| emitted text, refusals | SWEEP |
+| emitted text, refusals | none: 954 compiles of the corpus, text and messages compared with the compiler before |
 | a rule made less general | the range, of integers alone |

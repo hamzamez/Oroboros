@@ -1,13 +1,13 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 8,133 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2027-01-01). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 8,153 functions and methods of the Windows SDK's headers off this folder, beside the declarations a person wrote (2027-01-01). This folder is the evidence, a row a name, and what a person says beside it. Of COM's interfaces it declares those that `interfaces.txt` names, and no other.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, `prose_six.tsv` the sixth's, `prose_seven.tsv` the seventh's, who frees what a function answers, and `prose_eight.tsv` the eighth's, `prose_nine.tsv` the ninth's, what a handle is where the call failed, `prose_ten.tsv` the tenth's, what four programs needed, and so on to `prose_sixteen.tsv`; `prose_twins.tsv` has the UTF-16 forms that say more than the other, and `prose_gdi.tsv` who makes, ends and is lent what is drawn with |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, `prose_six.tsv` the sixth's, `prose_seven.tsv` the seventh's, who frees what a function answers, and `prose_eight.tsv` the eighth's, `prose_nine.tsv` the ninth's, what a handle is where the call failed, `prose_ten.tsv` the tenth's, what four programs needed, and so on to `prose_sixteen.tsv`; `prose_dxgi.tsv` DXGI's; `prose_twins.tsv` has the UTF-16 forms that say more than the other, and `prose_gdi.tsv` who makes, ends and is lent what is drawn with |
 | `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |

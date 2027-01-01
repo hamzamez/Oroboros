@@ -7,8 +7,13 @@ module windows/dxgitype {
     use windows/minwindef
     pub set D3DCOLORVALUE = record { r ∈ llvm.float, g ∈ llvm.float, b ∈ llvm.float, a ∈ llvm.float }
     repr D3DCOLORVALUE c(r, g, b, a)
+    pub set DXGI_GAMMA_CONTROL = record { Scale ∈ DXGI_RGB, Offset ∈ DXGI_RGB, GammaCurve ∈ Array(0..255) }
+    repr DXGI_GAMMA_CONTROL c(Scale, Offset, GammaCurve[12300])
     pub set DXGI_MODE_DESC = record { Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, RefreshRate ∈ dxgicommon.DXGI_RATIONAL, Format ∈ dxgiformat.DXGI_FORMAT, ScanlineOrdering ∈ DXGI_MODE_SCANLINE_ORDER, Scaling ∈ DXGI_MODE_SCALING }
     repr DXGI_MODE_DESC c(Width, Height, RefreshRate, Format, ScanlineOrdering, Scaling)
+    pub set DXGI_MODE_ROTATION = -2^31..2^31-1
     pub set DXGI_MODE_SCALING = -2^31..2^31-1
     pub set DXGI_MODE_SCANLINE_ORDER = -2^31..2^31-1
+    pub set DXGI_RGB = record { Red ∈ llvm.float, Green ∈ llvm.float, Blue ∈ llvm.float }
+    repr DXGI_RGB c(Red, Green, Blue)
 }

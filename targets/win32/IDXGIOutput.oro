@@ -1,0 +1,31 @@
+// COM's IDXGIOutput, as the Windows SDK 10.0.26100.0 declares it in dxgi.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dxgi.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi/IDXGIOutput {
+    use result
+    use windows/dxgi
+    use windows/dxgiformat
+    use windows/dxgitype
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IDXGIOutput = host "IDXGIOutput*"
+    axiom IDXGIOutput ⊆ `windows/dxgi/IDXGIObject`.IDXGIObject ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDXGIOutput) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2919427803, Data2 : 50997, Data3 : 18064, Data4 : array { 141, 82, 90, 141, 194, 2, 19, 170 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDXGIOutput), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDXGIOutput, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetDesc(This ∈ IDXGIOutput) (pDesc ∈ dxgi.DXGI_OUTPUT_DESC, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, &pDesc) stdcall }
+    pub fn GetDisplayModeList(This ∈ IDXGIOutput, EnumFormat ∈ dxgiformat.DXGI_FORMAT, Flags ∈ minwindef.UINT, pNumModes ∈ minwindef.UINT inout, pDesc ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 28 * pNumModes <= len(pDesc) ensure This' ↦ _ && pDesc' ↦ _ { host expr call This[0][8](This, EnumFormat, Flags, &pNumModes, pDesc) stdcall }
+    pub fn GetDisplayModeList_null(This ∈ IDXGIOutput, EnumFormat ∈ dxgiformat.DXGI_FORMAT, Flags ∈ minwindef.UINT, pNumModes ∈ minwindef.UINT inout) (r ∈ winnt.HRESULT) where pNumModes == 0 ensure This' ↦ _ { host expr call This[0][8](This, EnumFormat, Flags, &pNumModes, NULL) stdcall }
+    pub fn FindClosestMatchingMode(This ∈ IDXGIOutput, pModeToMatch ∈ dxgitype.DXGI_MODE_DESC, pConcernedDevice ∈ Option(IUnknown.IUnknown)) (pClosestMatch ∈ dxgitype.DXGI_MODE_DESC, r ∈ winnt.HRESULT) ensure This' ↦ _ && pConcernedDevice' ↦ _ { host expr call This[0][9](This, &pModeToMatch, &pClosestMatch, pConcernedDevice) stdcall }
+    pub fn WaitForVBlank(This ∈ IDXGIOutput) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This) stdcall }
+    pub fn SetGammaControl(This ∈ IDXGIOutput, pArray ∈ dxgitype.DXGI_GAMMA_CONTROL) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][14](This, &pArray) stdcall }
+    pub fn GetGammaControl(This ∈ IDXGIOutput) (pArray ∈ dxgitype.DXGI_GAMMA_CONTROL, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, &pArray) stdcall }
+    pub fn GetFrameStatistics(This ∈ IDXGIOutput) (pStats ∈ dxgi.DXGI_FRAME_STATISTICS, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][18](This, &pStats) stdcall }
+}
+// left out, DXGI_GAMMA_CONTROL_CAPABILITIES: its field ControlPointPositions is an array of float, and only bytes are held inside a record: GetGammaControlCapabilities
+// left out, a COM interface: GetDisplaySurfaceData, SetDisplaySurface
+// left out, its page's twin takes it, and no program may: ReleaseOwnership
+// left out, no program may call it: TakeOwnership

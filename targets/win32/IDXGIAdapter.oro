@@ -1,0 +1,21 @@
+// COM's IDXGIAdapter, as the Windows SDK 10.0.26100.0 declares it in dxgi.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dxgi.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi/IDXGIAdapter {
+    use result
+    use windows/dxgi
+    use windows/dxgi/IDXGIOutput
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IDXGIAdapter = host "IDXGIAdapter*"
+    axiom IDXGIAdapter ⊆ `windows/dxgi/IDXGIObject`.IDXGIObject ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDXGIAdapter) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 605153249, Data2 : 4780, Data3 : 19663, Data4 : array { 189, 20, 151, 152, 232, 83, 77, 192 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDXGIAdapter), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDXGIAdapter, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn EnumOutputs(This ∈ IDXGIAdapter, Output ∈ minwindef.UINT) (ppOutput ∈ Option(IDXGIOutput.IDXGIOutput), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppOutput ↦ This { host expr call This[0][7](This, Output, &ppOutput) stdcall }
+    pub fn GetDesc(This ∈ IDXGIAdapter) (pDesc ∈ dxgi.DXGI_ADAPTER_DESC, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This, &pDesc) stdcall }
+    pub fn CheckInterfaceSupport(This ∈ IDXGIAdapter, InterfaceName ∈ guiddef.GUID) (pUMDVersion ∈ winnt.LARGE_INTEGER, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This, &InterfaceName, &pUMDVersion) stdcall }
+}

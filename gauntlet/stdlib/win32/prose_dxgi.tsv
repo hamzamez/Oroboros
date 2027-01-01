@@ -1,0 +1,3 @@
+# DXGI's methods (gauntlet/results/dxgi-2027-01-01.md): what a page says and no annotation does. The words are README.md's.
+dxgi/IDXGIOutput.ReleaseOwnership	left	its page's twin takes it, and no program may	TakeOwnership's page: it "should not be called directly by applications", and this ends what it began
+dxgi/IDXGIOutput.TakeOwnership	left	no program may call it	its page: it "should not be called directly by applications, since results will be unpredictable"

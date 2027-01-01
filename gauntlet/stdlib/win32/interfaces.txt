@@ -11,3 +11,10 @@ IRegisteredTask
 class TaskScheduler ITaskService
 ISequentialStream
 IXmlReader
+# DXGI, for examples/win/adapters.oro: the factory lists the adapters, an adapter its outputs; a base before what extends it
+IDXGIObject
+IDXGIFactory
+IDXGIFactory1
+IDXGIAdapter
+IDXGIAdapter1
+IDXGIOutput

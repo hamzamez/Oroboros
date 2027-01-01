@@ -76,9 +76,9 @@ func TestAnErrorIsNoHandle(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
-	const src = "use win/print\nuse windows/shellapi\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..259 }\n" +
+	const src = "use win/print\nuse windows/shellapi\nuse windows/winuser\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..259 }\n" +
 		"    ignore(print.print_str(decimal(shellapi.FindExecutableA_null(\"C:\\\\no\\\\such\\\\place.txt\", b))))\n" +
-		"    case shellapi.ExtractIconA(\"C:\\\\no\\\\such\\\\place.exe\", 0) { 'none -> ignore(print.print_str(\"none\")); 'some(i) -> ignore(print.print_str(\"an icon\")) }\n}\n"
+		"    case shellapi.ExtractIconA(\"C:\\\\no\\\\such\\\\place.exe\", 0) { 'none -> ignore(print.print_str(\"none\")); 'some(i) -> { ignore(print.print_str(\"an icon\")); ignore(winuser.DestroyIcon(i)) } }\n}\n"
 	if got := ranWith(t, filepath.Join("..", "..", "targets"), src); got != "2 none" {
 		t.Errorf("a file that is not there: %q", got)
 	}

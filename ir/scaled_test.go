@@ -91,7 +91,11 @@ func TestAScaledOperandIsRoundedOnce(t *testing.T) {
 		return
 	}
 	asked(planted.Sample(20000), false)
-	if asked(planted.Sample(20000), true) == 0 {
+	seen := 0
+	for i := 0; i < 50 && seen == 0; i++ { // a draw of a quarter's size may have none (2027-01-01): until there is one
+		seen = asked(planted.Sample(20000), true)
+	}
+	if seen == 0 {
 		t.Error("no sum of two scaled operands was rounded twice, so the draw comes near no midpoint and the rest says nothing")
 	}
 	// the counterexample of the rule's comment

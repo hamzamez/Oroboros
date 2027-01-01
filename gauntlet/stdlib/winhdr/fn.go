@@ -1273,10 +1273,10 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 // or holds an address, whose bytes are no program's to write. A table of them is `cell * n` bytes, each value's lowest first.
 func (d *decl) cell(p class) int { return d.m.cellOf(p) }
 
-// structs says a table the host reads is given as the records it is of, `Array(windef.POINT)`, and its length is how many: C's array of structs is a table of them where every field is of one C type, for k of
-// one type lie with nothing between them (ADR 0323). One counted in bytes may begin more than one kind of record, and stays bytes; so does one the host writes, which is not built.
+// structs says a table is given as the records it is of, `Array(windef.POINT)`, and its length is how many: C's array of structs is a table of them where every field is of one C type, for k of
+// one type lie with nothing between them (ADR 0323). One counted in bytes may begin more than one kind of record, and stays bytes.
 func (d *decl) structs(dir Dir, p class) bool {
-	return dir.In && !dir.Out && !dir.Bytes && p.K == cRec && d.cell(p) > 0 && d.m.oneType(p)
+	return !dir.Bytes && p.K == cRec && d.cell(p) > 0 && d.m.oneType(p)
 }
 
 // counts says parameter k, an integer by value, is the count of table t and is read for nothing else.

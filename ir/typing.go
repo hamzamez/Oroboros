@@ -717,6 +717,16 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	// one `(table n 0)` writes is the integer's. This is the defaulting rule
 	// for an unconstrained type variable (the Haskell Report §4.3.4), and the
 	// rule settleZeros applies to the zero of a slot (lower.go).
+	// UNLESS WHAT IT WAS MADE OF SAYS ONE: a table of `false` that only its length is read of is one of truths, and the program's own word
+	// was refused for the default (writtenkinds-2027-01-01).
+	for _, c := range f.makes {
+		if PlantDefaultIsAFact || c.made == "" || int(c.v) >= nv || inKind(core.ArrayElem(c.ty)) == core.NumType { // a number's default is an integer, whatever number it was
+			continue
+		}
+		if n := u.n[u.find(node[c.v])]; n.con == "table" && u.n[u.find(n.kids[0])].con == "" {
+			u.unify(node[c.v], u.node(c.ty))
+		}
+	}
 	if !plantZeroFillFault {
 		for _, e := range zeroFilled {
 			if u.n[u.find(e)].con == "" {

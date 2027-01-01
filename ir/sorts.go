@@ -45,7 +45,7 @@ func (b *Builder) Written(params []V, body *Region) *Func {
 	if PlantKindsOfTheReadAlone || len(b.sorts) == 0 && len(kindsAsked(body)) == 0 {
 		return nil
 	}
-	return &Func{Params: params, Body: cloneRegion(body), Process: b.Process}
+	return &Func{Params: params, Body: cloneRegion(body), Process: b.Process, makes: b.sorts}
 }
 
 // kindsAsked are the operations on a table or a map that body has, each by what it answers.
@@ -91,6 +91,9 @@ func (b *Builder) KindsOfTheGone(f, was *Func) error {
 	}
 	return checkSorts(b.tg, was, claims)
 }
+
+// PlantDefaultIsAFact holds a table to the integers that its elements are by default, as before (TestATableIsOfWhatItWasMadeOf).
+var PlantDefaultIsAFact bool
 
 // PlantKindsOfTheReadAlone asks nothing of the kind of what nothing reads, as before (TestWhatATableHoldsIsOfOneKind).
 var PlantKindsOfTheReadAlone bool

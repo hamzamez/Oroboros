@@ -16,7 +16,7 @@ import (
 
 // Kinds are the types of what is staged so far, over params, and of what it yields; "any" where nothing says. asked says whether what a value is used as may say it, as it does of a function by itself.
 func (b *Builder) Kinds(params []V, body *Region, asked bool) (types, results []string) {
-	f := &Func{unasked: !asked, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process, rows: b.rows}
+	f := &Func{unasked: !asked, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process, rows: b.rows, makes: b.sorts}
 	typeFunc(b.tg, f, b.decl, nil)
 	if asked { // compared with what is known, it is of its kind
 		is := namesOf(f)

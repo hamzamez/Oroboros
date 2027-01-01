@@ -1,12 +1,15 @@
 package presburger
 
 import (
+	"cmp"
 	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
 	"math/bits"
+	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -989,7 +992,11 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 		panic(errBudget)
 	}
 	if len(ors) == 0 {
-		return q.integers(8, depth)
+		no, why := q.integers(8, depth)
+		if !no && !q.model {
+			q.inward(depth)
+		}
+		return no, why
 	}
 	// WHAT THE VALUES IN HAND SATISFY NEEDS NO CHOICE: a disjunction is branched on where they break it, the smallest first, and where they break none and
 	// are integers they are a model. Every disjunction was chosen in before, so a hundred facts that held already were a hundred decisions and past
@@ -1192,6 +1199,90 @@ func (q *quick) dive(depth int) bool {
 }
 
 const diveSteps = 64
+
+// inward dives from the inside of the terms out. A QUOTIENT AND ITS REMAINDER ARE FUNCTIONS of what is divided: of every value of that there is one of each, so they refuse none, and a model is chosen at what is divided
+// alone. Rounded in any order, a quotient was settled before its dividend, and then no dividend fitted it: a congruence taken twice sent a claim that is false to the Omega test for 35 s a question
+// (the raylib session's wall 60). A term's name holds the names it is made of, so the shorter comes first; each is fixed at a whole number, the nearer one, or at the one beside it. PlantNoInward.
+func (q *quick) inward(depth int) bool {
+	if PlantNoInward || PlantNoDive {
+		return false
+	}
+	type named struct {
+		x string
+		v int
+	}
+	var all []named
+	for x, g := range q.vars {
+		if g < len(q.local) && q.local[g] > 0 {
+			all = append(all, named{x, int(q.local[g]) - 1})
+		}
+	}
+	if len(all) > mostInward {
+		return false
+	}
+	slices.SortFunc(all, func(a, b named) int { return cmp.Or(len(a.x)-len(b.x), strings.Compare(a.x, b.x)) })
+	start := len(q.trail)
+	defer q.back(start)
+	me := bit(depth)
+	at := func(v int, k Z) bool {
+		mark := len(q.trail)
+		for _, hi := range []bool{true, false} {
+			if ok, _ := q.assert(v, hi, k, me); !ok {
+				q.back(mark)
+				return false
+			}
+		}
+		if ok, _ := q.check(); !ok {
+			q.back(mark)
+			return false
+		}
+		return true
+	}
+	fits := func() int { // the first that is given no value, -1 where each is
+		for i, n := range all {
+			f := q.val[n.v].floor()
+			near, far := f, f.Add(zOne)
+			if !q.val[n.v].sub(ratOf(f)).less(rat{1, 2, nil}) {
+				near, far = far, near
+			}
+			if !at(n.v, near) && !at(n.v, far) {
+				return i
+			}
+		}
+		return -1
+	}
+	// WHAT FITS NOWHERE IS FIXED FIRST THE NEXT TIME: of `256 <= n % 1000` the remainder says what n may be, and not n
+	for again := 0; ; again++ {
+		i := fits()
+		if i < 0 {
+			break
+		}
+		if i == 0 || again == inwardAgain {
+			return false
+		}
+		q.back(start)
+		if ok, _ := q.check(); !ok {
+			return false
+		}
+		first := all[i]
+		copy(all[1:i+1], all[:i])
+		all[0] = first
+	}
+	if !q.whole() {
+		return false
+	}
+	q.values()
+	q.model = true
+	return true
+}
+
+const (
+	mostInward  = 64 // the variables it is tried with
+	inwardAgain = 6  // and how often it begins again
+)
+
+// PlantNoInward has a model dived for in the order the variables were met, and no other (TestAModelIsFoundFromTheInside).
+var PlantNoInward bool
 
 // PlantNoDive leaves what eight branches do not settle to the Omega test (TestAModelIsDivedFor).
 var PlantNoDive bool

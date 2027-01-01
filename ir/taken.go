@@ -1356,7 +1356,7 @@ func (t *takenCtx) makes(s *Stmt, h lockState, next *lockState) {
 	// `x' ↦ _` says that no part of x is in the answer (given.go): a device read out of what carries it is the device. A table is a window all the same (emit/window.go)
 	kept := !(s.Op == OCall && ok && p.HostCall()) || PlantPartGivenBack
 	for i, a := range s.Args {
-		kept = kept || (h.is[a] || h.part[a]) && p.Lent(i).Keeps && !holdsArg(p, i)
+		kept = kept || (h.is[a] || h.part[a]) && p.Left(i) != emit.LeftBack && !holdsArg(p, i)
 	}
 	for j, v := range s.Res {
 		if !kept && !strings.HasPrefix(t.f.Types[v], "array ") {

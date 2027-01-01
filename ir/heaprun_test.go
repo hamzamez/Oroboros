@@ -445,7 +445,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		for k := range s.Args {
 			if x := a(k); x.tab || x.at != nil {
 				h.read(x, "the host's "+p.CSym)
-				if x.at != nil && p.Lent(k).Keeps && !p.Pure {
+				if x.at != nil && p.Left(k) != emit.LeftBack && !p.Pure {
 					h.kept = append(h.kept, x)
 				}
 			}

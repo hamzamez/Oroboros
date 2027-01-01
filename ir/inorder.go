@@ -77,7 +77,7 @@ func decideCarried(tg *emit.Target, f *Func) error {
 				if hold(s.Res...) {
 					more = true
 				}
-				if (!ok || p.Lent(k).Keeps) && hold(s.Args...) {
+				if (!ok || p.Left(k) != emit.LeftBack) && hold(s.Args...) {
 					more = true
 				}
 			}

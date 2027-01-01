@@ -751,7 +751,7 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 			// one its answer holds is lent till that is given up, `ensure k ↦ x`: read as before, and a write of it is W19's to refuse (ADR 0292)
 			if _, held := p.Holding[i]; emit.Holds(p, i) && !e.tg.Observes(p, i) && !held {
 				for _, v := range storage(a) {
-					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i), p.Lent(i).Keeps})
+					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i), p.Left(i) != emit.LeftBack})
 				}
 			}
 			if r, ok := p.Rows[i]; ok {

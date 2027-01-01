@@ -472,7 +472,7 @@ func (c *relCtx) asBytes(find func(V) V) map[V]bool {
 			if s := &r.Stmts[i]; s.Op == OCall && c.tg.Prims.At(s.Name).Program {
 				p := c.tg.Prims.At(s.Name)
 				for j, a := range s.Args { // what it is lent it reads and gives back, and nobody ends it there
-					if p.Lent(j).Keeps || p.Takes[j] || PlantLentBytesLeave {
+					if p.Left(j) != emit.LeftBack || p.Takes[j] || PlantLentBytesLeave {
 						see([]V{a})
 					}
 				}

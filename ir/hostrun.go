@@ -1114,7 +1114,7 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 			lies = v.lying(lies)
 		}
 		for _, g := range gs {
-			if p.Lent(i).Keeps && !p.Pure {
+			if p.Left(i) != emit.LeftBack && !p.Pure {
 				if by != nil {
 					g = r.join(by, g)
 				}
@@ -1241,10 +1241,8 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 	}
 	for i, a := range s.Args {
 		v := r.env[a]
-		if _, held := p.Holding[i]; held {
-			continue // read by the host until what holds it ends, and never written (ADR 0292)
-		}
-		if by == nil || !v.tab || !p.HostCall() || !p.Lent(i).Keeps || p.Pure || len(v.things(nil)) > 0 || core.IsBuffer(r.f.Types[a]) {
+		// what an answer holds is read by the host until that ends, and never written (ADR 0292)
+		if by == nil || !v.tab || !p.HostCall() || p.Left(i) != emit.LeftAnyone || len(v.things(nil)) > 0 || core.IsBuffer(r.f.Types[a]) {
 			continue
 		}
 		o := v.mem

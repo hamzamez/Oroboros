@@ -43,7 +43,7 @@ func KeptForGood(tg *emit.Target, f *Func) []string {
 				continue
 			}
 			for j, a := range s.Args {
-				if !c.table(a) || !p.Lent(j).Keeps || !p.Program && (!p.HostCall() || p.Pure) {
+				if !c.table(a) || p.Left(j) == emit.LeftBack || !p.Program && (!p.HostCall() || p.Pure) {
 					continue
 				}
 				v, ok := made(a)

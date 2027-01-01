@@ -102,7 +102,7 @@ func (tg *Target) ofAnObject(p Prim) bool {
 		return false
 	}
 	for i, t := range p.Args {
-		if tg.Object(t) && p.Lent(i).Keeps {
+		if tg.Object(t) && p.Left(i) != LeftBack {
 			return true
 		}
 	}

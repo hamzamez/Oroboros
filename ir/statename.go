@@ -495,7 +495,7 @@ func (n *namer) call(s *Stmt) {
 	}
 	first := V(-1) // of what it is given and may keep
 	for i, a := range s.Args {
-		if !n.mem(a) || !p.Lent(i).Keeps && !PlantGivenBackIsKept || ok && p.Pure {
+		if !n.mem(a) || p.Left(i) == emit.LeftBack && !PlantGivenBackIsKept || ok && p.Pure {
 			continue
 		}
 		if !(i == 0 && len(p.Names) > 0 && p.Names[0] == "self") && !PlantWindowOwnerKept {
@@ -556,7 +556,7 @@ func (n *namer) call(s *Stmt) {
 func (n *namer) keeping(s *Stmt, p emit.Prim) {
 	by := V(-1)
 	for i, a := range s.Args {
-		if n.mem(a) && !n.plain(a) && p.Lent(i).Keeps {
+		if n.mem(a) && !n.plain(a) && p.Left(i) != emit.LeftBack {
 			by = a
 		}
 	}
@@ -569,7 +569,7 @@ func (n *namer) keeping(s *Stmt, p emit.Prim) {
 		if _, held := p.Holding[i]; held { // `ensure k ↦ x && x' == x`: the host reads x while k has it and writes none of it, so x is what it was, and that the program writes none is W19's (ADR 0292)
 			continue
 		}
-		if by >= 0 && n.plain(a) && p.Lent(i).Keeps {
+		if by >= 0 && n.plain(a) && p.Left(i) != emit.LeftBack {
 			n.keeps = append(n.keeps, tableKept{s, a, by})
 		}
 	}

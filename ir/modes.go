@@ -213,13 +213,13 @@ func (c *relCtx) callModes(s *Stmt, at loc, m *modes, all func(mode), first func
 				} else if ok {
 					m.args[j] = operand{borrows, -1}
 					m.lends = append(m.lends, lending{s.Res[max(k, 0)], a})
-				} else if p.HostCall() && !p.Pure && p.Lent(j).Keeps && !PlantHostKeepsNothing { // and what else it is given it may keep, as any call may
+				} else if p.HostCall() && !p.Pure && p.Left(j) != emit.LeftBack && !PlantHostKeepsNothing { // and what else it is given it may keep, as any call may
 					m.args[j] = operand{keeps, -1}
 				}
 			}
 		} else if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {
 			for j, a := range s.Args {
-				if c.table(a) && p.Lent(j).Keeps && !(PlantHostKeepsNoText && isText(a)) { // a lent buffer it keeps, `inout kept`, among them
+				if c.table(a) && p.Left(j) != emit.LeftBack && !(PlantHostKeepsNoText && isText(a)) { // a lent buffer it keeps, `inout kept`, among them
 					m.args[j] = operand{keeps, -1}
 				}
 			}
@@ -447,7 +447,7 @@ func (c *relCtx) held(s *Stmt, m *modes) {
 		return
 	}
 	for j, a := range s.Args {
-		if c.table(a) && p.Lent(j).Keeps {
+		if c.table(a) && p.Left(j) != emit.LeftBack {
 			m.args[j] = operand{keeps, -1}
 		}
 	}

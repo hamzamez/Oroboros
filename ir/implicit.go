@@ -213,7 +213,7 @@ func (c *ender) made(s *Stmt) {
 				c.parts[a] = append(c.parts[a], v)
 				continue
 			}
-			if host && !p.Lent(k).Keeps && !strings.HasPrefix(c.f.Types[v], "array ") || host && p.Gives(j) || !c.w.mem(v) {
+			if host && p.Left(k) == emit.LeftBack && !strings.HasPrefix(c.f.Types[v], "array ") || host && p.Gives(j) || !c.w.mem(v) {
 				continue
 			}
 			c.parts[a] = append(c.parts[a], v)

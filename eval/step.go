@@ -22,7 +22,7 @@ func (e *ev) step(f clo, as []Val) (Val, bool) {
 	var took []int
 	for i, a := range as {
 		p, ok := a.(place)
-		if !ok || !strings.HasPrefix(sig.Params[i].Type, "cell ") {
+		if ty := sig.Params[i].Type; !ok || !strings.HasPrefix(ty, "cell ") && (!strings.HasPrefix(ty, "buffer ") || PlantTableNoStep) { // `n ∈ S inout`, and a table's `t ∈ Array(S) inout`
 			continue
 		}
 		if s, ok := e.store[p.l].(slot); ok && s.shared {
@@ -68,6 +68,9 @@ func (e *ev) step(f clo, as []Val) (Val, bool) {
 	e.locks = before
 	return v, true
 }
+
+// PlantTableNoStep takes no call that is lent a shared table for a step (TestAStepIsLentATable).
+var PlantTableNoStep bool
 
 // taken is a shared place a step has.
 type taken struct {

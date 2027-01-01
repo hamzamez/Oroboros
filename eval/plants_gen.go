@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 570 planted faults, registered so that a memo can key on the active ones.
+// 575 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -154,6 +154,7 @@ func init() {
 		"PlantEmptyRuleUnsaid":           &PlantEmptyRuleUnsaid,
 		"PlantEmptyTableAsked":           &PlantEmptyTableAsked,
 		"PlantEmptyTablesRuleOwes":       &PlantEmptyTablesRuleOwes,
+		"PlantEnclosingLendUnread":       &PlantEnclosingLendUnread,
 		"PlantEncodingApart":             &PlantEncodingApart,
 		"PlantEndlessLoopOpenedAgain":    &PlantEndlessLoopOpenedAgain,
 		"PlantEndsAskedOfACopyToo":       &PlantEndsAskedOfACopyToo,
@@ -164,6 +165,7 @@ func init() {
 		"PlantEntryAnyValue":             &PlantEntryAnyValue,
 		"PlantEntryArrowATable":          &PlantEntryArrowATable,
 		"PlantEntryBackUndeclared":       &PlantEntryBackUndeclared,
+		"PlantEntryByTheWhole":           &PlantEntryByTheWhole,
 		"PlantEntryInClaimUnrun":         &PlantEntryInClaimUnrun,
 		"PlantEntryIsCode":               &PlantEntryIsCode,
 		"PlantEquationAtAnySet":          &PlantEquationAtAnySet,
@@ -176,8 +178,8 @@ func init() {
 		"PlantFalseClaimForgotten":       &PlantFalseClaimForgotten,
 		"PlantFalseUnsaid":               &PlantFalseUnsaid,
 		"PlantFamilyUnmade":              &PlantFamilyUnmade,
+		"PlantFieldRowsAsHeld":           &PlantFieldRowsAsHeld,
 		"PlantFieldUnsaid":               &PlantFieldUnsaid,
-		"PlantFillForgetsLength":         &PlantFillForgetsLength,
 		"PlantFillIsALoop":               &PlantFillIsALoop,
 		"PlantFillUnstated":              &PlantFillUnstated,
 		"PlantFiniteLawUnread":           &PlantFiniteLawUnread,
@@ -293,6 +295,7 @@ func init() {
 		"PlantLogicSortUnasked":          &PlantLogicSortUnasked,
 		"PlantLoopCellsForgotten":        &PlantLoopCellsForgotten,
 		"PlantLoopColdEachRound":         &PlantLoopColdEachRound,
+		"PlantLoopForgetsLength":         &PlantLoopForgetsLength,
 		"PlantLoopNeverRun":              &PlantLoopNeverRun,
 		"PlantLoopNotOpened":             &PlantLoopNotOpened,
 		"PlantLoopOfTheProgramsOpened":   &PlantLoopOfTheProgramsOpened,
@@ -358,6 +361,7 @@ func init() {
 		"PlantOutsSetBelieved":           &PlantOutsSetBelieved,
 		"PlantOutsSetUnknown":            &PlantOutsSetUnknown,
 		"PlantOutsTableUntyped":          &PlantOutsTableUntyped,
+		"PlantOutsideAtOnce":             &PlantOutsideAtOnce,
 		"PlantOverrideReads":             &PlantOverrideReads,
 		"PlantOwedBeforeCounted":         &PlantOwedBeforeCounted,
 		"PlantOwnEachRound":              &PlantOwnEachRound,
@@ -502,6 +506,7 @@ func init() {
 		"PlantSumComponentWhole":         &PlantSumComponentWhole,
 		"PlantTableMadeEachTurn":         &PlantTableMadeEachTurn,
 		"PlantTableNamedByItsCall":       &PlantTableNamedByItsCall,
+		"PlantTableNoStep":               &PlantTableNoStep,
 		"PlantTableOfATrialKept":         &PlantTableOfATrialKept,
 		"PlantTableOfIntWords":           &PlantTableOfIntWords,
 		"PlantTableUnnamed":              &PlantTableUnnamed,

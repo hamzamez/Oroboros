@@ -1,0 +1,36 @@
+// without [-not WORD]… < FILE: the lines of the input that hold none of the words, `-not` given as often as you like, `grep -v -e a -e b`. Status 1 where the input cannot be read, and 2 for a usage it does not know.
+//
+// The words are read by a function that Go's flag package keeps and calls while it parses, one call a word (docs/kept-research.md §3). What it gathers is a table of main's, `words`, and how many there are, `n`: a table that a
+// kept function writes has one length, so the words are at most 32, and one more is refused in the package's own words.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/errors
+use go/flag
+use go/fmt
+use go/os as gos
+use go/strings
+use result
+
+most = 32
+
+fn held(line ∈ String, words ∈ Array(String), n ∈ 0..most) (Bool) where n <= len(words) {
+    loop i = 0 { i >= n -> false; strings.Contains(line, words[i]) -> true; else -> again(i + 1) }
+}
+
+export fn main() {
+    var words := array { "" : _ ∈ 0..most - 1 }
+    var n := 0
+    flag.Func("not", "a word; a line that holds it is left out", fn(s) {
+        if n < most { words[n] := go.text(s); n := n + 1; 'none } else { 'some(errors.New("32 words are the most")) }
+    })
+    flag.Parse()
+    not = words
+    k = n
+    in = bufio.NewScanner(gos.Stdin())
+    loop {
+        !Scanner.Scan(in) -> ()
+        else -> { line = go.text(Scanner.Text(in)); if !held(line, not, k) { fmt.Println(line) }; again() }
+    }
+    case Scanner.Err(in) { result.'ok(u) -> (); result.'err(e) -> gos.Exit(1) }
+}

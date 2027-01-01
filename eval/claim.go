@@ -1258,13 +1258,14 @@ func (e *ev) inDomain(t, i Val, what string) {
 		func() Val { return e.logicPrim("<=", []Val{integer(0), i}) },
 		func() Val { return e.logicPrim("<", []Val{i, e.length(t)}) },
 	} {
-		if c, cargs, _ := e.formula(func() Val { return prop{e.propOf(q())} }); c != nil && c.K == ir.PFalse {
-			_ = cargs
-			e.refuse("%s, and its index is outside it", label)
+		if c, _, _ := e.formula(func() Val { return prop{e.propOf(q())} }); c != nil && c.K == ir.PFalse {
+			e.noEntry(t, c, what, label+", and its index is outside it")
+			return
 		}
 	}
 	if p.K == ir.PFalse {
-		e.refuse("%s, and its index is outside it", label)
+		e.noEntry(t, p, what, label+", and its index is outside it")
+		return
 	}
 	w := e.what(p, args)
 	var parts []string
@@ -1276,6 +1277,18 @@ func (e *ev) inDomain(t, i Val, what string) {
 	e.requireParts(p, args, what, w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
 		esc+", and %s does not follow", esc+", and %s is false here")
 }
+
+// noEntry refuses an index that no entry of t has, where it may be reached: behind a test that staging does not decide, `i < n - 1 && u[i + 1] == c` of a table one long whose n it does not know, that no run comes there is the prover's to find, and the claim owed is false (TestAnIndexNeverReachedIsNone). A part with ends outside is the same. A table that
+// staging holds has no entry to go on with, and is refused here.
+func (e *ev) noEntry(t Val, p *ir.Prop, what, said string) {
+	if _, ok := e.read(t).(tab); !ok || PlantOutsideAtOnce {
+		e.refuse("%s", said)
+	}
+	e.requireSaying(p, nil, what, "false", said, said)
+}
+
+// PlantOutsideAtOnce refuses an index outside a table wherever it is written, reached or not, as before (TestAnIndexNeverReachedIsNone).
+var PlantOutsideAtOnce bool
 
 // languagesOwn says a host's type is a number or a truth value, which the language's sets hold as their own.
 func (e *ev) languagesOwn(ty string) bool {

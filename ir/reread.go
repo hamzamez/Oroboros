@@ -3,6 +3,7 @@ package ir
 import (
 	"maps"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -29,18 +30,46 @@ var PlantRereadBlind bool
 // PlantReadAtEach leaves each read its own, as before (TestAClaimedCallReadsOnlyWhatItsEnsureNames).
 var PlantReadAtEach bool
 
+// PlantEntryReadAtEach leaves each read of an entry of a state's table its own (TestAKeptFunctionFillsATable).
+var PlantEntryReadAtEach bool
+
 func rereads(tg *emit.Target, f *Func) {
 	if PlantReadAtEach {
 		return
 	}
 	fx, same := EffectsOf(tg, f.Body), names{}
-	type have map[slotLeaf]V
+	// what was read: a leaf, or one entry of a leaf that is a table, by its index, a constant's or a value's (a select after a store at its index is what was stored, and a store at another that may be the same one leaves nothing known)
+	type entry struct {
+		slotLeaf
+		i V
+		k string
+	}
+	type have map[entry]V
+	consts, is := map[V]string{}, namesOf(f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt && len(s.Res) == 1 {
+				consts[s.Res[0]] = s.Lit.String()
+			}
+		}
+	})
+	entryAt := func(at slotLeaf, i V) entry {
+		for w, ok := same[i]; ok || is.root(i) != i; w, ok = same[i] { // and what a guard has named again is the index it was
+			if i = is.root(i); ok {
+				i = w
+			}
+		}
+		if k := consts[i]; k != "" {
+			return entry{at, -1, k}
+		}
+		return entry{at, i, ""}
+	}
 	after := func(in have, s *Stmt) have {
 		out := maps.Clone(in)
 		for _, p := range fx.Stmt(s).Writes {
 			switch {
 			case p.kind == inSlot && p.leaf >= 0:
-				delete(out, slotLeaf{p.slot, p.leaf})
+				maps.DeleteFunc(out, func(at entry, _ V) bool { return at.slotLeaf == slotLeaf{p.slot, p.leaf} })
 			case p.kind != inCell && !PlantRereadBlind: // the world's: what a host's call may run; or a lock's
 				return have{}
 			}
@@ -61,8 +90,11 @@ func rereads(tg *emit.Target, f *Func) {
 			s := r.Stmts[i]
 			n, k, op, isSlot := slotLeafOf(s.Name)
 			isSlot = isSlot && s.Op == OCall
-			at := slotLeaf{n, k}
-			if isSlot && op == "get" && len(s.Res) == 1 && plainLeaf(f.Types[s.Res[0]]) {
+			at := entry{slotLeaf{n, k}, -1, ""}
+			if isSlot && (op == "at" || op == "put") && !PlantEntryReadAtEach {
+				at = entryAt(at.slotLeaf, s.Args[0])
+			}
+			if isSlot && (op == "get" || op == "at" && !PlantEntryReadAtEach) && len(s.Res) == 1 && plainLeaf(f.Types[s.Res[0]]) {
 				if v, ok := in[at]; ok {
 					same[s.Res[0]] = v
 					continue
@@ -86,6 +118,8 @@ func rereads(tg *emit.Target, f *Func) {
 			}
 			if in = left; isSlot && op == "set" && len(s.Args) == 1 && plainLeaf(f.Types[s.Args[0]]) {
 				in[at] = s.Args[0]
+			} else if isSlot && op == "put" && len(s.Args) == 2 && plainLeaf(f.Types[s.Args[1]]) && !PlantEntryReadAtEach {
+				in[at] = s.Args[1]
 			}
 			keep = append(keep, s)
 		}

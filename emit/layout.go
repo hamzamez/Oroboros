@@ -138,9 +138,12 @@ func (tg *Target) registerSlotTable(n string, k int, lt string) error {
 		return fmt.Errorf("a callback's state keeps a table of integers of a constant length, up to 65536 (ADR 0199), and its leaf "+
 			"%s is %s", core.ShowName(n), core.ShowSet(lt))
 	}
-	w := int64(8)
+	w, ext := int64(8), "zext"
 	if isRange {
 		w = int64(tg.ReprBytes(lo, hi))
+		if lo < 0 {
+			ext = "sext"
+		}
 	}
 	g := fmt.Sprintf("@%q", fmt.Sprintf("%s~%d", n, k))
 	decl := fmt.Sprintf("%s = internal global { i64, [%d x i%d] } { i64 %d, [%d x i%d] zeroinitializer }, align 8", g, l, 8*w, l, l, 8*w)
@@ -149,7 +152,32 @@ func (tg *Target) registerSlotTable(n string, k int, lt string) error {
 		Ensures: core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), core.Int(l))})
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true},
 		Result: lt, Kind: "stmt", Form: strings.Join(copyBytes("%%1", g, l*w), "\n"), Import: decl})
+	where := fmt.Sprintf("%%%%p%%u = getelementptr i%d, ptr getelementptr (i8, ptr %s, i64 8), %%1\n", 8*w, g)
+	if w == 8 {
+		tg.slotEntry(n, k, lt, decl, where+"%r = load i64, ptr %%p%u, align 8", where+"store %2, ptr %%p%u, align 8")
+		return nil
+	}
+	tg.slotEntry(n, k, lt, decl, where+fmt.Sprintf("%%%%c%%u = load i%d, ptr %%%%p%%u, align %d\n%%r = %s i%d %%%%c%%u to i64", 8*w, w, ext, 8*w),
+		where+fmt.Sprintf("%%%%c%%u = trunc %%2 to i%d\nstore i%d %%%%c%%u, ptr %%%%p%%u, align %d", 8*w, 8*w, w))
 	return nil
+}
+
+// slotEntry registers the two primitives of one entry of a slot's table, where it stands: `n~k~at` its read and `n~k~put` its write, at an index the
+// evaluator owes inside the table. Without them each entry written costs the whole table, twice.
+func (tg *Target) slotEntry(n string, k int, lt, decl, read, write string) {
+	el := core.ArrayElem(lt)
+	at, put := core.SlotLeafName(n, k, "at"), core.SlotLeafName(n, k, "put")
+	tg.SetPrim(at, Prim{Name: at, Args: []string{"int"}, Names: []string{"i"}, Result: el, Kind: "expr", Form: read, Import: decl})
+	tg.SetPrim(put, Prim{Name: put, Args: []string{"int", el}, Names: []string{"i", "v"}, Result: el, Kind: "stmt", Form: write, Import: decl})
+}
+
+// slotTableLen is the length of leaf k of slot n where it is a table a state's variable holds on a target that gives memory back by itself (ADR 0199): of integers
+// of the word, truth values or texts.
+func (tg *Target) slotTableLen(n string, k int, lt string) (int64, bool) {
+	l, ok := core.SlotTables(n)[k]
+	el := core.ArrayElem(lt)
+	lo, hi, isRange := core.IntRangeBig(el)
+	return l, ok && l > 0 && l <= 1<<16 && (isRange && tg.Word.Contains(lo, hi) || el == "int" || el == "bool" || el == "string")
 }
 
 // copyBytes copies n bytes of a table's elements into the region g after its length, a word at a time.
@@ -176,6 +204,17 @@ var PlantHandleNoState bool
 // where a kept λ of an event finds it (ADR 0193): its set inside the word, a Number.
 func (tg *Target) registerJSSlotLeaf(n string, k int, lt string) error {
 	zero := "0"
+	g := jsMangle(strings.NewReplacer("~", "_", "=", "_", ":", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
+	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
+	if l, ok := tg.slotTableLen(n, k, lt); ok {
+		decl := fmt.Sprintf("let %s = [];", g)
+		tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl,
+			Ensures: core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), core.Int(l))})
+		tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true},
+			Result: lt, Kind: "stmt", Form: g + " = Array.from(%s)", Import: decl})
+		tg.slotEntry(n, k, lt, decl, g+"[%s]", g+"[%s] = %s")
+		return nil
+	}
 	switch lo, hi, isRange := core.IntRangeBig(lt); {
 	case lt == "bool":
 		zero = "false"
@@ -183,12 +222,10 @@ func (tg *Target) registerJSSlotLeaf(n string, k int, lt string) error {
 		zero = `""`
 	case isRange && lo.IsInt64() && hi.IsInt64() && tg.Word.Contains(lo, hi):
 	default:
-		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans and strings "+
-			"(ADR 0193), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
+		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans, strings "+
+			"and tables of these of one constant length, up to 65536 (ADR 0193, 0199), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
 	}
-	g := jsMangle(strings.NewReplacer("~", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
 	decl := fmt.Sprintf("let %s = %s;", g, zero)
-	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
 	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl})
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
 		Form: g + " = %s", Import: decl})
@@ -203,6 +240,21 @@ const GoUnitHole = "oro\x00"
 // kept-research §3): an integer of the word, a truth value, or a text, the language's or Go's.
 func (tg *Target) registerGoSlotLeaf(n string, k int, lt string) error {
 	ty := tg.HostType(lt)
+	g := GoUnitHole + mangle(strings.NewReplacer("~", "_", "=", "_", ":", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
+	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
+	if l, ok := tg.slotTableLen(n, k, lt); ok { // Go's array of l, whose entries are its own
+		decl := fmt.Sprintf("var %s [%d]%s", g, l, strings.TrimPrefix(ty, "[]"))
+		tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g + "[:]", Import: decl,
+			Ensures: core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), core.Int(l))})
+		tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true},
+			Result: lt, Kind: "stmt", Form: "copy(" + g + "[:], %s)", Import: decl})
+		read, write := g+"[%s]", g+"[%s] = %s"
+		if el := strings.TrimPrefix(ty, "[]"); el != "string" && el != "bool" && el != tg.HostType("int") { // held narrower than the word, as Go's tables of a range are
+			read, write = tg.HostType("int")+"("+read+")", g+"[%s] = "+el+"(%s)"
+		}
+		tg.slotEntry(n, k, lt, decl, read, write)
+		return nil
+	}
 	lo, hi, isRange := core.IntRangeBig(lt)
 	switch {
 	case isRange && tg.Word.Contains(lo, hi):
@@ -211,12 +263,10 @@ func (tg *Target) registerGoSlotLeaf(n string, k int, lt string) error {
 		ty = tg.HostType("u64")
 	case lt == "bool", !isRange && ty == "string":
 	default:
-		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans and strings "+
-			"(ADR 0193), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
+		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans, strings "+
+			"and tables of these of one constant length, up to 65536 (ADR 0193, 0199), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
 	}
-	g := GoUnitHole + mangle(strings.NewReplacer("~", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
 	decl := fmt.Sprintf("var %s %s", g, ty)
-	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
 	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl})
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
 		Form: g + " = %s", Import: decl})
@@ -288,6 +338,8 @@ type LeafLayout struct {
 	// leaf: the bytes of the table's copy lie at Offset in the struct itself,
 	// written into it before the call and read back into the copy after.
 	Inline int64
+	// Rows is, where the field is a table of a C struct, the place in the struct of each field of the record's, in the record's order (rowsLayout).
+	Rows []int
 }
 
 // LenLeaf is a determined length, `= len(m)` (ADR 0136 item 1): at Offset, of
@@ -371,7 +423,7 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 				continue
 			}
 			at[fl.label] = len(leaves)
-			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems, Inline: fl.inline})
+			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems, Inline: fl.inline, Rows: fl.rows})
 		}
 		for _, fl := range f.fields {
 			switch fl.det {
@@ -397,6 +449,7 @@ type foldedField struct {
 	byPtr            bool   // sub is elsewhere, and the field its address
 	label, lenOf     string // the field's label, and a determined length's table
 	lenSet           string // a determined length's C type
+	rows             []int  // a table of a C struct's: LeafLayout.Rows
 }
 
 type folded struct {
@@ -417,6 +470,9 @@ var PlantNestedByValue bool
 // host then writes the array's bytes over the fields after it, and past the
 // struct's end (TestAnInlineArrayIsTheStructsOwn).
 var PlantInlineAsPointer bool
+
+// PlantFieldTableAtItsLength gives C, at a record's field, a table of elements wider than a byte from its length on, as before 2027-01-01 (TestATableInARecordIsCsArray).
+var PlantFieldTableAtItsLength bool
 
 // fold is the layout of the C type k, a qualified name with a layout. A
 // field's type is read off the set's definition as written, so a field whose
@@ -515,7 +571,18 @@ func (tg *Target) fold(k string) (folded, error) {
 			}
 			// A TABLE FIELD IS A VALUE, its pointer the layout's (ADR 0136
 			// item 1): C's char *, the bytes of the table's copy
-			fl.ll, fl.trunc, fl.signed, fl.cstr, fl.elems = cll, cross == "trunc", signed, cross == "cstr", cross == "elems"
+			fl.ll, fl.trunc, fl.signed, fl.cstr, fl.elems = cll, cross == "trunc", signed, cross == "cstr", cross == "elems" || cross == "table" && !PlantFieldTableAtItsLength
+			if core.IsRecord(core.ArrayElem(u)) {
+				el := tg.setNamed(mod, core.ArrayElem(ct))
+				if tg.Layouts[el].Fields == nil {
+					return folded{}, fmt.Errorf("%s's field %s is a table of records, and C's array of structs is laid out as a set with a layout says, `set P = record { x ∈ …, y ∈ … }` and `repr P c(x, y)` (ADR 0323)", k, core.Spell(l))
+				}
+				at, err := tg.rowsLayout(el)
+				if err != nil {
+					return folded{}, err
+				}
+				fl.rows = at
+			}
 			sz, err := tg.cSize(cll)
 			if err != nil {
 				return folded{}, err

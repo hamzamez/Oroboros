@@ -22,6 +22,10 @@ func (e *ev) structRef(st, rec string, v Val, lens func(j int) string, copied bo
 	if !ok {
 		e.refuse("a struct cell of %s, which has no C layout (llvm.md §6b)", st)
 	}
+	lay, err := e.tg.Layout(st)
+	if err != nil {
+		e.refuse("%v", err)
+	}
 	var args []ir.V
 	for j, lf := range core.LeavesOf(rec) {
 		x := e.along(v, lf.Path)
@@ -29,12 +33,15 @@ func (e *ev) structRef(st, rec string, v Val, lens func(j int) string, copied bo
 		if lens != nil {
 			set = lens(j)
 		}
-		args = append(args, e.atom(e.leaf(x, lf, set, copied)))
+		args = append(args, e.atom(e.leaf(x, lf, set, lay.Leaves[j].Rows, copied)))
 	}
 	r := e.one(ir.Stmt{Op: ir.OCellRef, Type: ty, Args: args})
 	e.b.Declare(r.v, "cell "+ty)
 	return r
 }
+
+// PlantFieldRowsAsHeld gives C, at a struct's field, a table of records in the order of the record's labels and not of the struct's (TestATableInARecordIsCsArray).
+var PlantFieldRowsAsHeld bool
 
 // along is a record's component at a path.
 func (e *ev) along(v Val, path []string) Val {
@@ -45,7 +52,7 @@ func (e *ev) along(v Val, path []string) Val {
 }
 
 // leaf is a record's component as its struct's field holds it.
-func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
+func (e *ev) leaf(x Val, lf core.Leaf, set string, rows []int, copied bool) Val {
 	path := lf.PathOf()
 	switch o := core.OptionElem(lf.Type); {
 	case strings.HasPrefix(lf.Type, core.CallbackPrefix):
@@ -61,12 +68,19 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 		f := e.eval(e.rd.exp(core.CStringListTerm(lf)), nil)
 		return e.apply(f, []Val{x})
 	case core.ArrayElem(lf.Type) != "":
+		x = e.asDouble(x, lf.Type)
 		n := e.length(x)
 		if set != "" {
 			if p, args, _ := e.formula(func() Val { return prop{e.inSet(n, set)} }); p != nil {
 				said := "the claim len(" + path + ") ∈ " + core.ShowSet(set) // the field's length, said as its claim
 				e.requireSaying(p, args, core.ClaimDef, e.what(p, args)+" at len("+path+")", said+" is not proven", said+" is false")
 			}
+		}
+		if rows != nil && !PlantFieldRowsAsHeld {
+			if copied {
+				e.refuse("%s is a table of records in a struct the call may write, and what C writes in such a table is read back only where the table is given by itself (ADR 0323 item 4)", path)
+			}
+			return e.asRows(x, rows)
 		}
 		if !copied {
 			return x

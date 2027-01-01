@@ -107,8 +107,10 @@ func (x *Effects) touches(s *Stmt, q emit.Prim, known bool) (reads, writes Place
 	if n, k, op, ok := slotLeafOf(s.Name); ok {
 		at := Places{{kind: inSlot, slot: n, leaf: k}}
 		switch {
-		case op == "get" || op == "set" && PlantStoreIsALoad:
+		case op == "get" || op == "at" || op == "set" && PlantStoreIsALoad:
 			return at, nil
+		case op == "put": // the rest of the table stays as it was
+			return at, at
 		case op == "set":
 			return nil, at
 		}

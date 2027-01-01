@@ -144,7 +144,7 @@ list of functions:
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
 declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
 9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 8,133 drafted from the SDK's headers, each checked
+292 declarations are written by hand and 8,388 drafted from the SDK's headers, each checked
 against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## What is not built yet
@@ -181,11 +181,14 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    sort takes any set now and proves its claims for it ([setfamily](gauntlet/results/setfamily-2026-12-29.md)). There is a list made by `cons`, as Lisp has it, with no memory asked of the machine for each pair ([conslist](gauntlet/results/conslist-2026-12-29.md)). A function may be written by the ways a set is made, so any value has a text, and any set, variants too, is read from JSON and written to it, from the library alone ([setcase](gauntlet/results/setcase-2026-12-29.md), [jsonvariants](gauntlet/results/jsonvariants-2026-12-30.md)).
    A table may hold numbers with a point, so a sheet of prices is read as records and added up exactly ([numbertable](gauntlet/results/numbertable-2026-12-29.md)).
    **A target can be made without touching the compiler**: a file that says what the host has, and a printer written in the language ([ADR 0315](docs/decisions/0315-a-target-names-its-own-printer.md)).
-5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,133 functions drafted and 131 by hand. DirectX is next. A table of numbers or of points is given to a C function as it stands, and one C fills is checked once
+5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,388 functions drafted and 292 by hand, and of DirectX a triangle by Direct3D 11 ([d3d11](gauntlet/results/d3d11-2027-01-01.md)) and a line of text by Direct2D ([d2d](gauntlet/results/d2d-2027-01-01.md)), each drawn with no window and read back. A table of numbers or of points is given to a C function as it stands, and one C fills is checked once
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch: a grammar looks one byte ahead, so reading records from JSON takes 2.8 ms where it took 3.6, on Go, where `encoding/json` takes 1.8 ([ahead](gauntlet/results/ahead-2027-01-01.md)); and whether a loop ends is tried in a run before it is proven, which halves the first compile of some programs
+The latest batch: a function that the host keeps may hold a table on every target, a count for each button or a list of names ([kepttable](gauntlet/results/kepttable-2027-01-01.md)). A table's length is known after a loop, so growth that cannot happen is not written out, and an index that is never reached is no error
+([storedlen](gauntlet/results/storedlen-2027-01-01.md)). Three wrong answers are closed: a store whose right side changes the table it stores into ([storeplace](gauntlet/results/storeplace-2027-01-01.md)), a table inside a record given to C ([fieldtable](gauntlet/results/fieldtable-2027-01-01.md)), and a proof taken from another library of the same name ([libroots](gauntlet/results/libroots-2027-01-01.md)).
+
+Before it, a grammar looks one byte ahead, so reading records from JSON takes 2.8 ms where it took 3.6, on Go, where `encoding/json` takes 1.8 ([ahead](gauntlet/results/ahead-2027-01-01.md)); and whether a loop ends is tried in a run before it is proven, which halves the first compile of some programs
 ([runends](gauntlet/results/runends-2027-01-01.md)). Who still has a thing once a call is over is one rule now, which found two programs accepted that were wrong ([fate](gauntlet/results/fate-2027-01-01.md)). The library's `web` is named `http`. Android is to get its class files from a printer written in the language ([ADR 0330](docs/decisions/0330-android-gets-class-files-from-a-printer-in-the-language.md)).
 
 Before it, a loop is proven to end by what the program says of it and not by its bounds alone: Euclid's gcd, the inverse modulo n, the whole root and Stein's gcd ([ends](gauntlet/results/ends-2027-01-01.md), [ADR 0329](docs/decisions/0329-a-loops-end-is-a-claim.md)).

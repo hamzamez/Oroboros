@@ -1128,7 +1128,7 @@ entry:
 define i64 @tree_measure(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %v4 = call ptr @"parse~f228f3687d"(ptr %v0)
-  %v5 = call i64 @"walk~72c642b366"(ptr %v4)
+  %v5 = call i64 @"walk~bbdc5ad438"(ptr %v4)
   ret i64 %v5
 }
 
@@ -1171,7 +1171,12 @@ entry:
   ret i64 3008
 }
 
-define internal range(i64 0, 2148507649) i64 @"walk~72c642b366"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 3011, 3012) i64 @"walk~b4c97cd784"() #0 {
+entry:
+  ret i64 3011
+}
+
+define internal range(i64 0, 2148507649) i64 @"walk~bbdc5ad438"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s10 = alloca i64
   %.s11 = alloca i64
@@ -1353,11 +1358,6 @@ entry:
   %v131 = load i64, ptr %v16
   %v133 = call i1 @term.lang.release(ptr %v130, i64 %v131, i64 2)
   ret i64 %v15
-}
-
-define internal range(i64 3011, 3012) i64 @"walk~b4c97cd784"() #0 {
-entry:
-  ret i64 3011
 }
 
 attributes #0 = { nounwind "no-builtins" }

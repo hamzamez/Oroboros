@@ -147,6 +147,7 @@ type ev struct {
 	// wholeSorts is the whole sort of a value of the IR where a statement says it, what a table holds included, read where a call leaves a set out and nowhere else (leftout.go)
 	wholeSorts map[ir.V]string
 	watch      *seen
+	lentTo     []lent            // the places that the definitions around are lent, the nearest last
 	bornIn     map[any]*region   // where a static table was written, by what it is known by (bornOf)
 	bound_     map[boundKey]tab  // a table made in front of a loop (ahead)
 	consts_    map[constKey]tab  // a table of constants, made once where it is (constTable)
@@ -561,17 +562,9 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	for i, r := range res {
 		out.cols = append(out.cols, dyn{r})
 		e.sortIs(r, sorts[i])
-		if c, ok := b.cols[i].(dyn); ok && !PlantFillForgetsLength {
-			if k, ok := e.lens[c.v]; ok { // a store changes no length
-				e.lens[r] = k
-			}
-		}
 	}
 	return out
 }
-
-// PlantFillForgetsLength does not know how long a buffer is once a rule has filled it, as before (TestAWindowsTableIsWrittenByElement).
-var PlantFillForgetsLength bool
 
 // filled states what a rule's loop leaves: b[k] = f(k) for k ∈ 0..n - 1, its meaning, which a table made whole says of itself (OTabulate) and a buffer's
 // loop said only where f is affine in k (rows-2026-12-06): `var a := array { t[k] : … }` did not give a[i] == t[i] (preorderlaw-2026-12-12), and stated
@@ -1217,6 +1210,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	case Adopt:
 		return e.eval(t.Body, &env{[]Val{e.adopt(e.apartFrom(e.eval(t.X, en), t.X, en, t.Body))}, en})
 	case Assign:
+		if e.slotPut(t, en) {
+			return unit()
+		}
 		p := e.lent(t.P, en)
 		if a, ok := t.X.(App); ok {
 			if g, ok := a.F.(Glob); ok && g.Name == core.RemovedName {
@@ -1314,6 +1310,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return tup{}
 		}
 		was := e.cur.closed
+		if v, ok := e.slotAt(t, en); ok {
+			return v
+		}
 		f, as := e.called(t, en)
 		// A CALL WHOSE ARGUMENT NEVER RETURNS IS THAT (ADR 0090, k ∘ h = h at an application's head and at its arguments): nothing of the call's is owed, for nothing reaches it.
 		// `pow(b, positive(p - 1), p)` in the arm where p is 1 asked pow's `where` of no value, and the program was refused (golibrsa-2026-12-13)
@@ -2811,6 +2810,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		e.underClause(f)
 		left := e.left
 		e.leavingAt(f.def, func() { as = heldBy(f.lam, e.header(f, as)) })
+		defer e.lends(f, given)()
 		loose := e.left > left && !PlantLeftCallBelieved // its `where` is not known to hold, so nothing proven of the definition is
 		before := e.before(f, as)
 		e.binds(f, as)
@@ -3211,8 +3211,68 @@ func (e *ev) elems(s *ir.Stmt) {
 	}
 }
 
+// sizesOut notes how long the tables are that a loop or a test gives: what a loop was given and only stored into is as long as it was, |store(t, i, v)| = |t|, and where every arm's table is as long, so is the one that comes out.
+func (e *ev) sizesOut(s *ir.Stmt) {
+	if PlantLoopForgetsLength || !slices.ContainsFunc(e.givenOut(s), func(v ir.V) bool { return e.lens[v] != nil }) {
+		return
+	}
+	if s.Op == ir.OLoop {
+		for i, k := range ir.KeptStates(s) {
+			if k >= 0 && e.lens[s.Args[k]] != nil {
+				e.lens[s.Res[i]] = e.lens[s.Args[k]]
+			}
+		}
+		return
+	}
+	for i, r := range s.Res {
+		var n Val
+		for _, a := range s.Sub {
+			if a.T != ir.TYield {
+				continue
+			}
+			m := e.lens[a.Args[i]]
+			if m == nil || n != nil && !sameInt(n, m) {
+				n = nil
+				break
+			}
+			n = m
+		}
+		if n != nil {
+			e.lens[r] = n
+		}
+	}
+}
+
+// givenOut are the values that a loop is given, or that a test's arms give.
+func (e *ev) givenOut(s *ir.Stmt) []ir.V {
+	if s.Op == ir.OLoop {
+		return s.Args
+	}
+	var vs []ir.V
+	for _, a := range s.Sub {
+		if a.T == ir.TYield {
+			vs = append(vs, a.Args...)
+		}
+	}
+	return vs
+}
+
+// sameInt is whether two constants are one.
+func sameInt(a, b Val) bool {
+	x, ok := intOf(a)
+	y, ok2 := intOf(b)
+	return ok && ok2 && x.Cmp(y) == 0
+}
+
+// PlantLoopForgetsLength does not know how long a table is once a loop or a test has given it, as before (TestAStoredTableIsAsLong).
+var PlantLoopForgetsLength bool
+
 // sizes notes how long what a statement makes is, where that is a constant.
 func (e *ev) sizes(s *ir.Stmt) {
+	if s.Op == ir.OLoop || s.Op == ir.OIf {
+		e.sizesOut(s)
+		return
+	}
 	if len(s.Res) != 1 {
 		return
 	}
@@ -3284,7 +3344,8 @@ func (e *ev) segOwes(b, lo, hi Val) {
 	}
 	label := fmt.Sprintf("%s[%s:%s] is a segment, a part of its table", e.tableName(b), e.showVal(lo), e.showVal(hi))
 	if p.K == ir.PFalse {
-		e.refuse("%s, and its ends are outside it", label)
+		e.noEntry(b, p, "a segment", label+", and its ends are outside it")
+		return
 	}
 	esc := strings.ReplaceAll(label, "%", "%%")
 	w := e.what(p, args)

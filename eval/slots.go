@@ -2,7 +2,9 @@ package eval
 
 import (
 	"fmt"
+	"math/big"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 
@@ -71,7 +73,9 @@ func (e *ev) load(s slot) Val {
 				e.lens = map[ir.V]Val{}
 			}
 			e.lens[d.v] = n
-			v = e.tabulate(rule{n: n, f: t})
+			if v = t; e.logic == nil { // a claim reads what it holds and keeps nothing of it
+				v = e.tabulate(rule{n: n, f: t})
+			}
 		default:
 			e.sorts[d.v] = e.kindOf(lf.Type)
 		}
@@ -171,6 +175,9 @@ func (e *ev) save(s slot, v Val) {
 			return
 		}
 		what := s.name
+		if n := e.prog.plainSlots[s.name]; n != "" {
+			what = n
+		}
 		if len(lf.Path) > 0 {
 			what = lf.PathOf()
 		}
@@ -186,7 +193,7 @@ func (e *ev) save(s slot, v Val) {
 				e.requireSaying(p, args, core.ClaimDef, e.what(p, args)+" at "+what, said+", which is not proven here", said+", and is given one of another")
 			}
 			e.tableIn(e.table(x), lf.Type, core.ClaimDef, what)
-			h = x
+			h = e.table(x)
 		default:
 			n, plain := e.prog.plainSlots[s.name]
 			if _, run := x.(dyn); !plain || !run || lf.Type == "bool" {
@@ -232,12 +239,61 @@ func (e *ev) touch(l int) {
 // lentAt records the set a place is lent at: the state's.
 func (e *ev) lentAt(p place, ty string) {
 	if e.watch != nil && p.l <= e.watch.below && len(p.path) == 0 {
-		if t := strings.TrimPrefix(ty, "cell "); t != ty {
+		if t := lentSet(ty); t != "" {
 			e.watch.at[p.l] = true
 			e.watch.sets[p.l] = e.tg.UnfoldType("", t)
 		}
 	}
 }
+
+// lentSet is the set a place is lent at, to `s ∈ S inout` or to a table's `t ∈ Array(S) inout`, or "" where a parameter of type ty is lent none.
+func lentSet(ty string) string {
+	if t, ok := strings.CutPrefix(ty, "cell "); ok {
+		return t
+	}
+	if el, ok := strings.CutPrefix(ty, "buffer "); ok && !PlantTableNoStep {
+		return "array " + el
+	}
+	return ""
+}
+
+// lent is a place that a definition whose body is being staged has at a set.
+type lent struct {
+	l   int
+	set string
+}
+
+// lends records the sets f has the places of as at for as long as its body is staged: what a function written in that body, and kept by the host, leaves in one is what f was given it to leave. The one answered ends it.
+func (e *ev) lends(f clo, as []Val) func() {
+	sig, n := e.p.Sigs[f.def], len(e.lentTo)
+	if f.def == "" || sig == nil || len(sig.Params) != len(as) || PlantEnclosingLendUnread {
+		return func() {}
+	}
+	for i, a := range as {
+		if p, ok := a.(place); ok && len(p.path) == 0 && p.of == nil {
+			if t := lentSet(sig.Params[i].Type); t != "" {
+				e.lentTo = append(e.lentTo, lent{p.l, e.tg.UnfoldType("", t)})
+			}
+		}
+	}
+	if len(e.lentTo) == n {
+		return func() {}
+	}
+	return func() { e.lentTo = e.lentTo[:n] }
+}
+
+// lentHere is the set that the nearest definition around has the place at l at, "" where none is lent it.
+func (e *ev) lentHere(l int) string {
+	for i := len(e.lentTo) - 1; i >= 0; i-- {
+		if e.lentTo[i].l == l {
+			return e.lentTo[i].set
+		}
+	}
+	return ""
+}
+
+// PlantEnclosingLendUnread reads no set off the parameter of a definition that a kept function is written in (TestAKeptFunctionFillsATable).
+var PlantEnclosingLendUnread bool
 
 // slotOf makes a place's contents a slot of a set; tables of it are of the lengths they have.
 func (e *ev) slotOf(l int, set, host string) slot {
@@ -246,13 +302,19 @@ func (e *ev) slotOf(l int, set, host string) slot {
 	}
 	e.prog.slots++
 	name := fmt.Sprintf("%s~slot%d", e.fname, e.prog.slots)
-	if core.IsRecord(set) {
+	if core.ArrayElem(set) != "" {
+		n, ok := e.fixedLen(e.store[l])
+		if !ok {
+			e.refuse("a callback's state keeps a table of a constant length (ADR 0199), and %s's is not known", e.placeName[l])
+		}
+		name += fmt.Sprintf("=0:%s", n)
+	} else if core.IsRecord(set) {
 		var lens []string
 		for k, lf := range core.LeavesOf(set) {
-			if core.ArrayElem(lf.Type) == "" || core.IsCStringList(lf.Type) {
+			if core.ArrayElem(lf.Type) == "" || core.IsCStringList(lf.Type) && !ir.SlotSetsFound(e.tg) { // on Windows a list of C strings, one pointer
 				continue
 			}
-			n, ok := intOf(e.length(e.along(e.store[l], lf.Path)))
+			n, ok := e.fixedLen(e.along(e.store[l], lf.Path))
 			if !ok {
 				e.refuse("a callback's state keeps a table of a constant length (ADR 0199), and %s's is not known", lf.PathOf())
 			}
@@ -282,8 +344,166 @@ func (e *ev) slotOf(l int, set, host string) slot {
 	return s
 }
 
-// plainSet is a set of a value whose set nothing says, where its kind has one.
-func (e *ev) plainSet(v Val, name string) string {
+// slotTable is the table that a static place holds, where t is a place of one: its slot's leaf, and the set it is of. The leaf's table stands for it in what its index owes: N entries, and no code.
+func (e *ev) slotTable(t Exp, en *env) (p place, at string, el string, whole Val, ok bool) {
+	if e.logic != nil || PlantEntryByTheWhole {
+		return
+	}
+	p, is := e.placeAt(t, en)
+	if !is || p.of != nil {
+		return
+	}
+	w, held := e.store[p.l].(slot)
+	if !held {
+		return
+	}
+	for _, l := range p.path {
+		w = w.in(l)
+	}
+	w.leaves(func(k int, lf core.Leaf) {
+		n, fixed := core.SlotTables(w.name)[k]
+		if _, has := e.tg.Prims.Get(core.SlotLeafName(w.name, k, "at")); !fixed || !has || len(lf.Path) != len(w.path) {
+			return
+		}
+		at, el, ok = strings.TrimSuffix(core.SlotLeafName(w.name, k, "at"), "at"), core.ArrayElem(lf.Type), true
+		v := e.b.Fresh()
+		if e.lens == nil {
+			e.lens = map[ir.V]Val{}
+		}
+		e.lens[v] = integer(n)
+		if e.names[v] = core.Name(e.placeName[p.l]); len(p.path) > 0 {
+			e.names[v] = core.Name(e.placeName[p.l] + "." + strings.Join(p.path, "."))
+		}
+		whole = tab{shape: dyn{-1}, cols: []Val{dyn{v}}}
+	})
+	return
+}
+
+// AN ENTRY OF A STATE'S TABLE IS READ AND WRITTEN WHERE IT STANDS: at(i) and put(i, v) of the static region, the store's laws (McCarthy 1962). By the whole table's read, a copy, and its write, another, each entry cost the table
+// twice, and a list of a thousand names two thousand copies each. PlantEntryByTheWhole.
+func (e *ev) slotAt(t App, en *env) (Val, bool) {
+	if len(t.Args) != 1 {
+		return nil, false
+	}
+	p, leaf, el, whole, ok := e.slotTable(t.F, en)
+	if !ok {
+		return nil, false
+	}
+	i := e.eval(t.Args[0], en)
+	if e.cur.closed {
+		return nil, true
+	}
+	e.outside(p.l, "read")
+	e.touch(p.l)
+	e.staleRead(p.l)
+	e.inDomain(whole, i, "an index")
+	d := e.one_(leaf+"at", []ir.V{e.atom(i)})
+	e.sorts[d.v] = e.kindOf(el)
+	return d, true
+}
+
+// slotPut is `s.t[i] := x` where s is static: the index, the value, and then the entry written.
+func (e *ev) slotPut(t Assign, en *env) bool {
+	a, ok := t.X.(App)
+	if !ok || len(a.Args) != 3 {
+		return false
+	}
+	g, ok := a.F.(Glob)
+	if !ok {
+		return false
+	}
+	if p, ok := e.tg.Prims.Get(g.Name); !ok || p.Kind != "table-set" {
+		return false
+	}
+	p, leaf, el, whole, ok := e.slotTable(a.Args[0], en)
+	if !ok {
+		return false
+	}
+	if q, same := e.placeAt(t.P, en); !same || q.l != p.l || strings.Join(q.path, ".") != strings.Join(p.path, ".") {
+		return false
+	}
+	i, x := e.eval(a.Args[1], en), e.eval(a.Args[2], en)
+	if e.cur.closed {
+		return true
+	}
+	e.nwrites++
+	e.outside(p.l, "written")
+	e.touch(p.l)
+	e.inDomain(whole, i, "a store")
+	said := e.placeName[p.l]
+	if len(p.path) > 0 {
+		said += "." + strings.Join(p.path, ".")
+	}
+	h := e.in(x, el, core.ClaimDef, fmt.Sprintf("%s[%s]", said, e.showVal(i)))
+	e.one_(leaf+"put", []ir.V{e.atom(i), e.atom(h)})
+	if e.leafSets == nil {
+		e.leafSets = map[string]int{}
+	}
+	e.leafSets[leaf+"get"]++
+	return true
+}
+
+// PlantEntryByTheWhole reads and writes the whole table for one entry of it, as before (TestAnEntryOfAStatesTableCopiesNone).
+var PlantEntryByTheWhole bool
+
+// plainElem is the set of the entries of a table a place holds, where nothing says one: of their kind, found as every value's is, of what is staged so far.
+func (e *ev) plainElem(v Val) string {
+	t, ok := v.(tab)
+	if g, is := v.(graph); is && len(g.vs) > 0 {
+		return wordOf(e, e.sortOf(g.vs[0]))
+	} else if r, is := v.(rule); is {
+		kind := ""
+		e.scratch(func() { kind = e.sortOf(e.ruleAt(r, integer(0))) })
+		return wordOf(e, kind)
+	}
+	if !ok || len(t.cols) != 1 || t.strided {
+		return ""
+	}
+	c, ok := t.cols[0].(dyn)
+	if !ok {
+		return ""
+	}
+	types, _ := e.b.Kinds(nil, e.soFar(), false)
+	if c.v < 0 || int(c.v) >= len(types) {
+		return ""
+	}
+	return wordOf(e, ir.KindOf(core.ArrayElem(types[c.v])))
+}
+
+// soFar is what is staged to here, as one body.
+func (e *ev) soFar() *ir.Region {
+	so := &ir.Region{}
+	for _, r := range append(slices.Clone(e.outer), e.cur) {
+		so.Stmts = append(so.Stmts, r.Stmts...)
+	}
+	return so
+}
+
+// fixedLen is how long a table is, where that is a constant: known where it was made, or through what stored into it since.
+func (e *ev) fixedLen(t Val) (*big.Int, bool) {
+	if b, ok := t.(tab); ok && e.madeLen(b) == nil {
+		return nil, false
+	}
+	return intOf(e.length(t))
+}
+
+// wordOf is the set a state holds a value of a kind in: a number's the word.
+func wordOf(e *ev, kind string) string {
+	switch kind {
+	case "int":
+		return fmt.Sprintf("int %d %d", e.tg.Word.Lo, e.tg.Word.Hi)
+	case "bool", "string":
+		return kind
+	}
+	return ""
+}
+
+// plainSet is a set of what a place holds whose set nothing says, where its kind has one.
+func (e *ev) plainSet(l int) string {
+	v, name := e.store[l], e.placeName[l]
+	if el := e.plainElem(v); el != "" {
+		return "array " + el
+	}
 	switch e.sortOf(v) {
 	case "int":
 		return fmt.Sprintf("int %d %d", e.tg.Word.Lo, e.tg.Word.Hi)
@@ -295,7 +515,7 @@ func (e *ev) plainSet(v Val, name string) string {
 	case "table", "map", "record":
 		of = ", which holds a " + s
 	}
-	e.refuse("a function the host keeps touches %s, a `var`%s: what such a function reads and writes later is a number, a Bool, or a value of a set that is said where the `var` is lent, `s ∈ S inout` (ADR 0133), and this one is lent nowhere", name, of)
+	e.refuse("a function the host keeps touches %s, a `var`%s: what such a function reads and writes later is a number, a Bool, a table of these or of texts, of one constant length, or a value of a set that is said where the `var` is lent, `s ∈ S inout` (ADR 0133), and this one is lent nowhere", name, of)
 	return ""
 }
 
@@ -522,8 +742,11 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 			_, set, _ = e.tg.CStruct(c)
 		}
 		if set == "" {
+			set = e.lentHere(l)
+		}
+		if set == "" {
 			if _, is := e.store[l].(slot); !is {
-				set = e.plainSet(e.store[l], e.placeName[l])
+				set = e.plainSet(l)
 				plain = true
 			}
 		}

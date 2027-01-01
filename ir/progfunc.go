@@ -651,6 +651,10 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 					ty = f.Types[s.Res[0]]
 				case op == "set" && len(s.Args) == 1:
 					ty = f.Types[s.Args[0]]
+				case op == "at" && len(s.Res) == 1: // an entry of a table's
+					ty = "array " + f.Types[s.Res[0]]
+				case op == "put" && len(s.Args) == 2:
+					ty = "array " + f.Types[s.Args[1]]
 				}
 				if ty == "u64" {
 					ty = "int 0 18446744073709551615"
@@ -678,6 +682,9 @@ type slotLeaf struct {
 
 // hullText is the least range over two, each a type as the text says it; the first where either is no range.
 func hullText(a, b string) string {
+	if x, y := core.ArrayElem(a), core.ArrayElem(b); x != "" && y != "" {
+		return "array " + hullText(x, y)
+	}
 	lo, hi, ok := core.IntRangeBig(a)
 	l, h, ok2 := core.IntRangeBig(b)
 	if !ok || !ok2 || PlantSlotIsItsFirstUse {
@@ -706,7 +713,7 @@ func slotLeafOf(name string) (string, int, string, bool) {
 	}
 	op := parts[len(parts)-1]
 	k, err := strconv.Atoi(parts[len(parts)-2])
-	if err != nil || op != "get" && op != "set" && op != "lock" && op != "unlock" {
+	if err != nil || op != "get" && op != "set" && op != "at" && op != "put" && op != "lock" && op != "unlock" {
 		return "", 0, "", false
 	}
 	return strings.Join(parts[:len(parts)-2], "~"), k, op, true

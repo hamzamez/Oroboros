@@ -19890,3 +19890,55 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `lib/next/compare.oro go`
 - compiler output changed — `lib/next/compare.oro java`
 - compiler output changed — `lib/next/compare.oro windows`
+
+## 2027-01-01 — on 9f920fcf9, with uncommitted changes
+
+**Reason:** A loop's end is settled where it is written and what rises to an end counts; a JSON member is found by its name's bytes; a definition that hands a table of rows on is proven by itself, and its verdict kept
+
+2884 runs: 1540 emitted, 1344 refused; 33184 of 33186 integer operations bounded, 11061 of 11253 loops proven. compiler pass, differential pass, tooling pass.
+
+34 change(s):
+
+- compiler output changed — `examples/containers/network.oro browser`
+- compiler output changed — `examples/containers/network.oro go`
+- compiler output changed — `examples/containers/network.oro java`
+- compiler output changed — `examples/containers/network.oro windows`
+- compiler output changed — `examples/crypto/derdump.oro go`
+- compiler output changed — `examples/files/column.oro go`
+- emitted text changed — `examples/files/column.oro windows`
+- compiler output changed — `examples/files/column.oro windows`
+- emitted text changed — `examples/files/copy.oro windows`
+- compiler output changed — `examples/files/copy.oro windows`
+- emitted text changed — `examples/files/du.oro windows`
+- compiler output changed — `examples/files/du.oro windows`
+- emitted text changed — `examples/files/ls.oro windows`
+- compiler output changed — `examples/files/ls.oro windows`
+- emitted text changed — `examples/files/photos.oro windows`
+- compiler output changed — `examples/files/photos.oro windows`
+- compiler output changed — `examples/graph/freight.oro browser`
+- compiler output changed — `examples/graph/freight.oro go`
+- compiler output changed — `examples/graph/freight.oro java`
+- emitted text changed — `examples/graph/freight.oro windows`
+- compiler output changed — `examples/graph/freight.oro windows`
+- emitted text changed — `examples/json/fleet.oro go`
+- compiler output changed — `examples/json/fleet.oro go`
+- emitted text changed — `examples/json/fleet.oro windows`
+- compiler output changed — `examples/json/fleet.oro windows`
+- emitted text changed — `examples/json/tasks.oro go`
+- compiler output changed — `examples/json/tasks.oro go`
+- emitted text changed — `examples/json/tasks.oro windows`
+- compiler output changed — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/win/numbered.oro windows`
+- emitted text changed — `examples/win/serves.oro windows`
+- compiler output changed — `examples/win/serves.oro windows`
+
+## 2027-01-01 — on 81b127f48, with uncommitted changes
+
+**Reason:** Compile times of 2027-01-01, on a quiet machine
+
+2884 runs: 1540 emitted, 1344 refused; 33184 of 33186 integer operations bounded, 11061 of 11253 loops proven. compiler pass, differential pass, tooling skip.
+
+
+The initial compile-time baseline, the minimum of two sweeps.

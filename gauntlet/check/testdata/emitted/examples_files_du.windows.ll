@@ -655,7 +655,7 @@ entry:
   ret i64 %v13
 }
 
-define internal { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } @"files/host.scanned~f9882531a3"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr noalias nonnull dereferenceable(8) align 8 %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5) #0 {
+define internal { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } @"files/host.scanned~9ae7fccf94"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr noalias nonnull dereferenceable(8) align 8 %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5) #0 {
 entry:
   %.s7 = alloca i64
   %.s8 = alloca i64
@@ -2410,7 +2410,7 @@ entry:
   %v7 = extractvalue { ptr, ptr, ptr, ptr, ptr } %.agg1, 3
   %v8 = extractvalue { ptr, ptr, ptr, ptr, ptr } %.agg1, 4
   %v9 = call ptr @gen_files_host_place(ptr %v0)
-  %.agg4 = call { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } @"files/host.scanned~f9882531a3"(ptr %v9, ptr %v4, ptr %v5, ptr %v6, ptr %v7, ptr %v8)
+  %.agg4 = call { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } @"files/host.scanned~9ae7fccf94"(ptr %v9, ptr %v4, ptr %v5, ptr %v6, ptr %v7, ptr %v8)
   %v10 = extractvalue { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } %.agg4, 0
   %v11 = extractvalue { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } %.agg4, 1
   %v12 = extractvalue { i64, i64, i64, ptr, ptr, ptr, ptr, ptr, i64 } %.agg4, 2

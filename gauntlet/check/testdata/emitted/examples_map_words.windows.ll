@@ -80,7 +80,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.7 = private unnamed_addr constant { i64, [29 x i8] } { i64 28, [29 x i8] c"words: cannot read that file\00" }, align 8
 @.str.8 = private unnamed_addr constant { i64, [45 x i8] } { i64 44, [45 x i8] c"words: file is larger than this tool accepts\00" }, align 8
 
-define internal { ptr, ptr } @"count~379d420e00"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { ptr, ptr } @"count~e33dd23d37"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s2 = alloca i64
   %.s18 = alloca i64
@@ -1263,7 +1263,7 @@ entry:
   %v30 = call i64 @"win/print.print_str~e198806a5c"()
   br label %.join18
 .else17:
-  %.agg20 = call { ptr, ptr } @"count~379d420e00"(ptr %v15)
+  %.agg20 = call { ptr, ptr } @"count~e33dd23d37"(ptr %v15)
   %v32 = extractvalue { ptr, ptr } %.agg20, 0
   %v33 = extractvalue { ptr, ptr } %.agg20, 1
   %v34 = call i64 @"report~debd345c1c"(ptr %v32, ptr %v33)

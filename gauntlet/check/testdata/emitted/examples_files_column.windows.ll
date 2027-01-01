@@ -78,7 +78,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c" in all\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [16 x i8] } { i64 15, [16 x i8] c" is no amount: \00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"added~a7a1b0c9c3"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"added~c6bceeaf51"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s16 = alloca ptr
   %.s24 = alloca i1
@@ -125,7 +125,7 @@ entry:
   %v4 = extractvalue { ptr, ptr, ptr } %.agg1, 0
   %v5 = extractvalue { ptr, ptr, ptr } %.agg1, 1
   %v6 = extractvalue { ptr, ptr, ptr } %.agg1, 2
-  %.agg3 = call { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } @"files.by_parts~af223213b0"(ptr %v0, ptr %v4, ptr %v5, ptr %v6, ptr %v1)
+  %.agg3 = call { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } @"files.by_parts~d9969a6bca"(ptr %v0, ptr %v4, ptr %v5, ptr %v6, ptr %v1)
   %v8 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.agg3, 0
   %v9 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.agg3, 1
   %v10 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.agg3, 2
@@ -645,7 +645,7 @@ entry:
   ret i64 0
 }
 
-define internal { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } @"files.by_parts~af223213b0"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
+define internal { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } @"files.by_parts~d9969a6bca"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
 entry:
   %.s14 = alloca i64
   %.s15 = alloca i64
@@ -2335,7 +2335,7 @@ entry:
   %.d8 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e9 = getelementptr inbounds ptr, ptr %.d8, i64 2
   %v9 = load ptr, ptr %.e9
-  %v10 = call ptr @"added~a7a1b0c9c3"(ptr %v7, ptr %v9)
+  %v10 = call ptr @"added~c6bceeaf51"(ptr %v7, ptr %v9)
   store ptr %v10, ptr %.s11
   br label %.join5
 .else4:

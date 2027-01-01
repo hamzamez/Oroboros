@@ -206,6 +206,8 @@ REALIZ   ::= via NAME                                          the realization c
 STORE    ::= store %p                                          a table's storage, below
 ```
 
+**What a printer may rely on of a name and of an order.** An exported function's NAME is the build's name, a hyphen, and the function's own: `-name=module` and `export fn vertex` are `module-vertex`. The build's name is the program's file's, its marks made a word's, where no `-name` is given. A record is its parts, in the order of its labels' spellings ([data.md](data.md) §2.5), in parameters, in results and in a table's columns alike; the order they were written in is nowhere. The name of any other function, `(internal)` or a body compiled apart, is the compiler's and may change.
+
 **A realization the IR chose is the printers' input, as a mode is.** `via NAME` is the host operation an
 integer operation is computed by on a target that states its realizations (ADR 0088, 0089): a later stated
 realization whose sets hold the operands' facts and the result's (ADR 0225), `(and exact via js.and-u32 %1

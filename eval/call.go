@@ -1418,10 +1418,10 @@ func (e *ev) prim(name string, as []Val) Val {
 	case "map-remove":
 		return e.remove(as[0], as[1])
 	case "map-keys":
-		m := as[0]
-		ks := e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})
-		if !PlantKeysOfNoSort {
-			e.sortIs(ks.v, "array int") // a map is from integers
+		m := e.atom(as[0])
+		ks := e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{m}})
+		if k := e.keysOf(m); k != "" && !PlantKeysOfNoSort {
+			e.sortIs(ks.v, "array "+k)
 		}
 		return tab{shape: dyn{-1}, cols: []Val{ks}}
 	}

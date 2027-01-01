@@ -323,6 +323,30 @@ const zerosSort = "array #zeros"
 // PlantKeysOfNoSort says nothing of what a map's keys are, as before (TestASetLeftOutIsTheSort).
 var PlantKeysOfNoSort bool
 
+// PlantKeysAreIntegers has every map's keys be integers, as before (TestAMapsWordsAreSorted).
+var PlantKeysAreIntegers bool
+
+// mapFrom is the sort a map from k's has here, "" where that is not known: k alone, for what it goes to is its shape's to say.
+func mapFrom(k string) string {
+	if k != "int" && k != "string" {
+		return ""
+	}
+	return "map " + k
+}
+
+// keysOf is the sort of a map's keys, which are integers or texts (ADR 0189): its type's, or that of the first key put in it.
+func (e *ev) keysOf(m ir.V) string {
+	if PlantKeysAreIntegers {
+		return "int"
+	}
+	if k, _, ok := core.MapTypes(e.b.Declared(m)); ok {
+		if s := sortIn(k); s != "" {
+			return s
+		}
+	}
+	return strings.TrimPrefix(e.leafSort(dyn{m}), "map ")
+}
+
 // PlantColumnOfNoSort says nothing of a table given by a rule or written out in one arm of a choice, as before: `sort.by(all, …)` of what `if`, or a definition's Option, gave had to be given its set
 // (TestASetLeftOutIsTheSort).
 var PlantColumnOfNoSort bool
@@ -475,6 +499,18 @@ func (e *ev) sortsMade(s *ir.Stmt) {
 		}
 	case ir.OFreeze, ir.ORestrict:
 		out = of(s.Args[0])
+	case ir.OCopyMap:
+		out = of(s.Args[0])
+	case ir.OInsert: // what a map is from is said by what is put in it, as a table of zeros' elements are
+		if out = of(s.Args[0]); out == "" {
+			if out = mapFrom(of(s.Args[1])); out != "" {
+				e.sortIs(s.Args[0], out)
+			}
+		}
+	case ir.OMap:
+		if len(s.Args) > 0 {
+			out = mapFrom(of(s.Args[0]))
+		}
 	case ir.OThe:
 		if s.Type == "" {
 			out = of(s.Args[0])

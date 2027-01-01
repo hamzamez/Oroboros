@@ -118,8 +118,12 @@ func readsNothingReleased(tg *emit.Target, f *Func) error {
 	}
 	var ends []end
 	storage := map[V]V{}
+	var dropped []V
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall && len(s.Args) > 0 && slices.Contains([]string{"release-keys", releaseWords, releaseWordsLast}, storageOp(tg, s.Name)) {
+				dropped = append(dropped, s.Args[0])
+			}
 			switch s := &r.Stmts[i]; {
 			case s.Op == OStorage && len(s.Res) == 1:
 				storage[s.Res[0]] = s.Args[0]
@@ -134,19 +138,35 @@ func readsNothingReleased(tg *emit.Target, f *Func) error {
 		return nil
 	}
 	c := newRelCtxOf(tg, f, true)
+	// A WORD READ OUT OF A TABLE IS THE TABLE'S ONLY WHERE THE TABLE GIVES ITS WORDS BACK. `ks = keys(m)` holds m's words and is given back alone; a function given ks does not see m, and a word of ks used after was
+	// read as a use of ks, so a sort of a map's words was refused (mapkeys-2027-01-01). PlantWordsAreTheTables.
+	words := map[V]bool{}
+	for _, v := range dropped {
+		words[c.rootOf(v)] = true
+	}
+	names := func(u loc, v V) bool {
+		vs := u.r.Args
+		if u.i < len(u.r.Stmts) {
+			vs = append(append([]V(nil), u.r.Stmts[u.i].Args...), u.r.Stmts[u.i].Store...)
+		}
+		return slices.ContainsFunc(vs, func(a V) bool { return c.rootOf(a) == v })
+	}
 	for _, e := range ends {
 		v, d := c.rootOf(e.of), f.Body // where a parameter is from
 		if at, ok := c.def[v]; ok && at.r != nil {
 			d = at.r
 		}
 		for _, u := range c.uses[v] {
-			if u.at != e.at && c.mayFollow(d, e.at, u.at) {
+			if u.at != e.at && (words[v] || names(u.at, v) || PlantWordsAreTheTables) && c.mayFollow(d, e.at, u.at) {
 				return fmt.Errorf("W11: %%%d is used after it is released", v)
 			}
 		}
 	}
 	return nil
 }
+
+// PlantWordsAreTheTables takes each word read out of a table for a part of the table, whoever's it is, as at first (TestAMapsWordsAreSorted).
+var PlantWordsAreTheTables bool
 
 // PlantReleasesUnasked does not ask W11 again after the blocks left their functions, as before (TestAGuardIsNoReadOfATable).
 var PlantReleasesUnasked bool

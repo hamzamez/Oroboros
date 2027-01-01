@@ -20,7 +20,12 @@ import (
 // compiler no longer gave (chapters56-2026-11-15). Committed chapters only: a
 // chapter being written lives in the working tree, and is its author's to run.
 
-var chapterRe = regexp.MustCompile(`^docs/book/[0-9][0-9]-[^/]*\.md$`)
+// isChapter is whether a file is one: every Markdown file of docs/book itself but its README, whatever its name says of its
+// place. A chapter's number in its name was the rule, and a chapter without one would have been checked by nobody.
+func isChapter(p string) bool {
+	in, ok := strings.CutPrefix(p, "docs/book/")
+	return ok && strings.HasSuffix(in, ".md") && !strings.Contains(in, "/") && in != "README.md"
+}
 
 // chapters is every committed chapter, in order.
 func (c *checker) chapters() ([]string, error) {
@@ -32,7 +37,7 @@ func (c *checker) chapters() ([]string, error) {
 	}
 	var list []string
 	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if chapterRe.MatchString(l) {
+		if isChapter(l) {
 			list = append(list, l)
 		}
 	}

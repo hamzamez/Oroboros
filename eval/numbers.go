@@ -118,9 +118,13 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 	return ir.False
 }
 
-// owesFormat is what a number owes where the host's set of a narrower type is wanted, C's `float`: to be one of its values (ADR 0291). What the host made at that set is one.
+// owesFormat is what a number owes where the host wants one of a set of numbers, which is the set as of a definition's parameter; and where its type is narrower than a double, C's `float`, to be one of its
+// values (ADR 0291). What the host made at that set is one. Only the second was asked, so a root of `set { x ∈ F64 : 0 <= x }` was taken of −6 (raylib's wall 63).
 func (e *ev) owesFormat(v Val, ty, def, param string) {
 	g := e.tg.OwedAt(ty)
+	if s := e.prog.denotes(ty); g == "" && ofNumbers(s) && !PlantHostsNumbersUnasked {
+		g = s
+	}
 	if g == "" {
 		return
 	}
@@ -128,6 +132,9 @@ func (e *ev) owesFormat(v Val, ty, def, param string) {
 		e.owesNumbers(v, g, def, param)
 	}
 }
+
+// PlantHostsNumbersUnasked asks nothing of a number a host's function takes in a set of decimals, as before (TestAHostsSetOfDecimalsIsAsked).
+var PlantHostsNumbersUnasked bool
 
 // owesNumbers is a parameter's claim in a set of numbers.
 func (e *ev) owesNumbers(v Val, ty, def, param string) {

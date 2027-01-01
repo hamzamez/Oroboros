@@ -192,11 +192,14 @@ func ShowSet(ty string) string {
 			if len(ends) == 0 {
 				return set
 			}
-			return "set { x ∈ " + set + " : " + ends[0] + " <= x && x <= " + ends[1] + " }"
+			if lo, hi, ok := F64Range(ty); ok {
+				return betweenEnds(set, g, lo, hi)
+			}
 		}
 	case strings.HasPrefix(ty, F64Name+" "):
 		if lo, hi, ok := F64Range(ty); ok {
-			return "set { x ∈ F64 : " + lo.String() + " <= x && x <= " + hi.String() + " }"
+			g, _ := FloatGrid(ty)
+			return betweenEnds("F64", g, lo, hi)
 		}
 	case ty == NumType:
 		return "N"
@@ -874,3 +877,22 @@ func SetJName(n string) string {
 var PlantVariantNamed bool
 
 func isInf(t *Term, which string) bool { return t.Kind == KName && t.Name == which }
+
+// betweenEnds is the numbers of a format between two ends, an end that is the format's own unsaid, as it was where the set was written: `0 <= x` was said back with 309 digits after it.
+func betweenEnds(set string, g Grid, lo, hi *Dec) string {
+	most := g.Max()
+	var says []string
+	if lo.Rat().Cmp(new(big.Rat).Neg(most)) != 0 || PlantFormatsEndsSaid {
+		says = append(says, lo.String()+" <= x")
+	}
+	if hi.Rat().Cmp(most) != 0 || PlantFormatsEndsSaid {
+		says = append(says, "x <= "+hi.String())
+	}
+	if len(says) == 0 {
+		return set
+	}
+	return "set { x ∈ " + set + " : " + strings.Join(says, " && ") + " }"
+}
+
+// PlantFormatsEndsSaid says a format's own end with a set's, as before (TestAHostsSetOfDecimalsIsAsked).
+var PlantFormatsEndsSaid bool

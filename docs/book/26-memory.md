@@ -485,17 +485,11 @@ export fn first_line(text ∈ go.bytestring) (Array(0..255)) {
 <!-- gen go docs/book/code/memory/first-line.oro -->
 ```go
     v4 := (v2.Bytes())
-    var n6 int = len(v4)
-    v6 := make([]byte, n6)
-    for v7 := 0; v7 < n6; v7++ {
-        var e6 int
-        e6 = int(v4[v7])
-        v6[v7] = byte(e6)
-    }
+    v6 := append([]byte{}, v4...)
     return v6
 ```
 
-One `make`, one loop, and the answer is the caller's. The copy costs what it costs, and it is a
+One copy, written as a Go programmer writes it, and the answer is the caller's. The copy costs what it costs, and it is a
 line of the program that a reader can find.
 
 ### Which call ends a window

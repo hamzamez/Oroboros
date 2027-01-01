@@ -18,9 +18,9 @@ func TestAFrameLoopIsShown(t *testing.T) {
 	}
 	top := "fn tick(t ∈ F64) () { ignore(window.requestAnimationFrame(tick)) }\nexport fn main() () { ignore(window.requestAnimationFrame(tick)) }\n"
 	for _, c := range []struct{ what, src, by string }{
-		{"a definition", top, "`browser/window`.requestAnimationFrame"},
+		{"a definition", top, "window.requestAnimationFrame"},
 		{"a block's", "export fn main() () {\n    fn tick(t) { ignore(window.requestAnimationFrame(tick)) }\n    ignore(window.requestAnimationFrame(tick))\n}\n", "window.requestAnimationFrame"},
-		{"one that calls itself from what is given", "fn tick(n ∈ 0..100) () { if n > 0 { ignore(window.setTimeout(fn() { tick(n - 1) }, 16)) } else { () } }\nexport fn main() () { tick(100) }\n", "`browser/window`.setTimeout"},
+		{"one that calls itself from what is given", "fn tick(n ∈ 0..100) () { if n > 0 { ignore(window.setTimeout(fn() { tick(n - 1) }, 16)) } else { () } }\nexport fn main() () { tick(100) }\n", "window.setTimeout"},
 		{"and no other", "fn tick(n) { if n > 0 { tick(n - 1) } else { 0 } }\nexport fn main() () { ignore(tick(3)) }\n", ""},
 	} {
 		got := ask(c.src)
@@ -32,7 +32,7 @@ func TestAFrameLoopIsShown(t *testing.T) {
 		}
 	}
 	// what it shows compiles
-	if got := ask("export fn main() () receive F64 {\n    here = self\n    loop { ignore(window.requestAnimationFrame(fn(t) { send(here, t) })); receive { t -> if t < 5000 { again() } else { () } } }\n}\n"); got != "no refusal" {
+	if got := ask("export fn main() () receive F64 {\n    here = self\n    loop { window.requestAnimationFrame(fn(t) { send(here, t) }); receive { t -> if t < 5000 { again() } else { () } } }\n}\n"); got != "no refusal" {
 		t.Errorf("the loop that is shown: %s", got)
 	}
 	if !planted.Due(t) {

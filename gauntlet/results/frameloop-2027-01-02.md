@@ -8,9 +8,9 @@ fn tick(t ∈ F64) () { ignore(window.requestAnimationFrame(tick)) }
 ```
 ```
 tick is recursive: …
-  If `browser/window`.requestAnimationFrame is to call it later, what comes later is a message: in a function that says `receive F64`, of the set of what comes,
+  If window.requestAnimationFrame is to call it later, what comes later is a message: in a function that says `receive F64`, of the set of what comes,
     here = self
-    loop { `browser/window`.requestAnimationFrame(fn(t) { send(here, t) }); receive { t -> { …; again() } } }   (ADR 0270, examples/page/bounce.oro)
+    loop { window.requestAnimationFrame(fn(t) { send(here, t) }); receive { t -> { …; again() } } }   (ADR 0270, examples/page/bounce.oro)
 ```
 
 The sentence is added where the definition's own name stands among the arguments of a module's function, given or called inside a λ. One that calls itself otherwise is told of `loop`, as before.

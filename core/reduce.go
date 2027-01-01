@@ -2647,6 +2647,7 @@ func calledLater(t *Term, name string) string {
 	if host == "" {
 		return ""
 	}
+	host = host[strings.LastIndex(host, "/")+1:] // as a file that imports the module writes it
 	return fmt.Sprintf("\n  If %s is to call it later, what comes later is a message: in a function that says `receive F64`, of the set of what comes,\n"+
 		"    here = self\n"+
 		"    loop { %s(fn(t) { send(here, t) }); receive { t -> { …; again() } } }   (ADR 0270, examples/page/bounce.oro)", ShowName(host), ShowName(host))

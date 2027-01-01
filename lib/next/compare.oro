@@ -11,7 +11,10 @@
 // WHAT IS PROVEN. That it is an order, turned round when its arguments are and never going in a circle, is asked where it is used, by `sort.by` of the set it is given; here nothing is taken on trust.
 // It is 0 where u == v, and only there.
 //
-// A variant has no arm: nothing says which of its constructors is before which. A set that has one is refused, and the refusal names the part.
+// A variant has no arm: its constructors are a set's elements, and a set has no order. A set that has one is refused, and the refusal names it. The order that is meant is a function's:
+//
+//   fn rank(s ∈ Size) (Int) { case s { 'small -> 0; 'large -> 1 } }
+//   sort.by(Row, t, order.key(fn(r) { rank(r.size) }))
 use order
 
 pub fn values(S, u ∈ S, v ∈ S) (Int) {

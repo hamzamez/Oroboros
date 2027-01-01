@@ -252,6 +252,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
 	}
 	var val []Val
+	said := map[int]Val{} // WHAT IS PROMISED OF AN OPTION IS OF WHAT IS IN IT, left through a pointer as answered: said of the Option, which no function takes, it was known nowhere (leftpromise-2027-01-01)
 	for k, o := range outs {
 		if outRecs[k] != "" {
 			at := outAt[k]
@@ -276,7 +277,11 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				got = e.one(s)
 			}
 			if x := maybe[outAt[k]]; x != "" && !PlantOutHandleNeverNull {
-				val = append(val, e.retraction(e.known(got.v, ty), x)) // of its kind, which `'some(k)` has it by: a window's handle went where a menu's is asked
+				left := e.known(got.v, ty)
+				if !PlantLeftOptionUnsaid {
+					said[len(val)] = left
+				}
+				val = append(val, e.retraction(left, x)) // of its kind, which `'some(k)` has it by: a window's handle went where a menu's is asked
 				continue
 			}
 			val = append(val, e.known(got.v, ty))
@@ -284,7 +289,11 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 		val = append(val, got)
 	}
-	e.ensured(f, given, as, val, parts[len(lent):])
+	promised := slices.Clone(val)
+	for k, v := range said {
+		promised[k] = v
+	}
+	e.ensured(f, given, as, promised, parts[len(lent):])
 	val = append(val, parts[len(lent):]...)
 	if len(val) == 1 {
 		return val[0]
@@ -2464,6 +2473,9 @@ func (e *ev) wholeCell(name, ty, declared string, no int64) {
 		}
 	}
 }
+
+// PlantLeftOptionUnsaid promises it of the Option, as before (TestAPromiseOfWhatIsLeft).
+var PlantLeftOptionUnsaid bool
 
 // PlantOutHandleNeverNull reads a handle a host wrote as one, whatever it is: OpenProcessToken of no process then answers 'some(NULL) (TestAHandleAHostWritesMayBeNone).
 var PlantOutHandleNeverNull bool

@@ -63,10 +63,19 @@ func (p *Program) whole(name string) bool {
 var PlantProofInTheProgram bool
 
 // proveWhole proves a definition's body's claims with its own.
-func (p *Program) proveWhole(name string) bool {
+func (p *Program) proveWhole(name string) bool { return p.proveWholeWith(name, nil) }
+
+// proveWholeWith is proveWhole, and ends, where it is asked for, is given which of its loops end.
+func (p *Program) proveWholeWith(name string, ends *[]byte) bool {
 	f, err := p.stagedAtUnknowns(name)
 	if err == nil {
-		err = ir.ProveDefinition(p.Target, f)
+		var was *ir.Func
+		if ends != nil {
+			was = p.asItWas(name, f)
+		}
+		if err = ir.ProveDefinition(p.Target, f); err == nil && was != nil {
+			*ends = p.endsIn(name, was)
+		}
 	}
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("NOT WHOLE", name, err)

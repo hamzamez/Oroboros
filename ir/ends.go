@@ -64,6 +64,27 @@ func endsOfClaims(tg *emit.Target, f, g *Func, checked bool) int {
 	return n
 }
 
+// LoopsEnding is which loops of f, a definition's body at unknowns with its claims in it, proven after it was made, end: of each node of the text, whether every loop of it does (eval/endsof.go).
+func LoopsEnding(tg *emit.Target, f *Func) map[int]bool {
+	if _, err := SelectNumbers(tg, f); err != nil {
+		return nil
+	}
+	f.claimsProven()
+	claimTables(tg, f)
+	Decide(tg, f, false)
+	askEnds(tg, f)
+	ends := map[int]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OLoop && s.Node != 0 {
+				was, met := ends[s.Node]
+				ends[s.Node] = s.Halts && (was || !met)
+			}
+		}
+	})
+	return ends
+}
+
 // askEnds asks of each loop of g that its decision left not proven to end whether it does, what g claims being known at its point, and says so in g.
 func askEnds(tg *emit.Target, g *Func) {
 	if PlantEndsUnasked || len(g.facts) != g.NV() {

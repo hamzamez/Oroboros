@@ -188,7 +188,8 @@ func (p *Program) claim(name string) status {
 	if p.Target.IsDefinition(name) && !PlantTargetClaimEach {
 		key := targetClaim{name, core.ActivePlants()}
 		if v, ok := p.Target.Cache().Load(key); ok {
-			p.claimed[name] = v.(status)
+			p.claimed[name] = v.(targetAnswer).is
+			p.endsKept(name, v.(targetAnswer).ends)
 			TargetClaimsAnswered.Inc()
 			if p.led != nil {
 				p.led.stored[name] = true
@@ -196,7 +197,7 @@ func (p *Program) claim(name string) status {
 			return p.claimed[name]
 		}
 		s := p.decideClaim(name) // a refusal panics past the store
-		p.Target.Cache().Store(key, s)
+		p.Target.Cache().Store(key, targetAnswer{s, p.ends[name]})
 		return s
 	}
 	return p.decideClaim(name)
@@ -213,8 +214,10 @@ func (p *Program) decideClaim(name string) status {
 	defer p.led.apart()()
 	defer p.proves(name)()
 	if p.takesFunction(name) && !PlantBodyProvenEachCall {
-		whole := p.theorem(name, p.reads(name), func() bool { return p.proveWhole(name) })
+		text, ends := p.reads(name), []byte(nil)
+		whole := p.theorem(name, text, func() bool { return p.proveWholeWith(name, &ends) })
 		if whole {
+			p.endsOfWhole(name, text, ends)
 			if p.wholes == nil {
 				p.wholes = map[string]bool{}
 			}
@@ -241,9 +244,10 @@ func (p *Program) decideClaim(name string) status {
 	}
 	if err == nil {
 		d := p.Resolved.Draft
+		was := p.asItWas(name, f)
 		var why error
-		if was, ok := d.Before(name); ok && !PlantDraftSeeksTwice {
-			why = was
+		if before, ok := d.Before(name); ok && !PlantDraftSeeksTwice {
+			why = before
 		} else if why = ir.ProveDefinition(p.Target, f); why != nil && d.Begins() && p.logicKind(name) != "lemma" { // of a theorem it is asked again whether it is false, which that way does not look for
 			d.NotProven(name, why)
 		}
@@ -262,6 +266,9 @@ func (p *Program) decideClaim(name string) status {
 			panic(r)
 		}
 		p.claimed[name] = proven
+		if was != nil {
+			p.endsKept(name, p.endsIn(name, was))
+		}
 	}
 	return p.claimed[name]
 }
@@ -1366,6 +1373,12 @@ var PlantUnknownsSortLeft bool
 
 // targetClaim keys a target definition's claim on its target's cache: its name, and the planted faults on.
 type targetClaim struct{ name, plants string }
+
+// targetAnswer is what is kept of one: its verdict, and which of its loops end.
+type targetAnswer struct {
+	is   status
+	ends []byte
+}
 
 // TargetClaimsAnswered counts, for a test, the target definitions' claims a target's cache answered.
 var TargetClaimsAnswered tally.N

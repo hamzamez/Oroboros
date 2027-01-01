@@ -56,6 +56,8 @@ type Program struct {
 	standing    map[string]bool           // whether a definition's claim stands with its body's, where asked (logic.go)
 	pathsOf     map[string]map[string]int // how many call paths come to a definition, from the entries and from each definition proven (shared.go)
 	proving     string                    // the definition whose proof this is, "" where it is the program
+	ends        map[string][]byte         // of each definition proven, which of its loops end, in order (endsof.go)
+	endsAt      map[int]bool              // and by their nodes, of every copy
 	wholes      map[string]bool           // the definitions proven whole, their bodies' claims with them (element.go)
 	owing       bool                      // one is being
 	tags        map[string]string
@@ -615,6 +617,7 @@ func (p *Program) finished(e *ev, name string, params []ir.V, body *ir.Region) (
 		}
 		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
 		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
+		p.endsMarked(f)          // what its definition has proven to end (endsof.go)
 	}
 	return f, err
 }

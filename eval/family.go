@@ -614,6 +614,7 @@ func (p *Program) provenFreely(n string) (is bool) {
 	if p.wholes[m] {
 		p.wholes[n] = true
 	}
+	p.endsKept(n, p.ends[m])
 	if p.led != nil {
 		p.led.stored[n] = true
 	}

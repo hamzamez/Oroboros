@@ -94,18 +94,20 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 	for _, c := range cases {
 		// what a call's truth value implies is read out of the text now, so a π kept is implied where the call shows it: asked of a verifier that reads no call, as every one did when the rule was written
 		ir.PlantTextsCalleesUnread = c.plant == &ir.PlantPiKept
+		// and a table that only a guard names is given to no block now (outlinedlen-2027-01-01), which took from words the one it showed this by
+		ir.PlantPiReadsStorage = c.plant == &ir.PlantSameUnread
 		// any error is a failure here, not only what a fault breaks: a name the IR's text cannot read ("$", lenafter-2026-12-04)
 		// failed every case, and this test, asking only for W6 or a difference, saw nothing
 		if err := holds(c.src); err != nil {
 			t.Errorf("%s: %v", c.src, err)
 		}
 		if !planted.Due(t) {
-			ir.PlantTextsCalleesUnread = false
+			ir.PlantTextsCalleesUnread, ir.PlantPiReadsStorage = false, false
 			continue
 		}
 		*c.plant = true
 		err := holds(c.src)
-		*c.plant, ir.PlantTextsCalleesUnread = false, false
+		*c.plant, ir.PlantTextsCalleesUnread, ir.PlantPiReadsStorage = false, false, false
 		if !breaks(err) {
 			t.Errorf("%s: %s, and the file is its text's print still (%v), so this test cannot see it", c.src, c.name, err)
 		}

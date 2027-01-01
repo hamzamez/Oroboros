@@ -28,7 +28,7 @@ const takenGives = `(ir 1
   (func p-f (params (%0 (int 1 99))) (results int) (final)
     (region
       (val (%1 windows/windef.HWND) (call "#null:windows/windef:HWND" ))
-      (val (%2 windows/windef.HDC) (call "#raw:windows/winuser:GetDC" %1))
+      (val (%2 windows/winuser.WINDOWDC) (call "#raw:windows/winuser:GetDC" %1))
 `
 
 // cond is a truth: of the clock, or of a flag.

@@ -66,7 +66,8 @@ func TestABoxIsNotTaken(t *testing.T) {
 	}
 	emit.PlantBoxTaken = true
 	defer func() { emit.PlantBoxTaken = false }()
-	if err := genWith(t, frag, src); err != nil {
+	// written after, it is refused by what is read of a taken thing too, since an end of a wider set ends each kind in it (drawdelete-2027-01-01)
+	if err := genWith(t, frag, strings.Replace(src, "ignore(Buffer.WriteString(c, \"y\")); ", "", 1)); err != nil {
 		t.Errorf("with the fault planted it is refused all the same: %v", err)
 	}
 }

@@ -39,7 +39,7 @@ export fn grown(k ∈ 0..1000, a ∈ Array(0..9)) (Array(0..9)) {
 		if !ok {
 			t.Fatalf("no function to read in\n%s", out)
 		}
-		return strings.Count(body, "make([]")
+		return strings.Count(body, "make([]") + strings.Count(body, "append([]") // a copy is an append (copyfree-2027-01-01)
 	}
 	const rule, fun = "array { if k < i { t[k] } else { 0 } : k ∈ 0..2 * len(t) }", "longer(t, i)"
 	for _, larger := range []string{rule, fun} {

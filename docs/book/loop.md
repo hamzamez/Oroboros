@@ -274,7 +274,7 @@ that arm and its opposite is a fact in every arm below it.
 
 ## 9.4 Doing things
 
-A loop's body can have effects ([chapter 15](effects.md)), and then each trip round does them:
+A loop's body can have effects ([chapter 17](effects.md)), and then each trip round does them:
 
 <!-- file docs/book/code/loop/count.oro -->
 ```oro

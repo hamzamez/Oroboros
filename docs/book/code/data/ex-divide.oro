@@ -1,0 +1,15 @@
+use io
+
+fn divide(a, b) { if b == 0 { 'none } else { 'some(a / b) } }
+
+fn show(q) {
+    case q {
+        'some(v) -> io.print_int(v)
+        'none -> io.print_line("no answer")
+    }
+}
+
+export fn main() {
+    show(divide(17, 5))
+    show(divide(17, 0))
+}

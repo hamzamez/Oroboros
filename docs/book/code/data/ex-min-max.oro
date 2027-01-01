@@ -1,0 +1,9 @@
+use io
+
+fn min_max(a, b) { if a < b { (a, b) } else { (b, a) } }
+
+export fn main() {
+    (low, high) = min_max(8, 3)
+    io.print_int(low)
+    io.print_int(high)
+}

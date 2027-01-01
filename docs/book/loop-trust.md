@@ -685,4 +685,4 @@ note: threes: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminati
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#loop).
 
-Next: [chapter 24](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.
+Next: [chapter 26](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

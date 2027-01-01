@@ -1,0 +1,9 @@
+use io
+
+set Coin = 'penny ∪ 'nickel ∪ 'dime
+
+fn cents(c) { case c { 'penny -> 1; 'nickel -> 5; 'dime -> 10 } }
+
+export fn main() {
+    io.print_int(cents('dime) + cents('nickel) + cents('penny))
+}

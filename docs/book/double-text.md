@@ -1,12 +1,12 @@
-# 20. A double's text, and C's float
+# 22. A double's text, and C's float
 
-[Chapter 19](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
+[Chapter 21](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
 one, which took the world until 2022 to do well, and then meets the double's narrower relative.
 
 The examples are in [code/doubles/](code/doubles/) and [code/floats/](code/floats/).
 `go run docs/book/check.go docs/book/double-text.md` re-runs every block.
 
-## 20.1 A double's text
+## 22.1 A double's text
 
 This section has compared doubles with exact numerals and has not printed one. `num.decimal`
 is the first thing to try:
@@ -185,18 +185,18 @@ note: mean-text: 96 of 96 integer operations bounded; 6 of 6 loop(s) proven term
 ```
 
 On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
-and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 18](bits.md)'s, and the note says
+and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 20](bits.md)'s, and the note says
 every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
 
 The way back, from a text to the double nearest the number it says, is `double.read`. A text
-may say no number at all, and what a function answers then is [chapter 22](data.md)'s ([§22.7](data.md#something-or-nothing)), where it is
+may say no number at all, and what a function answers then is [chapter 11](data.md)'s ([§12.1](option.md#something-or-nothing)), where it is
 shown.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
-section said is no element of `F64`. [Chapter 35](targets.md) shows how such a value becomes one.
+section said is no element of `F64`. [Chapter 37](targets.md) shows how such a value becomes one.
 
-## 20.2 A narrower grid: C's `float`
+## 22.2 A narrower grid: C's `float`
 
 The double has a smaller brother, and a great deal of the world's numeric data is stored in it: C's
 `float`, thirty-two bits where the double has sixty-four. A graphics card computes in it, a
@@ -579,7 +579,7 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
 format says so: an argument of a C function, a field of a C struct, and a table of them on
-Windows, which takes four bytes an entry ([§24.6](tables.md#functions-over-tables)). The first two are [chapter 38](c.md)'s.
+Windows, which takes four bytes an entry ([§26.6](tables.md#functions-over-tables)). The first two are [chapter 40](c.md)'s.
 
 ---
 
@@ -593,7 +593,7 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
   rounded onto by the double's operation and a narrowing.
 - **`double.decimal(x)` is a double's text**: the shortest decimal that rounds back to it, the
   same on every target. `0.30000000000000004` is that for 0.1 + 0.2 in doubles. **`double.read(s)`**
-  is the way back ([§22.7](data.md#something-or-nothing)): the nearest double, or nothing for a text that says no number.
+  is the way back ([§12.1](option.md#something-or-nothing)): the nearest double, or nothing for a text that says no number.
 
 ---
 

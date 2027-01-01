@@ -1,4 +1,4 @@
-# 24. Tables
+# 26. Tables
 
 A tuple holds a few values, and you know how many when you write the program. Real data comes
 in quantities nobody knows in advance: the bytes of a file, the lines of a report, a million
@@ -30,7 +30,7 @@ docs/book/tables.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 24.1 Many values of one kind
+## 26.1 Many values of one kind
 
 <!-- file docs/book/code/tables/first.oro -->
 ```oro
@@ -79,7 +79,7 @@ All the values of a table are of one kind: integers, or strings, or booleans. Th
 difference from a tuple, which has a fixed number of parts of any kinds. An empty table,
 `array { }`, has length 0 and no positions at all.
 
-A table is a value like any other. It never changes ([chapter 25](state.md) is about the things that
+A table is a value like any other. It never changes ([chapter 27](state.md) is about the things that
 do), so it can be passed around and shared freely.
 
 ### A table is a function
@@ -139,7 +139,7 @@ proven here, all while compiling:
 
 ---
 
-## 24.2 A position must be proven
+## 26.2 A position must be proven
 
 Ask for a position that is not there:
 
@@ -247,9 +247,9 @@ func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
   the largest table the target holds, so `i < len(t)` keeps `i` inside the word.
 - **`tested` tests.** Inside the `if`, the condition is a fact. The test is in the Go,
   because you wrote it and it does something: it decides what to return.
-- **`maybe` answers "something or nothing"** ([chapter 22](data.md)), which is the honest result of a
+- **`maybe` answers "something or nothing"** ([chapter 11](data.md)), which is the honest result of a
   lookup that can fail. In the Go no variant is left: its `case` is taken apart inside the test
-  that chose it ([chapter 22](data.md) [§22.9](data.md#what-a-variant-becomes)), and the element is returned where it is read. Its
+  that chose it ([chapter 11](data.md) [§24.2](becomes.md#what-a-variant-becomes)), and the element is returned where it is read. Its
   `i ∈ Int` is any integer, since nothing in the header bounds it, so Go hands over a
   `*big.Int`: the test compares one, and inside it `i` is proven a valid position and comes back
   into an `int` to index. `tested` is the same. An index is a word; `i ∈ -2^63..2^63-1` would
@@ -273,7 +273,7 @@ of a list that turned out to be empty.
 
 ---
 
-## 24.3 Walking a table
+## 26.3 Walking a table
 
 [Chapter 9](loop.md)'s loop, with a table in it:
 
@@ -491,7 +491,7 @@ mistakes people make most. Three things in it are this chapter's:
   and the compiler knows that no table has more positions than a machine can address, so nine
   times that many still fits a word.
 
-## 24.4 A table by a rule
+## 26.4 A table by a rule
 
 Listing values is fine for twelve months. For the first thousand squares you want to say
 *how to get* the value at each position:
@@ -599,7 +599,7 @@ oro: docs/book/code/tables/no-from-one.oro.txt: line 1: a table's index ranges o
 
 ---
 
-## 24.5 A rule takes no memory
+## 26.5 A rule takes no memory
 
 Here is the sentence from the top of the chapter that sounds too good. Add up the first `n`
 squares, by making the table of squares and then walking it:
@@ -642,11 +642,11 @@ func TablesTwoOfThem(v0 int) int {
 
 There is no table in either function. No `make`, no storage, nothing filled in.
 
-It follows from [§24.1](#many-values-of-one-kind): a table is a function. A table given by a rule is a function given by
+It follows from [§26.1](#many-values-of-one-kind): a table is a function. A table given by a rule is a function given by
 a formula, and **looking up position `k` in it is calling that function**: put `k` where the
-rule has `i`. So `sq[i]` is `i * i`, by [chapter 11](fn.md)'s substitution. `len(sq)` is `n`, because
+rule has `i`. So `sq[i]` is `i * i`, by [chapter 13](fn.md)'s substitution. `len(sq)` is `n`, because
 the rule says so. `sq[3]` is `3 * 3`, which is 9, computed while compiling. The name `sq` was
-an abbreviation ([chapter 12](def.md)), and nothing is left of it.
+an abbreviation ([chapter 14](def.md)), and nothing is left of it.
 
 It composes. Double every value, add one to each, and sum:
 
@@ -687,7 +687,7 @@ other languages work hard to find it. Here it is not an optimization that may or
 happen. It is what the words mean.
 
 So when *is* a rule stored? When it has to exist as a block of memory: above all, when a
-table is the result of an exported function, as in [§24.4](#a-table-by-a-rule). The caller is outside the program
+table is the result of an exported function, as in [§26.4](#a-table-by-a-rule). The caller is outside the program
 and cannot be handed a formula. Inside a program a rule is a formula until something
 forces the issue.
 
@@ -728,13 +728,13 @@ numbers below 1000 are below a million, which fits in 32 bits, and the compiler 
 narrowest element the proof allows, a quarter of the memory of a table of Go `int`s.
 
 `alloc` changes no answer, only where the work is done, so try the program without it first.
-[Chapter 25](state.md) has the other way to get a table in memory: build it a piece at a time.
+[Chapter 27](state.md) has the other way to get a table in memory: build it a piece at a time.
 
 ### A rule that does something
 
 "The rule runs where the table is read" is safe to say only because a rule like `k * k` *does*
 nothing. Run it once, twice or never, and no one can tell. A rule may also do something, print
-for one ([chapter 15](effects.md)), and then how often it runs is no longer a private matter:
+for one ([chapter 17](effects.md)), and then how often it runs is no longer a private matter:
 
 <!-- file docs/book/code/tables/once.oro -->
 ```oro
@@ -762,12 +762,12 @@ made
 The four numbers are printed once each, in order, at the line where the table is written, and
 before `made`. The two reads after it print nothing more. A rule that does something happens
 once at each position, where it is written, whether the table is read twice, once or not at all.
-That is [chapter 15](effects.md)'s rule for every effect, kept here: work that can be seen stays where the
+That is [chapter 17](effects.md)'s rule for every effect, kept here: work that can be seen stays where the
 program put it. Only a rule that does nothing is free to wait until it is read.
 
 ---
 
-## 24.6 Functions over tables
+## 26.6 Functions over tables
 
 Tables are values and functions take values, so the walks of this chapter can be written
 once and named:
@@ -803,7 +803,7 @@ export fn main() {
 ```
 
 `each(f, t)` is the table you get by applying `f` at every position of `t`: other languages
-call it `map`. It takes a *function* as an argument ([chapter 11](fn.md)), and it is three lines of
+call it `map`. It takes a *function* as an argument ([chapter 13](fn.md)), and it is three lines of
 ordinary code, not something built into the language. The sum of the squares is 173. The
 third line sums only the even values, by turning the odd ones into 0.
 
@@ -863,7 +863,7 @@ equal
 ```
 
 Reversing twice changes nothing, reversing once does here, and `1, 2, 1` reads the same both
-ways. No reversed table is ever built: `reversed(t)` is a rule ([§24.5](#a-rule-takes-no-memory)), and comparing a rule with a
+ways. No reversed table is ever built: `reversed(t)` is a rule ([§26.5](#a-rule-takes-no-memory)), and comparing a rule with a
 table reads both at each position, so the comparison is one loop over `t`. Where two stored tables
 are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
 `Arrays.equals`), and on a host with none, a loop written in the language.
@@ -970,7 +970,7 @@ export fn main() {
 Nothing about the loop is new. `t[i]` is a number with a point, `s + t[i]` is exact, and the
 sum is 16.74 and not 16.740000000000002.
 
-[§19.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
+[§21.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
 the compiler and written nowhere. **A table of them is a table of those whole numbers, and the
 whole table has one denominator.** Here is `total` as an entry point, with a second function
 that halves a table of integers:
@@ -1044,7 +1044,7 @@ without making a copy of it, which nobody wrote, so the program is refused, and 
 it there` say what to write: a rule that rounds each entry onto the other grid, `array {
 round(D(3, 0..1000), a[i]) : i ∈ 0..len(a) - 1 }`.
 
-Doubles go into a table too, and so does C's `float` ([§19.2](doubles.md#doubles)):
+Doubles go into a table too, and so does C's `float` ([§21.2](doubles.md#doubles)):
 
 <!-- file docs/book/code/tables/readings.oro -->
 ```oro
@@ -1081,7 +1081,7 @@ func TablesMean(v0 []float64) float64 {
 ```
 
 A table of doubles is Go's `[]float64`, and the loop is the one a Go programmer writes. The set
-`Reading` is there for [§19.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
+`Reading` is there for [§21.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
 overflow, and a thousand readings of at most a thousand cannot.
 
 On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C calls an array of
@@ -1094,7 +1094,7 @@ On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C cal
 ```
 
 So a table of a million floats takes four megabytes there and not eight, and it can be handed to a
-C function that asks for a `float *` as it stands. [Chapter 38](c.md) does that.
+C function that asks for a `float *` as it stands. [Chapter 40](c.md) does that.
 
 ### One function for any kind of table
 
@@ -1244,7 +1244,7 @@ Grace
 Here the compiler knew `len(names)`. Where a table arrives when the program runs, its length is
 known only then, and `0..len(names) - 1` is still a set that may be given. What the caller owes
 is the same, that every entry is in it, and saying *that* of a table whose entries are not known
-takes a claim about all of them, which is [chapter 30](proofs.md)'s ([§30.11](proofs.md#a-type-is-a-set)).
+takes a claim about all of them, which is [chapter 32](proofs.md)'s ([§32.11](proofs.md#a-type-is-a-set)).
 
 A set is given to a function only while compiling. An `export` cannot ask for one, since no
 program in another language has a set to give.
@@ -1269,7 +1269,7 @@ in the brackets is a type, and a type cannot say "a digit".
 
 ---
 
-## 24.7 Two tables at once
+## 26.7 Two tables at once
 
 The dot product: multiply two tables position by position and add up.
 
@@ -1333,7 +1333,7 @@ make such a loop fast.
 
 ---
 
-## 24.8 Part of a table
+## 26.8 Part of a table
 
 **`t[lo:hi]`** is the part of `t` from position `lo` up to, not including, `hi`. Leave `hi`
 out, `t[lo:]`, for "to the end". It is called a **segment** (or a slice).
@@ -1438,7 +1438,7 @@ the chosen ends.
 
 ---
 
-## 24.9 Bytes are a table
+## 26.9 Bytes are a table
 
 [Chapter 8](text.md) said: text a program must examine is handled as bytes, and becomes a `String` at
 the end. Bytes are a table of numbers from 0 to 255, and everything in this chapter applies.
@@ -1591,7 +1591,7 @@ every byte be below 128 ([chapter 8](text.md)), and `shift`'s result set, `(0..1
 
 A web server answers a request with a page, or with a number that says why there is no page,
 404 being the one everybody has met. A page is bytes, so the answer is a variant with a table
-in one of its cases. [Chapter 22](data.md)'s tags carried a number or a pair, and a tag carries a table
+in one of its cases. [Chapter 11](data.md)'s tags carried a number or a pair, and a tag carries a table
 the same way. What the table holds is part of the set, and is owed like any claim:
 
 <!-- file docs/book/code/tables/no-reply.oro -->
@@ -1722,10 +1722,10 @@ func TablesAnswer(v0 []byte, v1 bool) int {
 
 The reply is two local variables, a slice for the body and an integer for the status, and the
 tag is `found` itself. `v2 = v0` names the page; no byte of it is copied, and where there is
-no page the slot holds `nil`. This is [§24.8](#part-of-a-table)'s lesson once more: a table handed on is a name
+no page the slot holds `nil`. This is [§26.8](#part-of-a-table)'s lesson once more: a table handed on is a name
 for the same bytes.
 
-## 24.10 Thirty steps to search a billion
+## 26.10 Thirty steps to search a billion
 
 To find a name in a phone book you do not start at page one. You open in the middle, see
 whether your name is before or after, and throw away half the book. Then again with the half
@@ -1864,7 +1864,7 @@ Past the first arm, `0 <= lo`, `lo < hi` and `hi <= len(t)`. The index is lo + q
 d = hi − lo ≥ 1 and q = ⌊d/2⌋, so 2q ≤ d, and q ≤ d − 1 because d ≥ 1. Then
 lo ≤ lo + q ≤ lo + d − 1 = hi − 1 < len(t): the index is in the table. Intervals cannot see it,
 because `lo` occurs twice, in lo + q and inside q, and the box of each forgets the other.
-[Chapter 5](integers.md) [§17.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
+[Chapter 5](integers.md) [§19.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
 Presburger arithmetic and decides it. Until 2026-11-21 it did not, this search was refused,
 and the chapter carried `m` and the guard to hand it the facts. The guarded form above is kept
 because it shows how to supply a fact the compiler cannot find, which is the next loop's
@@ -2083,9 +2083,9 @@ published until 1962.
 
 ---
 
-## 24.11 Lists, records and grids, from tables
+## 26.11 Lists, records and grids, from tables
 
-[Chapter 22](data.md) left a debt and [chapter 23](records.md) another: a variant may not contain itself, and neither
+[Chapter 11](data.md) left a debt and [chapter 25](records.md) another: a variant may not contain itself, and neither
 may a record. Both are paid the same way, and so is a third thing, a great many records of one
 kind.
 
@@ -2130,8 +2130,8 @@ func TablesMain() {
 
 `t[i].area` reads a record out of a table and a part out of the record. And look at what ran:
 no table at all, no `side`, and no loop. Every value is known, so the compiler ran `total`'s
-loop itself ([chapter 9](loop.md) [§14.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
-and [§24.5](#a-rule-takes-no-memory)'s rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
+loop itself ([chapter 9](loop.md) [§16.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
+and [§26.5](#a-rule-takes-no-memory)'s rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
 where it is read. A table of records written as a list of values,
 `array { record { … }, record { … } }`, works the same way, and where it must be stored it is
 stored as its parts, one table for each.
@@ -2141,7 +2141,7 @@ Then the debts.
 > **Where another language would hold a pointer to a thing, hold the thing's position in a
 > table.**
 
-[Chapter 22](data.md)'s rectangle carried its own width and height. A program with many rectangles has
+[Chapter 11](data.md)'s rectangle carried its own width and height. A program with many rectangles has
 another choice: keep all the widths in one table and all the heights in another, and let the
 variant carry which one.
 
@@ -2260,13 +2260,13 @@ func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
 Row 2, column 1 of a grid 3 wide is position 2 × 3 + 1 = 7. Every image, every spreadsheet
 and every matrix in every program is stored this way underneath. The position is tested
 against the length here because nothing says how long the table is. (If the header says that the grid
-has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 31](induction.md)
+has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 33](induction.md)
 shows why.)
 
 ### Pairs in a table
 
 A table's elements may be tuples. Such a table arrives from outside or is built in memory
-([chapter 25](state.md)), and its elements are read with a second index for the part:
+([chapter 27](state.md)), and its elements are read with a second index for the part:
 
 <!-- file docs/book/code/tables/pairs.oro -->
 ```oro
@@ -2289,9 +2289,9 @@ func TablesArea(v0 []byte) int {
 ```
 
 `sides[i][0]` is the first part of pair `i`, and `sides[i][1]` the second. `0..100 × 0..100`
-is [chapter 22](data.md)'s product set. Look at what Go received: one flat `[]byte`, the pairs laid end
+is [chapter 11](data.md)'s product set. Look at what Go received: one flat `[]byte`, the pairs laid end
 to end. Pair `i` is at positions `2 * i` and `2 * i + 1`, and the number of pairs is the
-byte count halved (`>> 1`). It is [§24.11](#lists-records-and-grids-from-tables)'s grid, two wide, worked out for you, with every
+byte count halved (`>> 1`). It is [§26.11](#lists-records-and-grids-from-tables)'s grid, two wide, worked out for you, with every
 index proven from the one guard `i < len(sides)`.
 
 The sum is a plain `int`. It is at most a thousand pairs of at most 10,000 each, ten million,
@@ -2300,7 +2300,7 @@ is the byte count halved, so it bounds the byte count too, `len(v0) <= 2001` (a 
 1000 exactly when the whole is at most 2 · 1000 + 1). From that bound come the loop's trips, and
 from the trips the sum's.
 
-[Chapter 22](data.md)'s pattern takes a pair apart by name, here as anywhere:
+[Chapter 11](data.md)'s pattern takes a pair apart by name, here as anywhere:
 
 <!-- file docs/book/code/tables/pairs-named.oro -->
 ```oro
@@ -2412,7 +2412,7 @@ receives the result. Gone through from the top, with rows 13 to 23 gone through 
 computes a Bernoulli number. It is often called the first published program, and it is a table
 whose rows are cases: this operation or that one, each carrying what it works on.
 
-A table's elements may be a variant ([chapter 22](data.md)), and the cases may carry something. Here is a
+A table's elements may be a variant ([chapter 11](data.md)), and the cases may carry something. Here is a
 small table of steps for a machine with one number in it. What a tag carries is owed by every
 entry, as everywhere:
 
@@ -2474,7 +2474,7 @@ export fn main() {
 
 The first table stops at its `'stop`, so the `'add(9)` after it is never read: 3, times 7, and 1
 is 22. The second has no `'stop`, and the loop supplies one when the table is over. That is the
-`if` inside the `case`: a position is read where it is proven to be there ([§24.2](#a-position-must-be-proven)), and past the
+`if` inside the `case`: a position is read where it is proven to be there ([§26.2](#a-position-must-be-proven)), and past the
 end the answer is the case that ends the run. Nine times nine times nine is 729.
 
 `run` is a definition of the program, and it takes the table as any other. What is not built is
@@ -2651,5 +2651,5 @@ compare slices at all.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tables). What other languages do about it is in [Coming from another language](languages.md#tables).
 
-Next: [chapter 25](state.md), State. Building a table a piece at a time, and why a table still never
+Next: [chapter 27](state.md), State. Building a table a piece at a time, and why a table still never
 changes under you.

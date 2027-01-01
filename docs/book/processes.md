@@ -1,4 +1,4 @@
-# 39. Processes
+# 41. Processes
 
 Every program so far did one thing at a time. A server does not: a thousand people ask it
 something in the same second, one of them asks for a page that breaks the code that reads it,
@@ -28,15 +28,15 @@ two parts of one program wrote the same data, a telephone company's laboratory i
 talk given in Cambridge in 1968 whose example every language with processes has shown since,
 and a chat room in sixty lines.
 
-This chapter uses variants and patterns ([chapter 22](data.md)), `loop`
-([chapter 9](loop.md)), maps ([chapter 26](maps.md)), failures
-([chapter 27](failures.md)) and one invariant ([chapter 29](claims.md)). The examples are
+This chapter uses variants and patterns ([chapter 11](data.md)), `loop`
+([chapter 9](loop.md)), maps ([chapter 28](maps.md)), failures
+([chapter 29](failures.md)) and one invariant ([chapter 31](claims.md)). The examples are
 in [code/processes/](code/processes/). `go run docs/book/check.go docs/book/processes.md`
 re-runs every block. Checked 2026-12-24.
 
 ---
 
-## 39.1 Two who write one number
+## 41.1 Two who write one number
 
 On the afternoon of 14 August 2003 a power line in Ohio sagged into a tree and went out of
 service. That happens, and a control room is there to see it and move the load elsewhere. The
@@ -80,7 +80,7 @@ this language**, because the sentence "two processes write the same data" has no
 
 Then how do two helpers count together? One process owns the count, and the others ask it.
 
-## 39.2 A process and its messages
+## 41.2 A process and its messages
 
 A process takes messages, so the first thing it says is which. Without that, the compiler
 refuses a `receive`:
@@ -100,7 +100,7 @@ oro: docs/book/code/processes/no-receive.oro: wait, line 3: `receive` in a funct
 ```
 
 Here is the counter, said properly. Its messages are a set, as all data is
-([chapter 22](data.md)): *add this much*, or *tell me the count*.
+([chapter 11](data.md)): *add this much*, or *tell me the count*.
 
 <!-- file docs/book/code/processes/count.oro -->
 ```oro
@@ -201,7 +201,7 @@ oro: docs/book/code/processes/no-answer.oro: main, line 3: `start(double(…))`:
 *What it finds it sends.* That is why `'ask` carries an address: an answer is a message, and a
 message needs somewhere to go.
 
-## 39.3 What may be sent
+## 41.3 What may be sent
 
 An address knows which messages its process takes. `c` above is in the set
 `Address(ToCount)`, and `send(c, m)` asks that `m` is in `ToCount`. A message for a lamp is
@@ -253,7 +253,7 @@ mistake. Here **the sender is refused, while compiling, at the line that sends**
 never sees a message outside its set, so an arm for `'add(k)` knows `0 <= k <= 100` and never
 checks it.
 
-The receiver has duties too. The counter of [§39.2](#a-process-and-its-messages) wrote `(n + k) % 1000`. Without the `%`:
+The receiver has duties too. The counter of [§41.2](#a-process-and-its-messages) wrote `(n + k) % 1000`. Without the `%`:
 
 <!-- file docs/book/code/processes/no-grow.oro -->
 ```oro
@@ -287,10 +287,10 @@ oro: count: 1 of 1 integer operation(s) cannot be proven to stay inside the word
 A process may run for years, and a count that only grows has no bound. The rule of
 [chapter 5](integers.md) holds inside a process as everywhere: an operation is proven
 inside the word or the program is refused. The counter keeps its count below 1000; another
-would stop counting at a limit, as `mean` does in [§39.9](#what-is-proven).
+would stop counting at a limit, as `mean` does in [§41.9](#what-is-proven).
 
 The word is the bound of an *operation*, and not of a message. A set past the word is a set
-([chapter 18](bits.md)), and a number in it may be sent:
+([chapter 20](bits.md)), and a number in it may be sent:
 
 <!-- file docs/book/code/processes/large.oro -->
 ```oro
@@ -332,7 +332,7 @@ processes it cannot, since each is compiled by itself and they would choose diff
 **the set written in the message chooses**, as the header of an exported function does: `0..2^200`
 travels as an integer of any size on every target, whatever each side does with it afterwards.
 
-## 39.4 The first that matches
+## 41.4 The first that matches
 
 A process's messages wait in the order they came. `receive` does not take the oldest. It takes
 **the oldest that one of its patterns matches**, and leaves the others where they were. So a
@@ -373,10 +373,10 @@ arm, `'go`, so the three before it stay. The second wants `'urgent` only and tak
 message, passing over two letters. The loop then takes whatever is left, oldest first.
 
 A `receive` need not have an arm for every message of the set, as a `case` must
-([chapter 22](data.md)). A `case` looks at one value that is there; a `receive` looks at a
+([chapter 11](data.md)). A `case` looks at one value that is there; a `receive` looks at a
 queue and may wait. A message that no `receive` of the process ever takes simply stays.
 
-## 39.5 An answer needs an address
+## 41.5 An answer needs an address
 
 Two processes can talk both ways when each has the other's address. An address is a value, so
 it travels in a message, and a set of messages may mention addresses of *its own* kind:
@@ -421,7 +421,7 @@ bob misses
 ada has won
 ```
 
-`set Ball = 'hit(0..9, Address(Ball)) ∪ 'won` names itself. [Chapter 22](data.md) refused
+`set Ball = 'hit(0..9, Address(Ball)) ∪ 'won` names itself. [Chapter 11](data.md) refused
 that, and still does where a value would have to contain a value of its own set:
 
 <!-- file docs/book/code/processes/no-tree.oro -->
@@ -442,13 +442,13 @@ takes balls contains no ball. So **a set may name itself through `Address`, and 
 way.**
 
 Two more things are in that program. `watch(ada, 'won)` asks that `main` be sent `'won` when
-`ada` ends; [§39.6](#a-death-touches-no-one-else) is about it. And notice how the program stops: `ada` and `bob` each end
+`ada` ends; [§41.6](#a-death-touches-no-one-else) is about it. And notice how the program stops: `ada` and `bob` each end
 when their function does, and **when `main` ends, the program ends**, whoever else is still
 running. A program that must wait for something waits for it in `main`, with a `receive`. That
 is why `main` watches `ada` and not `bob`: she is the last to speak, and a `main` that left when
 `bob` did might leave before she had said that she won.
 
-## 39.6 A death touches no one else
+## 41.6 A death touches no one else
 
 Carl Hewitt, Peter Bishop and Richard Steiger proposed in 1973 that everything in a computation
 be an *actor*, a thing that does nothing but receive messages and send them. The idea that
@@ -499,7 +499,7 @@ export fn main() () receive Int {
 main goes on
 ```
 
-`abandon("why")` is [chapter 27](failures.md)'s: stop here, this cannot go on. In a
+`abandon("why")` is [chapter 29](failures.md)'s: stop here, this cannot go on. In a
 program of one process that ends the program. **In a process that is not `main`, it ends that
 process, and no other.** `main` goes on and prints its line. The message `'divide(5)`, sent to
 a worker that no longer exists, is dropped: `send` never waits and never fails.
@@ -566,7 +566,7 @@ the worker finished
 - **`watch(w, 'ended)`** says: when the process at `w` ends, send *me* a message. The message is
   `'ended('crashed)` or `'ended('finished)`: `Ending` is the language's set of those two, and
   `'ended` is a constructor of the watcher's own set that carries one. Where the message
-  carries nothing, as `'won` in [§39.5](#an-answer-needs-an-address), it is sent as it is.
+  carries nothing, as `'won` in [§41.5](#an-answer-needs-an-address), it is sent as it is.
 - **The news comes after everything the dead process sent.** The worker answered 25 and then
   died, and `main` hears them in that order, always. The second worker answers 10, is told to
   stop, and its end is a `'finished`.
@@ -604,7 +604,7 @@ nothing can happen: every process waits for a message, and none is on its way
 
 The program ends with a failure that says so. Most systems hang there silently.
 
-## 39.7 Begin it again
+## 41.7 Begin it again
 
 "Something else should start a fresh one." That something is a process whose only work is that
 another works. Erlang calls it a *supervisor*, and here it is a function of the library,
@@ -695,7 +695,7 @@ Inside `fn() { worker(j, self) }` the word `self` is still `main`'s address: a f
 `self` is that of the process that *wrote* it, whoever runs it. And a function given to
 `start` may hold what a message may hold. `j` and `self` are addresses, so this one may.
 
-## 39.8 Time
+## 41.8 Time
 
 A process sometimes has to do something *at a time*: try again in a second, give up after five.
 Most languages answer with a way for a thread to sleep. A sleeping thread hears nothing, and
@@ -781,7 +781,7 @@ third
 ```
 
 Three sends, one after the other, and none of them waits. The messages arrive by their times.
-[§39.2](#a-process-and-its-messages) said that two messages from one process to another arrive in the order they were sent:
+[§41.2](#a-process-and-its-messages) said that two messages from one process to another arrive in the order they were sent:
 that is a rule about messages sent for *now*. A message for later is on its way by itself, and
 comes when its time has come.
 
@@ -794,7 +794,7 @@ Two things are not promised, and the program above leans on both of them.
 
 Nothing is said between a message for later and one for now. "first" was sent for now, and on
 any machine it will usually be there before a message a tenth of a second away. No rule says it
-must be. The same program can be run so that it is not, and [§39.12](#one-meaning-many-runs) says what this flag asks
+must be. The same program can be run so that it is not, and [§41.12](#one-meaning-many-runs) says what this flag asks
 for:
 
 <!-- run go docs/book/code/processes/in-order.oro -order=1 -->
@@ -894,13 +894,13 @@ Three smaller things are in this program.
 - **The third beat still comes.** It was sent before `'stop` arrived, to a process that has
   ended since, and it is dropped there, as any message to the dead is.
 - **"Nothing can happen" is not said.** Between two beats every process of this program is
-  waiting. But a message is on its way, and [§39.6](#a-death-touches-no-one-else)'s failure is said only where none is. The
+  waiting. But a message is on its way, and [§41.6](#a-death-touches-no-one-else)'s failure is said only where none is. The
   program waits for it.
 - **The library has no `sleep(ms)`, and could not have one that every process may call.** The
   message that ends the wait has to be in the process's own set, so the wait is written in the
   process, with its own name for it.
 
-Nothing that is proven of a program depends on its times. The proofs of [§39.9](#what-is-proven) hold if every
+Nothing that is proven of a program depends on its times. The proofs of [§41.9](#what-is-proven) hold if every
 message for later comes a year late.
 
 ### The question that may never be answered
@@ -961,7 +961,7 @@ workers of a group do.
 
 A program that prints by the clock is the one kind whose output this chapter cannot promise in
 general. In these three programs the times are far apart, so the order is the same on every
-machine that keeps up. [§39.12](#one-meaning-many-runs) comes back to what that is worth.
+machine that keeps up. [§41.12](#one-meaning-many-runs) comes back to what that is worth.
 
 ### What time it is, and how long it took
 
@@ -1064,7 +1064,7 @@ time.
 
 Everything so far was sent by a process. But a program does not live among processes only. A
 press of a button, a timer of the host's, a goroutine that finishes: each of these is a
-function the program gave its host ([chapter 35](targets.md)), which the host calls when it
+function the program gave its host ([chapter 37](targets.md)), which the host calls when it
 likes, and on Go perhaps on another thread.
 
 Erlang met this first, and its answer is worth knowing. An Erlang program talks to a file, a
@@ -1128,13 +1128,13 @@ closed
 
 - **Only `send(a, m)`.** Not `start`, not `watch`, and not a message for later. A function
   that wants one of them sends a plain message to a process, and the process does it.
-- **What crosses is what may cross between processes** ([§39.3](#what-may-be-sent)): the message is in the set of
+- **What crosses is what may cross between processes** ([§41.3](#what-may-be-sent)): the message is in the set of
   the address, and a `var` stays where it is.
 - **Order is promised for one call only.** Two messages that one call of the function sends
   to one process arrive in the order they were sent. Between them and anything else, nothing
   is said.
 
-A goroutine's answer is the same thing. [Chapter 35](targets.md) started goroutines with
+A goroutine's answer is the same thing. [Chapter 37](targets.md) started goroutines with
 `go.go(f)` and heard from them through Go's channels. With an address they need no channel:
 
 <!-- file docs/book/code/processes/ends.oro -->
@@ -1164,7 +1164,7 @@ export fn main() () receive Msg {
 
 Three goroutines, each on a thread Go chooses, each sends one square. `main` counts three
 messages and adds them: 1 + 4 + 9. Which came first is not said, and a sum does not care. A
-program that printed each as it came would be one of [§39.12](#one-meaning-many-runs)'s, with more than one right
+program that printed each as it came would be one of [§41.12](#one-meaning-many-runs)'s, with more than one right
 output.
 
 ### A program that is open
@@ -1232,7 +1232,7 @@ export fn main() () receive Msg {
 ```
 
 Each button is given a function that sends, and one process owns the count. Compare
-[chapter 35](targets.md)'s pages, where the listeners wrote a cell they were lent: here
+[chapter 37](targets.md)'s pages, where the listeners wrote a cell they were lent: here
 there is no cell. The count is `n`, a loop's own variable, which no listener can reach, and
 two presses are two messages, taken one at a time. `main` never ends, which on a page is
 right.
@@ -1265,9 +1265,9 @@ your hand with `time.after` and `time.now()`.
 A function that sends works on Go and on a page. On windows no function is kept after its call
 yet.
 
-## 39.9 What is proven
+## 41.9 What is proven
 
-Everything [chapters 29](claims.md) to [31](induction.md) said about proof holds inside
+Everything [chapters 31](claims.md) to [33](induction.md) said about proof holds inside
 a process, by one observation: **no other process can touch its state.** So between one
 `receive` and the next, a process is a sequential program, and its messages are its inputs.
 
@@ -1311,7 +1311,7 @@ oro: mean, line 10: the message sent is in 0..100, which is not proven here
 
 The compiler's counterexample is one score of 101. No sender can send that, and the loop does
 not say so: what it needs is the sentence that ties the sum to the count. It is a loop
-invariant, exactly [chapter 29](claims.md)'s:
+invariant, exactly [chapter 31](claims.md)'s:
 
 <!-- file docs/book/code/processes/mean.oro -->
 ```oro
@@ -1367,7 +1367,7 @@ may live for ever; it may not think for ever, since while it does, nothing it wa
 
 ### A step ends
 
-The alarm program of [§39.1](#two-who-write-one-number) finished in exactly that state. The data its two writers had spoiled
+The alarm program of [§41.1](#two-who-write-one-number) finished in exactly that state. The data its two writers had spoiled
 sent it round a loop with no way out. It was running, it read nothing, and the alarms it was sent
 piled up behind it until the machine under it failed as well.
 
@@ -1508,7 +1508,7 @@ long: each is one comparison and one `send`. And the walker can be stopped on it
 first two forms could not offer. `'stop` waits behind one `'on` and is read after it. A walk that
 never ends has become a process that is busy and still listens.
 
-## 39.10 One process for each prime
+## 41.10 One process for each prime
 
 In 1968 Doug McIlroy gave a talk at Cambridge on programs made of parts that pass values to
 one another, and showed a sieve of Eratosthenes unlike the one in the textbooks. There is no
@@ -1589,12 +1589,12 @@ below 50, fifteen of them, because fifteen were needed.
 `'end` walks down the line when the numbers are finished: each worker hands it to the next and
 ends, and the last one, who never got a number, tells `main` `'done`.
 
-It is not a fast way to find primes. [Chapter 24](tables.md)'s table is, and
-[chapter 31](induction.md) proved it. It is here because it is the clearest picture there
+It is not a fast way to find primes. [Chapter 26](tables.md)'s table is, and
+[chapter 33](induction.md) proved it. It is here because it is the clearest picture there
 is of what a process is for: each one knows one thing and does one thing, and the program is
 how they are joined.
 
-## 39.11 A room
+## 41.11 A room
 
 Here is a whole program: a chat room. Whoever joins is heard by everyone in it.
 
@@ -1682,7 +1682,7 @@ it.
 Now look at what each process holds, because that is the design.
 
 - **The room** holds `members`, a map from a number to an address
-  ([chapter 26](maps.md)), in a `var`. No other process can see it. Joining and leaving are
+  ([chapter 28](maps.md)), in a `var`. No other process can see it. Joining and leaving are
   messages to the room, so they happen one at a time, in some order, and the map is never
   half changed. `remove(members, k)` takes a key out; `len(members) >= 1000` is the map's
   promise of room, said where it is needed.
@@ -1700,7 +1700,7 @@ the map, so the room stops sending. If a `'heard` was already on its way, it rea
 that has ended and is dropped. Nothing waits, nothing fails, and no lock was taken anywhere in
 the sixty lines.
 
-## 39.12 One meaning, many runs
+## 41.12 One meaning, many runs
 
 A program of one process has one run. A program of several has many: which of two processes
 takes its next step first is not said anywhere, and must not be, since that is what lets a
@@ -1768,7 +1768,7 @@ Three things about it.
   sent. In `keep.oro` the first worker reports job 1 and then dies on job 2; the second worker
   exists only because of that death, so its "a worker begins" cannot come before "job 1 is
   done", though the two lines have two senders.
-- **A message for later is on its way by itself** ([§39.8](#time)). Of two for later the one due first
+- **A message for later is on its way by itself** ([§41.8](#time)). Of two for later the one due first
   arrives first, and between one for later and one for now this law says nothing.
 - **So is a message from outside.** When the host calls is nobody's to say.
 
@@ -1880,7 +1880,7 @@ is. Two answers are a proof: there they are, each with a number to see it again.
 has one answer in *every* run is known the other way, by an argument. The two squares arrive
 in some order, and 9 + 16 is 16 + 9.
 
-**The room has two answers.** Ask the same of the chat room of [§39.11](#a-room):
+**The room has two answers.** Ask the same of the chat room of [§41.11](#a-room):
 
 <!-- orders go docs/book/code/processes/room.oro 30 -->
 ```
@@ -1892,7 +1892,7 @@ they differ first in line 1:
   -order=1         2 hello
 ```
 
-[§39.11](#a-room) printed "1 hello" above "2 hello", and an earlier state of this chapter said that every
+[§41.11](#a-room) printed "1 hello" above "2 hello", and an earlier state of this chapter said that every
 run of its programs prints the same. The room does not, and the six laws say why. The room
 tells member 1 and then member 2. From there each line goes through its own member and its own
 screen to `main`: two senders to `main`, neither of which wrote because of the other. For a
@@ -1958,4 +1958,4 @@ by-due.oro: one answer in 30 orders
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#processes).
 
-Next: [chapter 40](whole.md), a whole program, read line by line.
+Next: [chapter 42](whole.md), a whole program, read line by line.

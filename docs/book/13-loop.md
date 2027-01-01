@@ -496,8 +496,26 @@ and each side is an `again`. Without a choice in that place the middle would hav
 out in two guards and again in each `again`, four times. Twenty turns find the root of a
 million million, since each halves what is left.
 
-The braces of a rounding (§9.11) may hold an `again` too. They round each operation written inside
-them, and what an `again` hands on is written inside them:
+The braces of a rounding (§9.11) may hold an `again` too, where they are the last thing the arm
+does. As with an `if`, nothing may wait for their value:
+
+<!-- file docs/book/code/loop/no-round-waits.oro.txt -->
+```oro
+export fn halves(n ∈ 0..99) (F64) {
+    loop i = 0, s = 0.0 {
+        i >= n -> s
+        else -> 1 + round(F64) { again(i + 1, s * 0.5 + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/no-round-waits.oro.txt -->
+```
+oro: docs/book/code/loop/no-round-waits.oro.txt: line 5: round(S) { … } is a value, so its body does not jump: write the `again` outside it
+```
+
+Without the `1 +` the braces are the arm's end. They round each operation written inside them, and
+what an `again` hands on is written inside them:
 
 <!-- file docs/book/code/loop/halves.oro -->
 ```oro

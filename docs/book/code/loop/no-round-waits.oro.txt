@@ -1,0 +1,6 @@
+export fn halves(n ∈ 0..99) (F64) {
+    loop i = 0, s = 0.0 {
+        i >= n -> s
+        else -> 1 + round(F64) { again(i + 1, s * 0.5 + 1) }
+    }
+}

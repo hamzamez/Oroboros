@@ -733,9 +733,10 @@ in [ctext.oro](code/printer/print/ctext.oro), and one more arm of `line`:
                       -> (if read?(t, e, v) { c ++ " " ++ name(v) ++ " = " } else { "" }) ++ filled(t, spelled(t, w(t, q + 2)), q + 3) ++ ";"
 ```
 
-A target may have sets of its own too, `pub set Picture = host "sampler2D"`. Where a value of the
-program is in one, how the target spells it stands after the operations, `(types (glsl.Picture
-"sampler2D"))`. Our C has none, so nothing is there.
+A target may have sets of its own too, beside the language's `Int` and `Bool`. One for a language
+of shaders, in its module `glsl`, might say `pub set Picture = host "sampler2D"`. Where a value of
+the program is in such a set, how the target spells it stands after `(hosts …)`, as
+`(types (glsl.Picture "sampler2D"))`. Our C has no set of its own, so nothing is there.
 
 A call whose value nothing reads is written as a statement, and one whose value is read gets a
 variable.

@@ -265,7 +265,7 @@ export async function genMain() {
 							v139 = v143;
 						}
 						const v361 = (new TextEncoder().encode(v139));
-						const v367 = ((v361.length >= 8) && (genNextWebBegins(v361)));
+						const v367 = ((v361.length >= 8) && (genNextHttpBegins(v361)));
 						let v373;
 						if (v367) {
 							v373 = 8;
@@ -273,7 +273,7 @@ export async function genMain() {
 							let v381;
 							if ((v361.length >= 7)) {
 								const v383 = orotbl87a446f8596599c9_Uint8Array;
-								v381 = (genNextWebBegins2(v361, v383));
+								v381 = (genNextHttpBegins2(v361, v383));
 							} else {
 								v381 = false;
 							}
@@ -289,9 +289,9 @@ export async function genMain() {
 							}
 							continue;
 						}
-						const v420 = (genNextWebNext(v361, v373, v393, 58));
-						const v422 = ((v420 < v393) ? (genNextWebPortOf(v361, (v420 + 1), v393)) : (v367 ? 443 : 80));
-						if (((v373 > 0) && ((v422 > 0) && ((genNextWebHostName(v361, v373, v420)) && ((genNextWebWritten(v361, v393)) && (genNextWebNoDots(v361, v393))))))) {
+						const v420 = (genNextHttpNext(v361, v373, v393, 58));
+						const v422 = ((v420 < v393) ? (genNextHttpPortOf(v361, (v420 + 1), v393)) : (v367 ? 443 : 80));
+						if (((v373 > 0) && ((v422 > 0) && ((genNextHttpHostName(v361, v373, v420)) && ((genNextHttpWritten(v361, v393)) && (genNextHttpNoDots(v361, v393))))))) {
 							const v459 = (AbortSignal.timeout(5000));
 							const v460 = (({}));
 							v460.signal = v459;
@@ -335,14 +335,14 @@ export async function genMain() {
 												v518[v519] = e10;
 											}
 											const v521 = (v468.status);
-											const v522 = (genNextWebHostHead(v468));
+											const v522 = (genNextHttpHostHead(v468));
 											let v524;
 											let v525;
 											let v526;
 											let v527;
 											let v528;
 											let v529;
-											if ((genNextWebRedirects(v521))) {
+											if ((genNextHttpRedirects(v521))) {
 												v524 = 1;
 												v525 = null;
 												v526 = null;
@@ -718,7 +718,7 @@ export async function genMain() {
 					continue;
 				}
 				if (((v1120[0] === ""))) {
-					(genMark(v705, (genNextWebSaid(v708, v709))));
+					(genMark(v705, (genNextHttpSaid(v708, v709))));
 					v46 = v98;
 					v47 = 2;
 					v48 = v679;
@@ -771,7 +771,7 @@ export function genMark(v0, v1) {
 	return 0;
 }
 
-export function genNextWebBegins(v0) {
+export function genNextHttpBegins(v0) {
 	let v6 = 0;
 	for (;; v6 = (v6 + 1)) {
 		if ((v6 >= 8)) {
@@ -788,7 +788,7 @@ export function genNextWebBegins(v0) {
 	}
 }
 
-export function genNextWebBegins2(v0, v1) {
+export function genNextHttpBegins2(v0, v1) {
 	let v12 = 0;
 	for (;; v12 = (v12 + 1)) {
 		if ((v12 >= v1.length)) {
@@ -804,7 +804,7 @@ export function genNextWebBegins2(v0, v1) {
 	}
 }
 
-export function genNextWebHostHead(v0) {
+export function genNextHttpHostHead(v0) {
 	const v1 = (v0.headers);
 	let v3 = "";
 	const v4 = (v5, v6) => {
@@ -814,10 +814,10 @@ export function genNextWebHostHead(v0) {
 	};
 	v1.forEach(v4);
 	const v16 = v3;
-	return (genNextWebHostWire(v16));
+	return (genNextHttpHostWire(v16));
 }
 
-export function genNextWebHostName(v0, v1, v2) {
+export function genNextHttpHostName(v0, v1, v2) {
 	let v11 = v1;
 	let v12 = v1;
 	let v13 = true;
@@ -854,7 +854,7 @@ export function genNextWebHostName(v0, v1, v2) {
 	}
 }
 
-export function genNextWebHostWire(v0) {
+export function genNextHttpHostWire(v0) {
 	const v1 = (new TextEncoder().encode(v0));
 	const v3 = new Uint8Array(v1.length);
 	let v8 = 0;
@@ -888,7 +888,7 @@ export function genNextWebHostWire(v0) {
 	return v72;
 }
 
-export function genNextWebNext(v0, v1, v2, v3) {
+export function genNextHttpNext(v0, v1, v2, v3) {
 	let v8 = v1;
 	for (;; v8 = (v8 + 1)) {
 		if ((v8 >= v2)) {
@@ -901,7 +901,7 @@ export function genNextWebNext(v0, v1, v2, v3) {
 	}
 }
 
-export function genNextWebNoDots(v0, v1) {
+export function genNextHttpNoDots(v0, v1) {
 	let v6 = v1;
 	let v7 = 3;
 	for (;; v6 = (v6 + 1)) {
@@ -927,7 +927,7 @@ export function genNextWebNoDots(v0, v1) {
 	}
 }
 
-export function genNextWebPlain(v0) {
+export function genNextHttpPlain(v0) {
 	if (((40 <= v0) && (v0 <= 59))) {
 		return true;
 	}
@@ -955,7 +955,7 @@ export function genNextWebPlain(v0) {
 	return (v0 === 126);
 }
 
-export function genNextWebPortOf(v0, v1, v2) {
+export function genNextHttpPortOf(v0, v1, v2) {
 	if (((v1 >= v2) || (v0[v1] === 48))) {
 		return 0;
 	}
@@ -978,7 +978,7 @@ export function genNextWebPortOf(v0, v1, v2) {
 	return v20;
 }
 
-export function genNextWebRedirects(v0) {
+export function genNextHttpRedirects(v0) {
 	if ((v0 === 301)) {
 		return true;
 	}
@@ -994,7 +994,7 @@ export function genNextWebRedirects(v0) {
 	return (v0 === 308);
 }
 
-export function genNextWebSaid(v0, v1) {
+export function genNextHttpSaid(v0, v1) {
 	if ((v0 === 0)) {
 		return ("no answer: " + v1);
 	}
@@ -1007,7 +1007,7 @@ export function genNextWebSaid(v0, v1) {
 	return "more than was asked for";
 }
 
-export function genNextWebWritten(v0, v1) {
+export function genNextHttpWritten(v0, v1) {
 	let v5 = v1;
 	for (;;) {
 		if ((v5 >= v0.length)) {
@@ -1048,7 +1048,7 @@ export function genNextWebWritten(v0, v1) {
 			v5 = (v5 + 3);
 			continue;
 		}
-		if ((genNextWebPlain(v0[v5]))) {
+		if ((genNextHttpPlain(v0[v5]))) {
 			v5 = (v5 + 1);
 			continue;
 		}

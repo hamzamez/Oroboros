@@ -33,9 +33,24 @@ The batch merged since [assessment-2027-01-01](assessment-2027-01-01.md), and th
 
 - **Step 5, ownership, is needed for right answers**: its places disagreed, and the disagreements were programs.
 - **Step 7, facts carried, buys little speed**: at most 7.5% on Windows and 2.3% on Go. Its goal, "Windows' one in ten under 5%", is a third of what it is today. What it buys is that a fact is not lost or stale between two analyses, and it is to be judged by that.
-- **Step 8, a definition decided once, is where the time is**, since most of a compile is the prover's, and is asked again for each copy of a body.
+- **Step 8, a definition decided once, buys little more speed as it was meant.** I had written here that most of a compile is the prover's, asked again for each copy of a body, and then that putting a question together costs more than answering it. Neither is true. A first compile of 80 programs on each target, the store on and empty, profiled, in parts of the processor's time (the collector's own threads are the second row, and the parts overlap where one calls another):
 
-So the order is 5, 8, 7, and not 5, 7, 8. Nothing in 8 was shown to rest on 7 ([middle-research](middle-research.md) §7 said so already).
+| | Go | Windows |
+|---|---:|---:|
+| proving, whole | 40% | 27% |
+| the garbage collector | 28% | 28% |
+| the solver itself | 26% | 18% |
+| the target loaded, its own terms checked for the first time | 15% | 20% |
+| answers read and written on disk | 10% | 4% |
+| what is known gathered for a question | 7% | 5% |
+| analyses | 1% | 5% |
+| the evaluator | 4% | 3% |
+
+A question the solver had answered already, under any naming, is 7 to 8% of the solver's time, by a count made apart. Of the time spent asking for memory, two thirds on Go and half on Windows is the prover's.
+
+**So no step of the redesign buys speed.** They are for right answers and for less code, and are to be judged by those. Speed is in three places that are not design: a solver that makes less garbage, the store's small files, and the first loading of a target.
+
+So the order is 5, 7, and what is left of 8, the printed functions on disk, which a second compile would read.
 
 ## 3. Has it shrunk
 
@@ -65,8 +80,8 @@ If at the end of the three steps the compiler is not smaller, a redesign of the 
 By dependence, agreed with hamza today:
 
 1. **Ownership**: one row read by every place, and the conditions that repeat it gone (step 5).
-2. **A definition decided once** (step 8). It is built for an entry of 100 statements or more ([modular-research](modular-research.md) §4). Left: the smaller ones, a body that is opened all the same, and the printed functions on disk. First to be counted: what share of the prover's time is a question asked before.
-3. **Facts are carried** (step 7), the printers' last analysis first.
+2. **Speed where it was found** (§2), beside the steps and not in place of them: the solver's garbage, and the store's small files.
+3. **Steps 7 and 8**: a fact said once and carried, the printers' last analysis with it; the printed functions on disk.
 4. **Objects whose methods the system calls** ([methods-research](methods-research.md)), which Android and later WinUI need.
 5. **Android**: the class-file prototype, and then the first application (ADR 0330).
 6. **Beside it, by workers**: DXGI, Direct3D 11, Direct2D with DirectWrite, a program first.

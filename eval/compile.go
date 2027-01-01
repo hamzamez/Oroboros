@@ -49,6 +49,9 @@ func (p *Program) outlineAt(backend string) int {
 // old compiler's ir.KeepThreshold kept every definition (reducerdel-2026-12-06 §4b).
 var OutlineAt = 8
 
+// PlantJudgedUnverifiedTaken takes, where the check judges a compile, a program one of whose ways made a text that does not verify, as a user's is taken (TestAnUnverifiedTextIsTold).
+var PlantJudgedUnverifiedTaken bool
+
 // Compile takes every entry point of a program through staging, the decision, the representations and the target's printer.
 func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) (us []Unit, err error) {
 	// A REFUSAL AND A NOTE NAME THE PROGRAM'S FUNCTIONS, by the names it gives them: an entry point's unit is named
@@ -76,7 +79,27 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return err
 		})
 	})
-	return us, err
+	if err = unverifiedTold(tg, err, note); err != nil {
+		return nil, err
+	}
+	return us, nil
+}
+
+// unverifiedTold is err, what a compile on tg ended in, and where it took the program, whether one of its ways made a text that does not verify: noted to who compiles, and a refusal where the check judges (unverified-2027-01-01).
+func unverifiedTold(tg *emit.Target, err error, note func(string)) error {
+	bad := ir.Unverified(tg)
+	if err != nil || len(bad) == 0 {
+		return err
+	}
+	if ir.StatesOn && !PlantJudgedUnverifiedTaken {
+		return fmt.Errorf("one way of compiling this was given up, for its text did not verify: a fault of the compiler's, which the next way hides\n%s", strings.Join(bad, "\n"))
+	}
+	for _, s := range bad {
+		if note != nil {
+			note("a fault of this compiler, and none of the program's: one way of compiling it was given up, for its text did not verify, and the program is compiled another way (" + s + ")")
+		}
+	}
+	return nil
 }
 
 // attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).

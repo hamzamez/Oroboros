@@ -595,7 +595,7 @@ func ToP(tg *emit.Target, f *Func) error {
 			return fmt.Errorf("%s: a buffer is kept here as it was before a later store into it, and that store wrote over it: copy it "+
 				"before the store, `c = alloc(b)` (ADR 0205, P3; the IR's W7)", f.Name)
 		}
-		return fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
+		return notVerified(tg, f.Name, "IR_P", err)
 	}
 	return CheckHeld(tg, f)
 }

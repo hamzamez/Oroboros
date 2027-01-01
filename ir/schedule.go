@@ -83,7 +83,7 @@ func schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 		os.WriteFile(filepath.Join(d, main+"-one.ir"), []byte(Print(&Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}})), 0o644)
 	}
 	if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}}); err != nil {
-		return nil, fmt.Errorf("%s: its processes' one function does not verify:\n%v", main, err)
+		return nil, notVerified(tg, main, "its processes' one function", err)
 	}
 	return &out, nil
 }

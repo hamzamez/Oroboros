@@ -87,7 +87,7 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 			dropUnimplied(tg, g)
 		}
 		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{g}}); err != nil {
-			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", g.Name, err)
+			return nil, notVerified(tg, g.Name, "IR_P", err)
 		}
 	}
 	for _, f := range fs {
@@ -96,14 +96,14 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 			dropUnimplied(tg, f)
 		}
 		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{f}}); err != nil {
-			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
+			return nil, notVerified(tg, f.Name, "IR_P", err)
 		}
 	}
 	// W11's LAST CLAUSE ONCE MORE: the blocks' functions are given what they read, and a table given back before its block is not to be read there. Each function's releases were checked before its blocks left it; the two faults of this kind were both made here, and nothing asked again.
 	if len(o.made) > 0 && !PlantReleasesUnasked {
 		for _, f := range append(append([]*Func(nil), fs...), o.made...) {
 			if err := readsNothingReleased(tg, f); err != nil {
-				return nil, fmt.Errorf("%s: what its blocks were given does not verify:\n%v", f.Name, err)
+				return nil, notVerified(tg, f.Name, "what its blocks were given", err)
 			}
 		}
 	}

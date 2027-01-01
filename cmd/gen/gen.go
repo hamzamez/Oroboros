@@ -54,8 +54,9 @@ func Run(o Options) error {
 		core.CompareTreeResolution = true
 	}
 	err := compile(o, again)
-	for _, d := range core.TreeResolutionDiffs {
-		fmt.Fprintln(os.Stderr, "treecompare:", d)
+	// A JUDGE'S COMPLAINT IS A REFUSAL: a line beside the code was part of a baseline once it was accepted, and ten were, of two days' batches, read by nobody (judgeread-2027-01-01)
+	if ds := core.TreeResolutionDiffs; core.CompareTreeResolution && len(ds) > 0 && !PlantTreeDiffsSaidAlone {
+		err = fmt.Errorf("names are resolved one way on the trees and another on the terms, a fault of the compiler's:\n%s", strings.Join(ds, "\n"))
 	}
 	if o.Claims != "" {
 		text := ir.Print(&ir.Program{Target: o.Target, Stage: ir.StageA, Funcs: proven})
@@ -65,6 +66,9 @@ func Run(o Options) error {
 	}
 	return err
 }
+
+// PlantTreeDiffsSaidAlone takes a program whose trees and terms resolve otherwise (TestResolutionOnTheTreesOfSetsAndLiftedFunctions).
+var PlantTreeDiffsSaidAlone bool
 
 // compile compiles o.Src on the part of the target it mentions, and under ORO_PART a refused one on the whole again, to see that the two say one thing (emit/loadpart.go). What a part's compile noted is dropped with it, and `again` forgets what else it recorded.
 func compile(o Options, again func()) error {

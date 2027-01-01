@@ -21,6 +21,9 @@ var CompareTreeResolution bool
 // (TestResolutionOnTheTreesIsResolutionOnTheTerms).
 var PlantTreeParamsUnbound bool
 
+// PlantSetsAreCompared compares the value of a set as a definition is, and PlantMadeOfLiftedCounted counts what is made of a lifted λ beside it, both as before (TestResolutionOnTheTreesOfSetsAndLiftedFunctions).
+var PlantSetsAreCompared, PlantMadeOfLiftedCounted bool
+
 // TreeResolutionCompared counts the definitions compared, so a comparison of nothing shows itself.
 var TreeResolutionCompared tally.N
 
@@ -273,7 +276,8 @@ func reflectEach(n any, f func(any)) {
 // compareTree resolves definition n's tree beside its term and records where their global names differ: the term's are
 // n's and its lifted λs' (n#λ…), a reference to a lifted λ being D's and no global of the tree's.
 func (m *Module) compareTree(n string, mods []*Module) {
-	if strings.Contains(n, "#") {
+	// the value of a set is made of its parts' texts, whose names are looked up among sets and not among definitions: a tree's would be (judgeread-2027-01-01)
+	if strings.Contains(n, "#") || m.ofSet[n] && !PlantSetsAreCompared {
 		return
 	}
 	tree, ok := m.trees[n]
@@ -283,7 +287,8 @@ func (m *Module) compareTree(n string, mods []*Module) {
 	var fromTerm []string
 	m.record = &fromTerm
 	for _, k := range m.Order {
-		if k == n || strings.HasPrefix(k, n+"#λ") {
+		// a lifted λ, and not what is made of one: `by#λ34#where` is its body again
+		if k == n || strings.HasPrefix(k, n+"#λ") && (strings.Count(k[len(n):], "#") == 1 || PlantMadeOfLiftedCounted) {
 			if _, err := m.resolve(m.Defs[k], map[string]bool{}, mods); err != nil {
 				m.record = nil
 				return

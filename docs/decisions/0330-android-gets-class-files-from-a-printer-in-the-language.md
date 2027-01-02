@@ -1,7 +1,7 @@
 # 0330 — Android gets class files, from a printer in the language
 
 Date: 2027-01-01
-Status: Accepted (hamza, 2027-01-01: "yes, I agree"). **Not built**; its first step is a prototype that may stop it.
+Status: Accepted (hamza, 2027-01-01: "yes, I agree"). **Its item 3 and its prototype are built**: a printer may answer bytes, and a printer in the language writes class files of the nine programs of the gauntlet, 0.90 to 1.06 of `javac`'s time and one at 1.27 ([classfile](../../gauntlet/results/classfile-2027-01-01.md)). They are not yet run by ART, which is the condition left.
 Follows: [ADR 0039](0039-the-targets-are-go-windows-android-and-the-browser.md), [0315](0315-a-target-names-its-own-printer.md). Supersedes [0004](0004-first-targets.md)'s choice of Java source for Android. The research: [android-research.md](../android-research.md), its candidate A2.
 
 ## Context

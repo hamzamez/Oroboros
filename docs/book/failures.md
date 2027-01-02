@@ -498,7 +498,10 @@ use result
 fn digit(c ∈ 0..255) { if 48 <= c && c <= 57 { result.'ok(c - 48) } else { result.'err(c) } }
 
 fn sum(a ∈ 0..255, b ∈ 0..255) {
-    try result.'ok(x) = digit(a), result.'ok(y) = digit(b) { result.'ok(x + y) }
+    try result.'ok(x) = digit(a),
+        result.'ok(y) = digit(b) {
+        result.'ok(x + y)
+    }
 }
 
 fn show(r) {

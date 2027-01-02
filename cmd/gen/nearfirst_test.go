@@ -61,7 +61,7 @@ func TestTheNearestLoopsAreSearchedFirst(t *testing.T) {
 	false9 := strings.Replace(far.String(), "assert v9 <= n", "assert v9 < n", 1)
 	refused := func() bool {
 		_, err := onGo(t, false9)
-		return err != nil && strings.Contains(err.Error(), "an `assert` does not follow at its point: v9 < n")
+		return err != nil && (strings.Contains(err.Error(), "an `assert` is false: v9 < n") || strings.Contains(err.Error(), "an `assert` does not follow at its point: v9 < n")) // a run finds it (ADR 0337), and none is made with a fault on
 	}
 	if !refused() {
 		t.Error("a claim false at n = 0 is accepted, or refused for another reason")

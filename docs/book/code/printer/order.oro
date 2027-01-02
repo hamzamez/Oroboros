@@ -1,0 +1,1 @@
+export fn area(r ∈ record { w ∈ 0..100, h ∈ 0..50 }) (Int) { r.w * r.h + 1 }

@@ -2307,6 +2307,9 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `bad(5, 7)` answers 8. The λ `fn(1) { … }` is refused by the reader (*"1" in a λ's parameters, which are names*).
      Someone who comes from Erlang or Haskell and writes `fn fact(0) { 1 }` as the first of two cases gets a function
      that answers 1 for every number, and only the second case says *fact is defined twice*. The chapter does not show it.
+     **Mended** 2027-01-02 (L237, main `28e60d277`): a literal as a definition's parameter is refused, *"1" in a
+     definition's parameters, which are names*, and so for a loop's variable, a `var`, a table's index and a quantifier's
+     variable. `functions.md`'s "Parameters" shows the refusal (`code/functions/no-literal.oro.txt`).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

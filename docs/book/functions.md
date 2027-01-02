@@ -239,6 +239,26 @@ export fn main() { io.print_int(same(1, 2)) }
 oro: docs/book/code/functions/no-twice.oro.txt: line 3: fn binds x twice; a binder group may not repeat a name, because the second would silently shadow the first
 ```
 
+And a parameter is a name, never a value. Some languages let a definition say `ten(1)` and mean
+"this is what `ten` does when it is given 1". Here that is refused:
+
+<!-- file docs/book/code/functions/no-literal.oro.txt -->
+```oro
+use io
+
+fn ten(1) { 1 * 10 }
+
+export fn main() { io.print_int(ten(5)) }
+```
+
+<!-- gen go docs/book/code/functions/no-literal.oro.txt -->
+```
+oro: docs/book/code/functions/no-literal.oro.txt: line 3: "1" in a definition's parameters, which are names, each with an optional set `∈ S`, separated by ",". What is done of one value is an arm of the body, `case { n == 0 -> …; else -> … }`
+```
+
+The refusal looks ahead of this chapter: `∈ S` is [chapter 5](integers.md)'s, and doing one thing for one
+value and another for the rest is [chapter 4](choice.md)'s.
+
 ## 2.5 As many arguments as parameters
 
 <!-- file docs/book/code/functions/no-few.oro -->

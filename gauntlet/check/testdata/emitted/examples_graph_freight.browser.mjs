@@ -49,558 +49,554 @@ export function genMain() {
 	let v139 = 0;
 	let v140 = v120;
 	for (;; v139 = (v139 + 1)) {
-		if ((v139 >= v16.length)) {
+		if ((v139 >= 2400)) {
 			break;
 		}
-		const v156 = ((v16[v139] * 240) + v17[v139]);
-		const v157 = v140[v156];
-		const v158 = v18[v139];
-		v140[v156] = ((v157 <= v158) ? v157 : v158);
+		const v154 = ((v16[v139] * 240) + v17[v139]);
+		const v155 = v140[v154];
+		const v156 = v18[v139];
+		v140[v154] = ((v155 <= v156) ? v155 : v156);
 		continue;
 	}
-	const v171 = new Uint32Array(57600);
-	let v174 = 0;
-	let v175 = v171;
-	for (;; v174 = (v174 + 1)) {
-		if ((v174 >= 57600)) {
+	const v169 = new Uint32Array(57600);
+	let v172 = 0;
+	let v173 = v169;
+	for (;; v172 = (v172 + 1)) {
+		if ((v172 >= 57600)) {
 			break;
 		}
-		v175[v174] = v140[v174];
+		v173[v172] = v140[v172];
 		continue;
 	}
-	let v186 = 0;
-	let v187 = v175;
-	for (;; v186 = (v186 + 1)) {
-		if ((v186 >= 240)) {
+	let v184 = 0;
+	let v185 = v173;
+	for (;; v184 = (v184 + 1)) {
+		if ((v184 >= 240)) {
 			break;
 		}
-		let v199 = 0;
-		let v200 = v187;
-		for (;; v199 = (v199 + 1)) {
-			if ((v199 >= 240)) {
+		let v197 = 0;
+		let v198 = v185;
+		for (;; v197 = (v197 + 1)) {
+			if ((v197 >= 240)) {
 				break;
 			}
-			const v210 = v200[((v199 * 240) + v186)];
-			let v213;
-			if ((v210 === 2147483647)) {
-				v213 = v200;
+			const v208 = v198[((v197 * 240) + v184)];
+			let v211;
+			if ((v208 === 2147483647)) {
+				v211 = v198;
 			} else {
-				let v218 = 0;
-				let v219 = v200;
-				for (;; v218 = (v218 + 1)) {
-					if ((v218 >= 240)) {
+				let v216 = 0;
+				let v217 = v198;
+				for (;; v216 = (v216 + 1)) {
+					if ((v216 >= 240)) {
 						break;
 					}
-					const v232 = v219[((v199 * 240) + v218)];
-					const v236 = v219[((v186 * 240) + v218)];
-					v219[((v199 * 240) + v218)] = ((v232 <= (v210 + v236)) ? v232 : (v210 + v236));
+					const v230 = v217[((v197 * 240) + v216)];
+					const v234 = v217[((v184 * 240) + v216)];
+					v217[((v197 * 240) + v216)] = ((v230 <= (v208 + v234)) ? v230 : (v208 + v234));
 					continue;
 				}
-				v213 = v219;
+				v211 = v217;
 			}
-			v200 = v213;
+			v198 = v211;
 			continue;
 		}
-		v187 = v200;
+		v185 = v198;
 		continue;
 	}
-	const v255 = new Uint32Array(57600);
-	let v258 = 0;
-	let v259 = v255;
-	for (;; v258 = (v258 + 1)) {
-		if ((v258 >= 57600)) {
+	const v253 = new Uint32Array(57600);
+	let v256 = 0;
+	let v257 = v253;
+	for (;; v256 = (v256 + 1)) {
+		if ((v256 >= 57600)) {
 			break;
 		}
-		v259[v258] = (((((v258 % 241) + 0)) === 0) ? 2147483647 : 0);
+		v257[v256] = (((((v256 % 241) + 0)) === 0) ? 2147483647 : 0);
 		continue;
 	}
-	let v278 = 0;
-	let v279 = v259;
-	for (;; v278 = (v278 + 1)) {
-		if ((v278 >= v16.length)) {
+	let v276 = 0;
+	let v277 = v257;
+	for (;; v276 = (v276 + 1)) {
+		if ((v276 >= 2400)) {
 			break;
 		}
-		const v295 = ((v16[v278] * 240) + v17[v278]);
-		const v296 = v279[v295];
-		const v297 = v19[v278];
-		v279[v295] = ((v296 >= v297) ? v296 : v297);
+		const v291 = ((v16[v276] * 240) + v17[v276]);
+		const v292 = v277[v291];
+		const v293 = v19[v276];
+		v277[v291] = ((v292 >= v293) ? v292 : v293);
 		continue;
 	}
-	const v310 = new Uint32Array(57600);
-	let v313 = 0;
-	let v314 = v310;
-	for (;; v313 = (v313 + 1)) {
-		if ((v313 >= 57600)) {
+	const v306 = new Uint32Array(57600);
+	let v309 = 0;
+	let v310 = v306;
+	for (;; v309 = (v309 + 1)) {
+		if ((v309 >= 57600)) {
 			break;
 		}
-		v314[v313] = v279[v313];
+		v310[v309] = v277[v309];
 		continue;
 	}
-	let v325 = 0;
-	let v326 = v314;
-	for (;; v325 = (v325 + 1)) {
-		if ((v325 >= 240)) {
+	let v321 = 0;
+	let v322 = v310;
+	for (;; v321 = (v321 + 1)) {
+		if ((v321 >= 240)) {
 			break;
 		}
-		let v338 = 0;
-		let v339 = v326;
-		for (;; v338 = (v338 + 1)) {
-			if ((v338 >= 240)) {
+		let v334 = 0;
+		let v335 = v322;
+		for (;; v334 = (v334 + 1)) {
+			if ((v334 >= 240)) {
 				break;
 			}
-			const v349 = v339[((v338 * 240) + v325)];
-			let v352;
-			if ((v349 === 0)) {
-				v352 = v339;
+			const v345 = v335[((v334 * 240) + v321)];
+			let v348;
+			if ((v345 === 0)) {
+				v348 = v335;
 			} else {
-				let v357 = 0;
-				let v358 = v339;
-				for (;; v357 = (v357 + 1)) {
-					if ((v357 >= 240)) {
+				let v353 = 0;
+				let v354 = v335;
+				for (;; v353 = (v353 + 1)) {
+					if ((v353 >= 240)) {
 						break;
 					}
-					const v371 = v358[((v338 * 240) + v357)];
-					const v375 = v358[((v325 * 240) + v357)];
-					const v377 = ((v349 <= v375) ? v349 : v375);
-					v358[((v338 * 240) + v357)] = ((v371 >= v377) ? v371 : v377);
+					const v367 = v354[((v334 * 240) + v353)];
+					const v371 = v354[((v321 * 240) + v353)];
+					const v373 = ((v345 <= v371) ? v345 : v371);
+					v354[((v334 * 240) + v353)] = ((v367 >= v373) ? v367 : v373);
 					continue;
 				}
-				v352 = v358;
+				v348 = v354;
 			}
-			v339 = v352;
+			v335 = v348;
 			continue;
 		}
-		v326 = v339;
+		v322 = v335;
 		continue;
 	}
-	const v398 = new Uint32Array(57600);
-	let v401 = 0;
-	let v402 = v398;
-	for (;; v401 = (v401 + 1)) {
-		if ((v401 >= 57600)) {
+	const v394 = new Uint32Array(57600);
+	let v397 = 0;
+	let v398 = v394;
+	for (;; v397 = (v397 + 1)) {
+		if ((v397 >= 57600)) {
 			break;
 		}
-		v402[v401] = (((((v401 % 241) + 0)) === 0) ? 0 : 2147483647);
+		v398[v397] = (((((v397 % 241) + 0)) === 0) ? 0 : 2147483647);
 		continue;
 	}
-	let v421 = 0;
-	let v422 = v402;
-	for (;; v421 = (v421 + 1)) {
-		if ((v421 >= v16.length)) {
+	let v417 = 0;
+	let v418 = v398;
+	for (;; v417 = (v417 + 1)) {
+		if ((v417 >= 2400)) {
 			break;
 		}
-		const v438 = ((v16[v421] * 240) + v17[v421]);
-		const v439 = v422[v438];
-		const v443 = ((v19[v421] >= 40) ? v18[v421] : 2147483647);
-		v422[v438] = ((v439 <= v443) ? v439 : v443);
+		const v432 = ((v16[v417] * 240) + v17[v417]);
+		const v433 = v418[v432];
+		const v437 = ((v19[v417] >= 40) ? v18[v417] : 2147483647);
+		v418[v432] = ((v433 <= v437) ? v433 : v437);
 		continue;
 	}
-	const v460 = new Uint32Array(57600);
-	let v463 = 0;
-	let v464 = v460;
-	for (;; v463 = (v463 + 1)) {
-		if ((v463 >= 57600)) {
+	const v454 = new Uint32Array(57600);
+	let v457 = 0;
+	let v458 = v454;
+	for (;; v457 = (v457 + 1)) {
+		if ((v457 >= 57600)) {
 			break;
 		}
-		v464[v463] = v422[v463];
+		v458[v457] = v418[v457];
 		continue;
 	}
-	let v475 = 0;
-	let v476 = v464;
-	for (;; v475 = (v475 + 1)) {
-		if ((v475 >= 240)) {
+	let v469 = 0;
+	let v470 = v458;
+	for (;; v469 = (v469 + 1)) {
+		if ((v469 >= 240)) {
 			break;
 		}
-		let v488 = 0;
-		let v489 = v476;
-		for (;; v488 = (v488 + 1)) {
-			if ((v488 >= 240)) {
+		let v482 = 0;
+		let v483 = v470;
+		for (;; v482 = (v482 + 1)) {
+			if ((v482 >= 240)) {
 				break;
 			}
-			const v499 = v489[((v488 * 240) + v475)];
-			let v502;
-			if ((v499 === 2147483647)) {
-				v502 = v489;
+			const v493 = v483[((v482 * 240) + v469)];
+			let v496;
+			if ((v493 === 2147483647)) {
+				v496 = v483;
 			} else {
-				let v507 = 0;
-				let v508 = v489;
-				for (;; v507 = (v507 + 1)) {
-					if ((v507 >= 240)) {
+				let v501 = 0;
+				let v502 = v483;
+				for (;; v501 = (v501 + 1)) {
+					if ((v501 >= 240)) {
 						break;
 					}
-					const v521 = v508[((v488 * 240) + v507)];
-					const v525 = v508[((v475 * 240) + v507)];
-					v508[((v488 * 240) + v507)] = ((v521 <= (v499 + v525)) ? v521 : (v499 + v525));
+					const v515 = v502[((v482 * 240) + v501)];
+					const v519 = v502[((v469 * 240) + v501)];
+					v502[((v482 * 240) + v501)] = ((v515 <= (v493 + v519)) ? v515 : (v493 + v519));
 					continue;
 				}
-				v502 = v508;
+				v496 = v502;
 			}
-			v489 = v502;
+			v483 = v496;
 			continue;
 		}
-		v476 = v489;
+		v470 = v483;
 		continue;
 	}
-	let v548 = 0;
-	let v549 = 0;
-	let v550 = 0;
-	for (;; v548 = (v548 + 1)) {
-		if ((v548 >= v187.length)) {
+	let v542 = 0;
+	let v543 = 0;
+	let v544 = 0;
+	for (;; v542 = (v542 + 1)) {
+		if ((v542 >= 57600)) {
 			break;
 		}
-		if (((v187[v548] > v549) && (v187[v548] < 2147483647))) {
-			v549 = v187[v548];
-			v550 = v548;
+		if (((v185[v542] > v543) && (v185[v542] < 2147483647))) {
+			v543 = v185[v542];
+			v544 = v542;
 			continue;
 		}
 		continue;
 	}
-	console.log((((((("farthest apart: town " + (String(((Math.trunc(v550 / 240) + 0))))) + " and town ") + (String((((v550 % 240) + 0))))) + ", ") + (String(v549))) + " km"));
-	const v601 = ((Math.trunc(v550 / 240) + 0));
-	const v603 = (((v550 % 240) + 0));
-	const v604 = v16.length;
-	const v605 = v16.length;
-	const v607 = new Uint16Array(240);
-	let v610 = 0;
-	let v611 = v607;
-	for (;; v610 = (v610 + 1)) {
-		if ((v610 >= 240)) {
+	console.log((((((("farthest apart: town " + (String(((Math.trunc(v544 / 240) + 0))))) + " and town ") + (String((((v544 % 240) + 0))))) + ", ") + (String(v543))) + " km"));
+	const v593 = ((Math.trunc(v544 / 240) + 0));
+	const v595 = (((v544 % 240) + 0));
+	const v597 = new Uint16Array(240);
+	let v600 = 0;
+	let v601 = v597;
+	for (;; v600 = (v600 + 1)) {
+		if ((v600 >= 240)) {
 			break;
 		}
-		v611[v610] = v605;
+		v601[v600] = 2400;
 		continue;
 	}
-	const v619 = new Uint16Array(v605);
-	let v622 = 0;
-	let v623 = v619;
-	for (;; v622 = (v622 + 1)) {
-		if ((v622 >= v605)) {
+	const v611 = new Uint16Array(2400);
+	let v614 = 0;
+	let v615 = v611;
+	for (;; v614 = (v614 + 1)) {
+		if ((v614 >= 2400)) {
 			break;
 		}
-		v623[v622] = v605;
+		v615[v614] = 2400;
 		continue;
 	}
-	let v634 = v605;
-	let v635 = v611;
-	let v636 = v623;
+	let v627 = 2400;
+	let v628 = v601;
+	let v629 = v615;
 	for (;;) {
-		if ((v634 === 0)) {
+		if ((v627 === 0)) {
 			break;
 		}
-		const v651 = v16[(v634 - 1)];
-		v636[(v634 - 1)] = v635[v651];
-		v635[v651] = (v634 - 1);
-		v634 = (v634 - 1);
+		const v646 = v16[(v627 - 1)];
+		v629[(v627 - 1)] = v628[v646];
+		v628[v646] = (v627 - 1);
+		v627 = (v627 - 1);
 		continue;
 	}
-	const v664 = new Uint16Array(240);
-	let v667 = 0;
-	let v668 = v664;
-	for (;; v667 = (v667 + 1)) {
-		if ((v667 >= 240)) {
+	const v659 = new Uint16Array(240);
+	let v662 = 0;
+	let v663 = v659;
+	for (;; v662 = (v662 + 1)) {
+		if ((v662 >= 240)) {
 			break;
 		}
-		v668[v667] = v604;
+		v663[v662] = 2400;
 		continue;
 	}
-	const v677 = new Uint32Array(240);
-	let v680 = 0;
-	let v681 = v677;
-	for (;; v680 = (v680 + 1)) {
-		if ((v680 >= 240)) {
+	const v673 = new Uint32Array(240);
+	let v676 = 0;
+	let v677 = v673;
+	for (;; v676 = (v676 + 1)) {
+		if ((v676 >= 240)) {
 			break;
 		}
-		v681[v680] = 2147483647;
+		v677[v676] = 2147483647;
 		continue;
 	}
-	const v691 = new Uint8Array(240);
-	const v693 = (v604 + 1);
-	const v694 = new Uint16Array(v693);
-	let v697 = 0;
-	let v698 = v694;
-	for (;; v697 = (v697 + 1)) {
-		if ((v697 >= v693)) {
+	const v687 = new Uint8Array(240);
+	const v689 = new Uint16Array(2401);
+	let v692 = 0;
+	let v693 = v689;
+	for (;; v692 = (v692 + 1)) {
+		if ((v692 >= 2401)) {
 			break;
 		}
-		v698[v697] = v604;
+		v693[v692] = 2400;
 		continue;
 	}
-	const v708 = (v604 + 1);
-	const v709 = new Uint32Array(v708);
-	let v712 = 0;
-	let v713 = v709;
-	for (;; v712 = (v712 + 1)) {
-		if ((v712 >= v708)) {
+	const v703 = new Uint32Array(2401);
+	let v706 = 0;
+	let v707 = v703;
+	for (;; v706 = (v706 + 1)) {
+		if ((v706 >= 2401)) {
 			break;
 		}
-		v713[v712] = 2147483647;
+		v707[v706] = 2147483647;
 		continue;
 	}
-	const v725 = new Uint32Array((v604 + 1));
-	const v728 = new Uint16Array((v604 + 1));
-	v691[v601] = 1;
-	v681[v601] = 0;
-	let v739 = 1;
-	let v740 = v635[v601];
-	let v741 = v668;
-	let v742 = v681;
-	let v743 = v691;
-	let v744 = v698;
-	let v745 = v713;
-	let v746 = v725;
-	let v747 = v728;
-	let v748 = 0;
-	let v749 = 1;
+	const v717 = new Uint32Array(2401);
+	const v719 = new Uint16Array(2401);
+	v687[v593] = 1;
+	v677[v593] = 0;
+	let v730 = 1;
+	let v731 = v628[v593];
+	let v732 = v663;
+	let v733 = v677;
+	let v734 = v687;
+	let v735 = v693;
+	let v736 = v707;
+	let v737 = v717;
+	let v738 = v719;
+	let v739 = 0;
+	let v740 = 1;
 	for (;;) {
-		if ((v740 < v604)) {
-			const v788 = v742[v16[v740]];
-			const v793 = (((v788 + v18[v740]) >= 2147483647) ? 2147483647 : (v788 + v18[v740]));
-			if (((v743[v17[v740]] === 1) || ((v793 === 2147483647) || (v749 > v604)))) {
-				v740 = v636[v740];
+		if ((v731 < 2400)) {
+			const v775 = v733[v16[v731]];
+			const v780 = (((v775 + v18[v731]) >= 2147483647) ? 2147483647 : (v775 + v18[v731]));
+			if (((v734[v17[v731]] === 1) || ((v780 === 2147483647) || (v740 > 2400)))) {
+				v731 = v629[v731];
 				continue;
 			}
-			v744[v749] = v740;
-			v745[v749] = v793;
-			v746[v749] = v793;
-			v747[v748] = v749;
-			let v826 = v748;
-			let v827 = v747;
+			v735[v740] = v731;
+			v736[v740] = v780;
+			v737[v740] = v780;
+			v738[v739] = v740;
+			let v814 = v739;
+			let v815 = v738;
 			for (;;) {
-				let v833;
-				if ((v826 > 0)) {
-					const v835 = v827[v826];
-					const v840 = v827[((v826 - 1) >> 1)];
-					v833 = (((v746[v835] === v746[v840]) ? (v835 - v840) : (v746[v835] - v746[v840])) < 0);
+				let v821;
+				if ((v814 > 0)) {
+					const v823 = v815[v814];
+					const v828 = v815[((v814 - 1) >> 1)];
+					v821 = (((v737[v823] === v737[v828]) ? (v823 - v828) : (v737[v823] - v737[v828])) < 0);
 				} else {
-					v833 = false;
+					v821 = false;
 				}
-				if (v833) {
-					const v861 = ((v826 - 1) >> 1);
-					const v863 = v827[v861];
-					v827[v861] = v827[v826];
-					v827[v826] = v863;
-					v826 = ((v826 - 1) >> 1);
+				if (v821) {
+					const v849 = ((v814 - 1) >> 1);
+					const v851 = v815[v849];
+					v815[v849] = v815[v814];
+					v815[v814] = v851;
+					v814 = ((v814 - 1) >> 1);
 					continue;
 				}
 				break;
 			}
-			v740 = v636[v740];
-			v747 = v827;
-			v748 = (v748 + 1);
-			v749 = (v749 + 1);
+			v731 = v629[v731];
+			v738 = v815;
+			v739 = (v739 + 1);
+			v740 = (v740 + 1);
 			continue;
 		}
-		if (((v748 === 0) || (v739 >= 240))) {
+		if (((v739 === 0) || (v730 >= 240))) {
 			break;
 		}
-		const v891 = v747[0];
-		const v893 = (v748 - 1);
-		const v895 = v747[0];
-		v747[0] = v747[v893];
-		v747[v893] = v895;
-		const v901 = (v748 - 1);
-		let v904;
-		if ((v901 > 0)) {
-			let v908 = 0;
-			let v909 = v747;
+		const v878 = v738[0];
+		const v880 = (v739 - 1);
+		const v882 = v738[0];
+		v738[0] = v738[v880];
+		v738[v880] = v882;
+		const v888 = (v739 - 1);
+		let v891;
+		if ((v888 > 0)) {
+			let v895 = 0;
+			let v896 = v738;
 			for (;;) {
-				if ((((2 * v908) + 1) < v901)) {
-					const v923 = ((2 * v908) + 1);
-					let v927;
-					if (((v923 + 1) < v901)) {
-						const v932 = v909[(v923 + 1)];
-						const v933 = v909[v923];
-						v927 = (((v746[v932] === v746[v933]) ? (v932 - v933) : (v746[v932] - v746[v933])) < 0);
+				if ((((2 * v895) + 1) < v888)) {
+					const v910 = ((2 * v895) + 1);
+					let v914;
+					if (((v910 + 1) < v888)) {
+						const v919 = v896[(v910 + 1)];
+						const v920 = v896[v910];
+						v914 = (((v737[v919] === v737[v920]) ? (v919 - v920) : (v737[v919] - v737[v920])) < 0);
 					} else {
-						v927 = false;
+						v914 = false;
 					}
-					const v951 = (v927 ? (v923 + 1) : v923);
-					const v956 = v909[v951];
-					const v957 = v909[v908];
-					if ((((v746[v956] === v746[v957]) ? (v956 - v957) : (v746[v956] - v746[v957])) < 0)) {
-						const v973 = v909[v908];
-						v909[v908] = v909[v951];
-						v909[v951] = v973;
-						v908 = v951;
+					const v938 = (v914 ? (v910 + 1) : v910);
+					const v943 = v896[v938];
+					const v944 = v896[v895];
+					if ((((v737[v943] === v737[v944]) ? (v943 - v944) : (v737[v943] - v737[v944])) < 0)) {
+						const v960 = v896[v895];
+						v896[v895] = v896[v938];
+						v896[v938] = v960;
+						v895 = v938;
 						continue;
 					}
 					break;
 				}
 				break;
 			}
-			v904 = v909;
+			v891 = v896;
 		} else {
-			v904 = v747;
+			v891 = v738;
 		}
-		const v981 = v744[v891];
-		if ((v981 >= v604)) {
-			v740 = v604;
-			v747 = v904;
-			v748 = v901;
+		const v968 = v735[v878];
+		if ((v968 >= 2400)) {
+			v731 = 2400;
+			v738 = v891;
+			v739 = v888;
 			continue;
 		}
-		const v987 = v17[v981];
-		if ((v743[v987] === 1)) {
-			v740 = v604;
-			v747 = v904;
-			v748 = v901;
+		const v974 = v17[v968];
+		if ((v734[v974] === 1)) {
+			v731 = 2400;
+			v738 = v891;
+			v739 = v888;
 			continue;
 		}
-		v743[v987] = 1;
-		v742[v987] = v745[v891];
-		v741[v739] = v981;
-		v739 = (v739 + 1);
-		v740 = v635[v987];
-		v747 = v904;
-		v748 = v901;
+		v734[v974] = 1;
+		v733[v974] = v736[v878];
+		v732[v730] = v968;
+		v730 = (v730 + 1);
+		v731 = v628[v974];
+		v738 = v891;
+		v739 = v888;
 		continue;
 	}
-	const v1004 = new Uint8Array(240);
-	let v1007 = 0;
-	let v1008 = v1004;
-	for (;; v1007 = (v1007 + 1)) {
-		if ((v1007 >= 240)) {
+	const v992 = new Uint8Array(240);
+	let v995 = 0;
+	let v996 = v992;
+	for (;; v995 = (v995 + 1)) {
+		if ((v995 >= 240)) {
 			break;
 		}
-		v1008[v1007] = v1007;
+		v996[v995] = v995;
 		continue;
 	}
-	const v1017 = new Uint8Array(240);
-	let v1020 = 0;
-	let v1021 = v1017;
-	for (;; v1020 = (v1020 + 1)) {
-		if ((v1020 >= 240)) {
+	const v1005 = new Uint8Array(240);
+	let v1008 = 0;
+	let v1009 = v1005;
+	for (;; v1008 = (v1008 + 1)) {
+		if ((v1008 >= 240)) {
 			break;
 		}
-		v1021[v1020] = v1020;
+		v1009[v1008] = v1008;
 		continue;
 	}
-	const v1029 = v1008[v601];
-	const v1031 = v1021[0];
-	v1021[0] = v601;
-	v1021[v1029] = v1031;
-	v1008[v1031] = v1029;
-	v1008[v601] = 0;
-	const v1039 = new Uint16Array(240);
-	const v1041 = new Uint8Array(240);
-	const v1043 = new Uint32Array(240);
-	let v1046 = 0;
-	let v1047 = v1043;
-	for (;; v1046 = (v1046 + 1)) {
-		if ((v1046 >= 240)) {
+	const v1017 = v996[v593];
+	const v1019 = v1009[0];
+	v1009[0] = v593;
+	v1009[v1017] = v1019;
+	v996[v1019] = v1017;
+	v996[v593] = 0;
+	const v1027 = new Uint16Array(240);
+	const v1029 = new Uint8Array(240);
+	const v1031 = new Uint32Array(240);
+	let v1034 = 0;
+	let v1035 = v1031;
+	for (;; v1034 = (v1034 + 1)) {
+		if ((v1034 >= 240)) {
 			break;
 		}
-		v1047[v1046] = 0;
+		v1035[v1034] = 0;
 		continue;
 	}
-	let v1061 = 1;
-	let v1062 = v1008;
-	let v1063 = v1021;
-	let v1064 = v1039;
-	let v1065 = v1041;
-	let v1066 = v1047;
-	for (;; v1061 = (v1061 + 1)) {
-		if ((v1061 >= v739)) {
+	let v1049 = 1;
+	let v1050 = v996;
+	let v1051 = v1009;
+	let v1052 = v1027;
+	let v1053 = v1029;
+	let v1054 = v1035;
+	for (;; v1049 = (v1049 + 1)) {
+		if ((v1049 >= v730)) {
 			break;
 		}
-		const v1091 = v741[v1061];
-		if ((v1091 >= v16.length)) {
+		const v1079 = v732[v1049];
+		if ((v1079 >= 2400)) {
 			throw new Error("road: a place come to by no road");
 		}
-		const v1101 = v1062[v16[v1091]];
-		if (((v1101 >= v1061) || (v1062[v17[v1091]] < v1061))) {
+		const v1087 = v1050[v16[v1079]];
+		if (((v1087 >= v1049) || (v1050[v17[v1079]] < v1049))) {
 			throw new Error("road: a road from nowhere");
 		}
-		const v1116 = v17[v1091];
-		const v1117 = v1062[v1116];
-		const v1118 = v1063[v1061];
-		v1063[v1061] = v1116;
-		v1063[v1117] = v1118;
-		v1062[v1118] = v1117;
-		v1062[v1116] = v1061;
-		v1064[v1061] = v1091;
-		v1065[v1061] = v1101;
-		const v1125 = v1066[v1101];
-		v1066[v1061] = (((v1125 + v18[v1091]) >= 2147483647) ? 2147483647 : (v1125 + v18[v1091]));
+		const v1102 = v17[v1079];
+		const v1103 = v1050[v1102];
+		const v1104 = v1051[v1049];
+		v1051[v1049] = v1102;
+		v1051[v1103] = v1104;
+		v1050[v1104] = v1103;
+		v1050[v1102] = v1049;
+		v1052[v1049] = v1079;
+		v1053[v1049] = v1087;
+		const v1111 = v1054[v1087];
+		v1054[v1049] = (((v1111 + v18[v1079]) >= 2147483647) ? 2147483647 : (v1111 + v18[v1079]));
 		continue;
 	}
-	let v1145 = 0;
-	let v1144;
-	for (;; v1145 = (v1145 + 1)) {
-		if ((v1145 >= v16.length)) {
-			v1144 = true;
+	let v1131 = 0;
+	let v1130;
+	for (;; v1131 = (v1131 + 1)) {
+		if ((v1131 >= 2400)) {
+			v1130 = true;
 			break;
 		}
-		const v1158 = v1062[v16[v1145]];
-		const v1160 = v1062[v17[v1145]];
-		if ((v1158 >= v739)) {
+		const v1142 = v1050[v16[v1131]];
+		const v1144 = v1050[v17[v1131]];
+		if ((v1142 >= v730)) {
 			continue;
 		}
-		const v1168 = v1066[v1158];
-		const v1173 = (((v1168 + v18[v1145]) >= 2147483647) ? 2147483647 : (v1168 + v18[v1145]));
-		if (((v1173 === 2147483647) || ((v1160 < v739) && (v1066[v1160] <= v1173)))) {
+		const v1152 = v1054[v1142];
+		const v1157 = (((v1152 + v18[v1131]) >= 2147483647) ? 2147483647 : (v1152 + v18[v1131]));
+		if (((v1157 === 2147483647) || ((v1144 < v730) && (v1054[v1144] <= v1157)))) {
 			continue;
 		}
-		v1144 = false;
+		v1130 = false;
 		break;
 	}
-	if (v1144) {
+	if (v1130) {
 	} else {
 		throw new Error("road: a better way was not seen");
 	}
-	let v1202;
-	let v1203;
-	if ((v1062[v603] < v739)) {
-		v1202 = v1066[v1062[v603]];
-		v1203 = v1062[v603];
+	let v1186;
+	let v1187;
+	if ((v1050[v595] < v730)) {
+		v1186 = v1054[v1050[v595]];
+		v1187 = v1050[v595];
 	} else {
-		v1202 = 2147483647;
-		v1203 = 0;
+		v1186 = 2147483647;
+		v1187 = 0;
 	}
-	const v1213 = new Uint16Array(v1203);
-	let v1217 = v1203;
-	let v1218 = 0;
-	let v1219 = v1213;
-	for (;; v1218 = (v1218 + 1)) {
-		if ((v1217 === 0)) {
+	const v1197 = new Uint16Array(v1187);
+	let v1201 = v1187;
+	let v1202 = 0;
+	let v1203 = v1197;
+	for (;; v1202 = (v1202 + 1)) {
+		if ((v1201 === 0)) {
 			break;
 		}
-		v1219[((v1203 - v1218) - 1)] = v1064[v1217];
-		v1217 = v1065[v1217];
+		v1203[((v1187 - v1202) - 1)] = v1052[v1201];
+		v1201 = v1053[v1201];
 		continue;
 	}
-	const n1 = v1218;
-	const v1240 = new Uint16Array(n1);
-	for (let v1241 = 0; v1241 < n1; v1241++) {
+	const n1 = v1202;
+	const v1224 = new Uint16Array(n1);
+	for (let v1225 = 0; v1225 < n1; v1225++) {
 		let e2;
-		e2 = v1219[((v1203 - v1218) + v1241)];
-		v1240[v1241] = e2;
+		e2 = v1203[((v1187 - v1202) + v1225)];
+		v1224[v1225] = e2;
 	}
-	let v1248 = 0;
-	let v1249 = "";
-	for (;; v1248 = (v1248 + 1)) {
-		if ((v1248 >= v1240.length)) {
+	let v1232 = 0;
+	let v1233 = "";
+	for (;; v1232 = (v1232 + 1)) {
+		if ((v1232 >= v1224.length)) {
 			break;
 		}
-		v1249 = ((v1249 + " ") + (String(v17[v1240[v1248]])));
+		v1233 = ((v1233 + " ") + (String(v17[v1224[v1232]])));
 		continue;
 	}
-	console.log((("by the towns" + v1249) + ((v1202 === v549) ? "" : ((", WHICH IS " + (String(v1202))) + " km"))));
-	console.log((("the heaviest lorry from the one to the other: " + (String(v326[v550]))) + " tonnes"));
-	console.log(("and one of 40 tonnes: " + ((v476[v550] === 2147483647) ? "no way" : ((String(v476[v550])) + " km"))));
-	let v1309 = 0;
-	let v1310 = 0;
-	for (;; v1309 = (v1309 + 1)) {
-		if ((v1309 >= v476.length)) {
+	console.log((("by the towns" + v1233) + ((v1186 === v543) ? "" : ((", WHICH IS " + (String(v1186))) + " km"))));
+	console.log((("the heaviest lorry from the one to the other: " + (String(v322[v544]))) + " tonnes"));
+	console.log(("and one of 40 tonnes: " + ((v470[v544] === 2147483647) ? "no way" : ((String(v470[v544])) + " km"))));
+	let v1293 = 0;
+	let v1294 = 0;
+	for (;; v1293 = (v1293 + 1)) {
+		if ((v1293 >= 57600)) {
 			break;
 		}
-		if ((v476[v1309] === 2147483647)) {
-			v1310 = (v1310 + 1);
+		if ((v470[v1293] === 2147483647)) {
+			v1294 = (v1294 + 1);
 			continue;
 		}
 		continue;
 	}
-	console.log(((("pairs a lorry of 40 tonnes cannot do: " + (String(v1310))) + " of ") + "57600"));
+	console.log(((("pairs a lorry of 40 tonnes cannot do: " + (String(v1294))) + " of ") + "57600"));
 	return;
 }
 

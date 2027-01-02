@@ -27,175 +27,174 @@ func GenMain() {
 		}
 		break
 	}
-	v45 := len(v15)
-	v46 := make([]uint16, v45)
-	var v49 int = 0
-	v50 := v46
-	for ; ; v49 = (v49 + 1) {
-		if (v49 >= v45) {
+	v47 := make([]uint16, 3000)
+	var v50 int = 0
+	v51 := v47
+	for ; ; v50 = (v50 + 1) {
+		if (v50 >= 3000) {
 			break
 		}
-		v50[v49] = uint16(v49)
+		v51[v50] = uint16(v50)
 		continue
 	}
-	v59 := make([]uint16, v45)
-	var v62 int = 0
-	v63 := v59
-	for ; ; v62 = (v62 + 1) {
-		if (v62 >= v45) {
+	v61 := make([]uint16, 3000)
+	var v64 int = 0
+	v65 := v61
+	for ; ; v64 = (v64 + 1) {
+		if (v64 >= 3000) {
 			break
 		}
-		v63[v62] = uint16(v62)
+		v65[v64] = uint16(v64)
 		continue
 	}
-	var v75 int = 1
-	v76 := v50
-	v77 := v63
+	var v79 int = 1
+	v80 := v51
+	v81 := v65
 	for {
-		if (v75 >= v45) {
+		if (v79 >= 3000) {
 			break
 		}
-		var v91 int = 0
-		v92 := v77
+		var v99 int = 0
+		v100 := v81
 		for {
-			if (v91 >= v45) {
+			if (v99 >= 3000) {
 				break
 			}
-			var v103 int
-			if (v75 < (v45 - v91)) {
-				v103 = (v91 + v75)
+			var v113 int
+			if (v79 < (3000 - v99)) {
+				v113 = (v99 + v79)
 			} else {
-				v103 = v45
+				v113 = 3000
 			}
-			var v111 int
-			if (v75 < (v45 - v103)) {
-				v111 = (v103 + v75)
+			var v123 int
+			if (v79 < (3000 - v113)) {
+				v123 = (v113 + v79)
 			} else {
-				v111 = v45
+				v123 = 3000
 			}
-			var v118 int = v91
-			var v119 int = v103
-			v120 := v92
+			var v131 int = v99
+			var v132 int = v113
+			v133 := v100
 			for {
-				var v126 bool
-				if (v118 < v103) {
-					var v130 bool
-					if (v119 < v111) {
-						v133 := int(v76[v119])
-						v134 := int(v76[v118])
-						v137 := (int(v15[v133]) - int(v15[v134]))
-						var v140 int
-						if (v137 == 0) {
-							v140 = (v133 - v134)
+				var v139 bool
+				if (v131 < v113) {
+					var v143 bool
+					if (v132 < v123) {
+						v146 := int(v80[v132])
+						v147 := int(v80[v131])
+						v150 := (int(v15[v146]) - int(v15[v147]))
+						var v153 int
+						if (v150 == 0) {
+							v153 = (v146 - v147)
 						} else {
-							v140 = v137
+							v153 = v150
 						}
-						v130 = (v140 < 0)
+						v143 = (v153 < 0)
 					} else {
-						v130 = false
+						v143 = false
 					}
-					v126 = v130
+					v139 = v143
 				} else {
-					v126 = false
+					v139 = false
 				}
-				if v126 {
-					v120[(v118 + (v119 - v103))] = uint16(int(v76[v119]))
-					v119 = (v119 + 1)
+				if v139 {
+					v133[(v131 + (v132 - v113))] = uint16(int(v80[v132]))
+					v132 = (v132 + 1)
 					continue
 				}
-				if (v118 < v103) {
-					v120[(v118 + (v119 - v103))] = uint16(int(v76[v118]))
-					v118 = (v118 + 1)
+				if (v131 < v113) {
+					v133[(v131 + (v132 - v113))] = uint16(int(v80[v131]))
+					v131 = (v131 + 1)
 					continue
 				}
-				if (v119 < v111) {
-					v120[v119] = uint16(int(v76[v119]))
-					v119 = (v119 + 1)
+				if (v132 < v123) {
+					v133[v132] = uint16(int(v80[v132]))
+					v132 = (v132 + 1)
 					continue
 				}
 				break
 			}
-			v91, v92 = v111, v120
+			v99, v100 = v123, v133
 			continue
 		}
-		var v184 int
-		if (v75 < (v45 - v75)) {
-			v184 = (2 * v75)
+		var v198 int
+		if (v79 < (3000 - v79)) {
+			v198 = (2 * v79)
 		} else {
-			v184 = v45
+			v198 = 3000
 		}
-		v75, v76, v77 = v184, v92, v76
+		v79, v80, v81 = v198, v100, v80
 		continue
 	}
-	v193 := make([]uint16, 300)
-	var v196 int = 0
-	v197 := v193
-	for ; ; v196 = (v196 + 1) {
-		if (v196 >= 300) {
-			break
-		}
-		v197[v196] = uint16(v196)
-		continue
-	}
-	var v210 int = 0
-	var v211 int = 0
+	v209 := make([]uint16, 300)
 	var v212 int = 0
-	v213 := v197
-	for ; ; v210 = (v210 + 1) {
-		if (v210 >= 3000) {
+	v213 := v209
+	for ; ; v212 = (v212 + 1) {
+		if (v212 >= 300) {
 			break
 		}
-		v220 := int(v76[v210])
-		v222 := int(v14[v220])
-		var v225 int = int(v13[v220])
-		v226 := v213
-		var v223 int
-		for {
-			v230 := int(v226[v225])
-			v231 := int(v226[v230])
-			if (v231 < v230) {
-				v226[v225] = uint16(v231)
-				v225 = v231
-				continue
-			}
-			v223 = v230
-			break
-		}
-		var v240 int = v222
-		v241 := v226
-		var v238 int
-		for {
-			v245 := int(v241[v240])
-			v246 := int(v241[v245])
-			if (v246 < v245) {
-				v241[v240] = uint16(v246)
-				v240 = v246
-				continue
-			}
-			v238 = v245
-			break
-		}
-		var v254 bool
-		var v255 []uint16
-		if (v223 < v238) {
-			v241[v238] = uint16(v223)
-			v254, v255 = true, v241
-		} else {
-			if (v238 < v223) {
-				v241[v223] = uint16(v238)
-				v254, v255 = true, v241
-			} else {
-				v254, v255 = false, v241
-			}
-		}
-		if v254 {
-			v211, v212, v213 = (v211 + 1), (v212 + int(v15[v220])), v255
-			continue
-		}
-		v213 = v255
+		v213[v212] = uint16(v212)
 		continue
 	}
-	fmt.Println(((((((((strconv.Itoa(v211)) + " of ") + "3000") + " roads, ") + (strconv.Itoa(v212))) + " long, leave ") + (strconv.Itoa((300 - v211)))) + " piece(s)"))
+	var v226 int = 0
+	var v227 int = 0
+	var v228 int = 0
+	v229 := v213
+	for ; ; v226 = (v226 + 1) {
+		if (v226 >= 3000) {
+			break
+		}
+		v236 := int(v80[v226])
+		v238 := int(v14[v236])
+		var v241 int = int(v13[v236])
+		v242 := v229
+		var v239 int
+		for {
+			v246 := int(v242[v241])
+			v247 := int(v242[v246])
+			if (v247 < v246) {
+				v242[v241] = uint16(v247)
+				v241 = v247
+				continue
+			}
+			v239 = v246
+			break
+		}
+		var v256 int = v238
+		v257 := v242
+		var v254 int
+		for {
+			v261 := int(v257[v256])
+			v262 := int(v257[v261])
+			if (v262 < v261) {
+				v257[v256] = uint16(v262)
+				v256 = v262
+				continue
+			}
+			v254 = v261
+			break
+		}
+		var v270 bool
+		var v271 []uint16
+		if (v239 < v254) {
+			v257[v254] = uint16(v239)
+			v270, v271 = true, v257
+		} else {
+			if (v254 < v239) {
+				v257[v239] = uint16(v254)
+				v270, v271 = true, v257
+			} else {
+				v270, v271 = false, v257
+			}
+		}
+		if v270 {
+			v227, v228, v229 = (v227 + 1), (v228 + int(v15[v236])), v271
+			continue
+		}
+		v229 = v271
+		continue
+	}
+	fmt.Println(((((((((strconv.Itoa(v227)) + " of ") + "3000") + " roads, ") + (strconv.Itoa(v228))) + " long, leave ") + (strconv.Itoa((300 - v227)))) + " piece(s)"))
 	return 
 }
 

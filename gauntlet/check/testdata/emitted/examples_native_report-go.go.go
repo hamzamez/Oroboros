@@ -16,17 +16,17 @@ func GenMain() float64 {
 		continue
 	}
 	fmt.Println("report")
-	fmt.Println(len(v5))
-	var v24 float64 = 0.0
-	var v25 int = 0
-	for ; ; v25 = (v25 + 1) {
-		if (v25 >= len(v5)) {
+	fmt.Println(1000)
+	var v23 float64 = 0.0
+	var v24 int = 0
+	for ; ; v24 = (v24 + 1) {
+		if (v24 >= 1000) {
 			break
 		}
-		v24 = (v24 + (float64(v5[v25] * v5[v25])))
+		v23 = (v23 + (float64(v5[v24] * v5[v24])))
 		continue
 	}
-	fmt.Println(v24)
-	return v24
+	fmt.Println(v23)
+	return v23
 }
 

@@ -62,29 +62,28 @@ entry:
 .head2:
   %v5 = load i64, ptr %.s4
   %v6 = load i64, ptr %.s5
-  %v7 = load i64, ptr %v1
-  %v8 = icmp samesign slt i64 %v5, %v7
+  %v8 = icmp samesign slt i64 %v5, 64
   br i1 %v8, label %.then7, label %.else8
 .then7:
-  %v12 = add nuw nsw i64 %v5, 1
+  %v11 = add nuw nsw i64 %v5, 1
   %.d10 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v5
   %.b12 = load i8, ptr %.e11
-  %v13 = zext i8 %.b12 to i64
-  %v14 = xor i64 %v6, %v13
-  %v16 = mul i64 %v14, 16777619
-  %v18 = and i64 %v16, 4294967295
-  store i64 %v12, ptr %.s4
-  store i64 %v18, ptr %.s5
+  %v12 = zext i8 %.b12 to i64
+  %v13 = xor i64 %v6, %v12
+  %v15 = mul i64 %v13, 16777619
+  %v17 = and i64 %v15, 4294967295
+  store i64 %v11, ptr %.s4
+  store i64 %v17, ptr %.s5
   br label %.head2
 .else8:
   store i64 %v6, ptr %.s16
   br label %.exit3
 .exit3:
   %v4 = load i64, ptr %.s16
-  %v21 = getelementptr i8, ptr %v1, i64 0
-  %v22 = load i64, ptr %v1
-  %v24 = call i1 @term.lang.release(ptr %v21, i64 %v22, i64 1)
+  %v19 = getelementptr i8, ptr %v1, i64 0
+  %v20 = load i64, ptr %v1
+  %v22 = call i1 @term.lang.release(ptr %v19, i64 %v20, i64 1)
   ret i64 %v4
 }
 

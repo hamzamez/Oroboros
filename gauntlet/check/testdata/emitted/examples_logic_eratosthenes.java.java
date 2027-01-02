@@ -45,98 +45,96 @@ public final class examples_logic_eratosthenes.java {
 		int v60 = 2;
 		String v61 = "";
 		for (;; v60 = (v60 + 1)) {
-			final int v62 = v17.length;
-			final boolean v63 = (v60 >= v62);
+			final boolean v63 = (v60 >= 100);
 			if (v63) {
 				break;
 			}
-			final int v70 = v17[v60];
-			final boolean v72 = (v70 == 1);
-			String v73 = "";
-			if (v72) {
-				final boolean v76 = (v60 == 2);
-				String v77 = "";
-				if (v76) {
-					v77 = "";
+			final int v68 = v17[v60];
+			final boolean v70 = (v68 == 1);
+			String v71 = "";
+			if (v70) {
+				final boolean v74 = (v60 == 2);
+				String v75 = "";
+				if (v74) {
+					v75 = "";
 				} else {
-					v77 = " ";
+					v75 = " ";
 				}
-				final String v82 = (v61.concat(v77));
-				final String v83 = (Long.toString(v60));
-				final String v84 = (v82.concat(v83));
-				v73 = v84;
+				final String v80 = (v61.concat(v75));
+				final String v81 = (Long.toString(v60));
+				final String v82 = (v80.concat(v81));
+				v71 = v82;
 			} else {
-				v73 = v61;
+				v71 = v61;
 			}
-			v61 = v73;
+			v61 = v71;
 			continue;
 		}
-		final String v87 = (v61.concat("\n"));
-		final byte[] v88 = (v87.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v89 = (java.lang.System.out);
-		final int v90 = v88.length;
-		v89.write(v88, 0, v90);
-		v89.flush();
-		final byte[] v95 = new byte[1000000];
-		int v98 = 0;
-		byte[] v99 = v95;
-		for (;; v98 = (v98 + 1)) {
-			final boolean v101 = (v98 >= 1000000);
-			if (v101) {
+		final String v85 = (v61.concat("\n"));
+		final byte[] v86 = (v85.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v87 = (java.lang.System.out);
+		final int v88 = v86.length;
+		v87.write(v86, 0, v88);
+		v87.flush();
+		final byte[] v93 = new byte[1000000];
+		int v96 = 0;
+		byte[] v97 = v93;
+		for (;; v96 = (v96 + 1)) {
+			final boolean v99 = (v96 >= 1000000);
+			if (v99) {
 				break;
 			}
-			v99[v98] = (byte) (1);
+			v97[v96] = (byte) (1);
 			continue;
 		}
-		int v110 = 2;
-		byte[] v111 = v99;
-		for (;; v110 = (v110 + 1)) {
-			final int v119 = (v110 * v110);
-			final boolean v121 = (v119 >= 1000000);
-			if (v121) {
+		int v108 = 2;
+		byte[] v109 = v97;
+		for (;; v108 = (v108 + 1)) {
+			final int v117 = (v108 * v108);
+			final boolean v119 = (v117 >= 1000000);
+			if (v119) {
 				break;
 			}
-			final int v124 = v111[v110];
-			final boolean v126 = (v124 == 0);
-			if (v126) {
+			final int v122 = v109[v108];
+			final boolean v124 = (v122 == 0);
+			if (v124) {
 				continue;
 			}
-			final int v132 = (v110 * v110);
-			int v134 = v132;
-			byte[] v135 = v111;
+			final int v130 = (v108 * v108);
+			int v132 = v130;
+			byte[] v133 = v109;
 			for (;;) {
-				final boolean v142 = (v134 >= 1000000);
-				if (v142) {
+				final boolean v140 = (v132 >= 1000000);
+				if (v140) {
 					break;
 				}
-				v135[v134] = (byte) (0);
-				final int v147 = (v134 + v110);
-				v134 = v147;
+				v133[v132] = (byte) (0);
+				final int v145 = (v132 + v108);
+				v132 = v145;
 				continue;
 			}
-			v111 = v135;
+			v109 = v133;
 			continue;
 		}
-		int v154 = 2;
-		int v155 = 0;
-		for (;; v154 = (v154 + 1)) {
-			final int v156 = v111.length;
-			final boolean v157 = (v154 >= v156);
-			if (v157) {
+		int v152 = 2;
+		int v153 = 0;
+		for (;; v152 = (v152 + 1)) {
+			final boolean v155 = (v152 >= 1000000);
+			if (v155) {
 				break;
 			}
-			final int v164 = v111[v154];
-			final int v165 = (v155 + v164);
-			v155 = v165;
+			final int v160 = v109[v152];
+			final int v161 = (v153 + v160);
+			v153 = v161;
 			continue;
 		}
-		final String v166 = (Long.toString(v155));
-		final String v168 = (v166.concat("\n"));
-		final byte[] v169 = (v168.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v170 = (java.lang.System.out);
-		final int v171 = v169.length;
-		v170.write(v169, 0, v171);
-		v170.flush();
+		final String v162 = (Long.toString(v153));
+		final String v164 = (v162.concat("\n"));
+		final byte[] v165 = (v164.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v166 = (java.lang.System.out);
+		final int v167 = v165.length;
+		v166.write(v165, 0, v167);
+		v166.flush();
 		return;
 	}
 

@@ -70,116 +70,114 @@ func GenMain() {
 	var v98 int = 0
 	var v97 string
 	for ; ; v98 = (v98 + 1) {
-		if (v98 >= len(v46)) {
-			v104 := (unsafe.String(unsafe.SliceData(v96), len(v96)))
-			v97 = v104
+		if (v98 >= 20) {
+			v103 := (unsafe.String(unsafe.SliceData(v96), len(v96)))
+			v97 = v103
 			break
 		}
-		var v111 string
+		var v109 string
 		if (v98 == 0) {
-			v111 = ""
+			v109 = ""
 		} else {
-			v111 = " "
+			v109 = " "
 		}
-		v96 = append(v96, v111...)
+		v96 = append(v96, v109...)
 		v96 = append(v96, (strconv.Itoa(int(v46[v98])))...)
 		continue
 	}
 	fmt.Println(v97)
-	v122 := len(v46)
-	var n123 int = v122
-	v123 := make([]byte, n123)
-	for v124 := 0; v124 < n123; v124++ {
-		var e123 int
-		e123 = ((int(v46[v124]) / 10) % 10)
-		v123[v124] = byte(e123)
+	var n121 int = 20
+	v121 := make([]byte, n121)
+	for v122 := 0; v122 < n121; v122++ {
+		var e121 int
+		e121 = ((int(v46[v122]) / 10) % 10)
+		v121[v122] = byte(e121)
 	}
-	v130 := make([]uint16, v122)
+	v129 := make([]uint16, 20)
+	var v133 int = 0
 	var v134 int = 0
-	var v135 int = 0
-	v136 := v130
-	for ; ; v134 = (v134 + 1) {
-		if (v134 > 9) {
+	v135 := v129
+	for ; ; v133 = (v133 + 1) {
+		if (v133 > 9) {
 			break
 		}
 		var v150 int = 0
-		var v151 int = v135
-		v152 := v136
+		var v151 int = v134
+		v152 := v135
 		for ; ; v150 = (v150 + 1) {
-			if (v150 >= v122) {
+			if (v150 >= 20) {
 				break
 			}
-			if (int(v123[v150]) == v134) {
+			if (int(v121[v150]) == v133) {
 				v152[v151] = uint16(int(v46[v150]))
 				v151 = (v151 + 1)
 				continue
 			}
 			continue
 		}
-		v135, v136 = v151, v152
+		v134, v135 = v151, v152
 		continue
 	}
-	v184 := ([]byte(nil))
-	var v186 int = 0
-	var v185 string
-	for ; ; v186 = (v186 + 1) {
-		if (v186 >= len(v136)) {
-			v192 := (unsafe.String(unsafe.SliceData(v184), len(v184)))
-			v185 = v192
+	v185 := ([]byte(nil))
+	var v187 int = 0
+	var v186 string
+	for ; ; v187 = (v187 + 1) {
+		if (v187 >= 20) {
+			v192 := (unsafe.String(unsafe.SliceData(v185), len(v185)))
+			v186 = v192
 			break
 		}
-		var v199 string
-		if (v186 == 0) {
-			v199 = ""
+		var v198 string
+		if (v187 == 0) {
+			v198 = ""
 		} else {
-			v199 = " "
+			v198 = " "
 		}
-		v184 = append(v184, v199...)
-		v184 = append(v184, (strconv.Itoa(int(v136[v186])))...)
+		v185 = append(v185, v198...)
+		v185 = append(v185, (strconv.Itoa(int(v135[v187])))...)
 		continue
 	}
-	fmt.Println(v185)
-	var n211 int = 20
-	v211 := make([]byte, n211)
-	for v212 := 0; v212 < n211; v212++ {
-		var e211 int
-		e211 = (int(v1[v212]) % 10)
-		v211[v212] = byte(e211)
+	fmt.Println(v186)
+	var n210 int = 20
+	v210 := make([]byte, n210)
+	for v211 := 0; v211 < n210; v211++ {
+		var e210 int
+		e210 = (int(v1[v211]) % 10)
+		v210[v211] = byte(e210)
 	}
-	v217 := make([]uint16, 20)
+	v216 := make([]uint16, 20)
+	var v220 int = 0
 	var v221 int = 0
-	var v222 int = 0
-	v223 := v217
-	for ; ; v221 = (v221 + 1) {
-		if (v221 > 9) {
+	v222 := v216
+	for ; ; v220 = (v220 + 1) {
+		if (v220 > 9) {
 			break
 		}
-		var v238 int = 0
-		var v239 int = v222
-		v240 := v223
-		for ; ; v238 = (v238 + 1) {
-			if (v238 >= 20) {
+		var v237 int = 0
+		var v238 int = v221
+		v239 := v222
+		for ; ; v237 = (v237 + 1) {
+			if (v237 >= 20) {
 				break
 			}
-			if (int(v211[v238]) == v221) {
-				v240[v239] = uint16(int(v1[v238]))
-				v239 = (v239 + 1)
+			if (int(v210[v237]) == v220) {
+				v239[v238] = uint16(int(v1[v237]))
+				v238 = (v238 + 1)
 				continue
 			}
 			continue
 		}
-		v222, v223 = v239, v240
+		v221, v222 = v238, v239
 		continue
 	}
-	v271 := len(v223)
-	var n272 int = v271
-	v272 := make([]byte, n272)
-	for v273 := 0; v273 < n272; v273++ {
-		var e272 int
-		e272 = ((int(v223[v273]) / 10) % 10)
-		v272[v273] = byte(e272)
+	var n271 int = 20
+	v271 := make([]byte, n271)
+	for v272 := 0; v272 < n271; v272++ {
+		var e271 int
+		e271 = ((int(v222[v272]) / 10) % 10)
+		v271[v272] = byte(e271)
 	}
-	v279 := make([]uint16, v271)
+	v279 := make([]uint16, 20)
 	var v283 int = 0
 	var v284 int = 0
 	v285 := v279
@@ -187,76 +185,75 @@ func GenMain() {
 		if (v283 > 9) {
 			break
 		}
-		var v299 int = 0
-		var v300 int = v284
-		v301 := v285
-		for ; ; v299 = (v299 + 1) {
-			if (v299 >= v271) {
+		var v300 int = 0
+		var v301 int = v284
+		v302 := v285
+		for ; ; v300 = (v300 + 1) {
+			if (v300 >= 20) {
 				break
 			}
-			if (int(v272[v299]) == v283) {
-				v301[v300] = uint16(int(v223[v299]))
-				v300 = (v300 + 1)
+			if (int(v271[v300]) == v283) {
+				v302[v301] = uint16(int(v222[v300]))
+				v301 = (v301 + 1)
 				continue
 			}
 			continue
 		}
-		v284, v285 = v300, v301
+		v284, v285 = v301, v302
 		continue
 	}
-	v331 := len(v285)
-	var n332 int = v331
-	v332 := make([]byte, n332)
-	for v333 := 0; v333 < n332; v333++ {
-		var e332 int
-		e332 = (int(v285[v333]) / 100)
-		v332[v333] = byte(e332)
+	var n334 int = 20
+	v334 := make([]byte, n334)
+	for v335 := 0; v335 < n334; v335++ {
+		var e334 int
+		e334 = (int(v285[v335]) / 100)
+		v334[v335] = byte(e334)
 	}
-	v337 := make([]uint16, v331)
-	var v341 int = 0
-	var v342 int = 0
-	v343 := v337
-	for ; ; v341 = (v341 + 1) {
-		if (v341 > 9) {
+	v340 := make([]uint16, 20)
+	var v344 int = 0
+	var v345 int = 0
+	v346 := v340
+	for ; ; v344 = (v344 + 1) {
+		if (v344 > 9) {
 			break
 		}
-		var v357 int = 0
-		var v358 int = v342
-		v359 := v343
-		for ; ; v357 = (v357 + 1) {
-			if (v357 >= v331) {
+		var v361 int = 0
+		var v362 int = v345
+		v363 := v346
+		for ; ; v361 = (v361 + 1) {
+			if (v361 >= 20) {
 				break
 			}
-			if (int(v332[v357]) == v341) {
-				v359[v358] = uint16(int(v285[v357]))
-				v358 = (v358 + 1)
+			if (int(v334[v361]) == v344) {
+				v363[v362] = uint16(int(v285[v361]))
+				v362 = (v362 + 1)
 				continue
 			}
 			continue
 		}
-		v342, v343 = v358, v359
+		v345, v346 = v362, v363
 		continue
 	}
-	v391 := ([]byte(nil))
-	var v393 int = 0
-	var v392 string
-	for ; ; v393 = (v393 + 1) {
-		if (v393 >= len(v343)) {
-			v399 := (unsafe.String(unsafe.SliceData(v391), len(v391)))
-			v392 = v399
+	v396 := ([]byte(nil))
+	var v398 int = 0
+	var v397 string
+	for ; ; v398 = (v398 + 1) {
+		if (v398 >= 20) {
+			v403 := (unsafe.String(unsafe.SliceData(v396), len(v396)))
+			v397 = v403
 			break
 		}
-		var v406 string
-		if (v393 == 0) {
-			v406 = ""
+		var v409 string
+		if (v398 == 0) {
+			v409 = ""
 		} else {
-			v406 = " "
+			v409 = " "
 		}
-		v391 = append(v391, v406...)
-		v391 = append(v391, (strconv.Itoa(int(v343[v393])))...)
+		v396 = append(v396, v409...)
+		v396 = append(v396, (strconv.Itoa(int(v346[v398])))...)
 		continue
 	}
-	fmt.Println(v392)
+	fmt.Println(v397)
 	return 
 }
 

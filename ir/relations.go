@@ -60,6 +60,12 @@ func Relations(tg *emit.Target, f *Func, answers []string) []*Prop {
 			given = append(given, t)
 		}
 	}
+	// A TABLE IT IS LENT IS AS LONG AS IT HANDS IT BACK, and who calls may read that one alone, the other being written over: `at <= len(t)` of the place a value was put at was never learned, and the body was opened for it
+	for i, v := range f.Params {
+		if strings.HasPrefix(f.Types[v], "buffer ") && strings.HasPrefix(KindOf(f.Types[v]), "array ") && i < len(f.Results) && len(given) < relatedMost && !PlantLentUnrelated {
+			given = append(given, &Expr{K: ELen, L: arg(len(f.Params) + i)})
+		}
+	}
 	if len(given) == 0 {
 		return nil
 	}
@@ -99,7 +105,7 @@ func Relations(tg *emit.Target, f *Func, answers []string) []*Prop {
 		}
 		put(g.Body)
 		if under != nil {
-			g.Body.Stmts = append(comparison(g, under, g.Params), g.Body.Stmts...)
+			g.Body.Stmts = append(comparison(g, under, append(slices.Clone(g.Params), g.Params...)), g.Body.Stmts...) // where nothing is answered yet, a table handed back is the one it was lent
 		}
 		for i := range held {
 			held[i] = true
@@ -290,6 +296,9 @@ func comparison(f *Func, p *Prop, args []V) (out []Stmt) {
 
 // RelationsAsked counts what the prover was asked, for a test.
 var RelationsAsked tally.N
+
+// PlantLentUnrelated relates nothing that is answered to the length of a table that is lent, as before (TestAnAnswerIsRelatedToALentTable).
+var PlantLentUnrelated bool
 
 // PlantFalseRelationsProven gives the prover what a run says no to (TestAFalseRelationIsRunAway).
 var PlantFalseRelationsProven bool

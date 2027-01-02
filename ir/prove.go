@@ -436,6 +436,14 @@ func (x *prover) isBefore(ways map[*Region]int, w V) bool {
 // PlantTwinOfAnotherArm lets a table stand for another of its term wherever it is, as before (TestATwinInAnotherArmIsProven).
 var PlantTwinOfAnotherArm bool
 
+// called is the declaration of what s calls.
+func (x *prover) called(s *Stmt) emit.Prim {
+	if x.tg == nil {
+		return emit.Prim{}
+	}
+	return x.tg.Prims.At(s.Name)
+}
+
 // keepsLength says a call's buffer result is its buffer argument's next version, of its length: any call but a host's
 // expression, whose buffer result is a table the host made, unless its declaration writes the buffer in place.
 func (x *prover) keepsLength(s *Stmt) bool {
@@ -504,6 +512,16 @@ func (x *prover) lengths() {
 					// and a host statement hand back the buffer's next version. A host expression answering a buffer answers a
 					// new table, `strconv.AppendInt(dst, …)` a longer one, whose length is what its declaration claims (golibcipher's
 					// census: `assert len(b) == 0` after an append to an empty b was proven). PlantCallKeepsLength.
+					// WHICH IS WHOSE IS THE CALL'S TO SAY: what it is lent first it hands back first. By the word their types begin with, two lent tables had no lengths after the call, nor one that nothing stores into again; and of a
+					// function of the program it was not known at all, which leaves no other table in a place it is lent
+					if p := x.called(s); p.Lends() > 0 && (p.Program || x.keepsLength(s)) && p.LendArg+p.Lends() <= len(s.Args) && p.Lends() <= len(s.Res) && !PlantHandedBackByItsWord {
+						for i := 0; i < p.Lends(); i++ {
+							if isSized(x.f.Types[s.Res[i]]) {
+								x.lenTo[s.Res[i]] = s.Args[p.LendArg+i]
+							}
+						}
+						break
+					}
 					if !x.keepsLength(s) {
 						break
 					}
@@ -575,6 +593,9 @@ func (x *prover) lengths() {
 		}
 	}
 }
+
+// PlantHandedBackByItsWord knows a table handed back by the word its type begins with, where there is one, as before (TestTablesHandedBackAreAsLong).
+var PlantHandedBackByItsWord bool
 
 func (x *prover) oneLen(s *Stmt, t Term, own map[V]bool) {
 	for k, v := range s.Res {

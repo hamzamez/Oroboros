@@ -195,8 +195,9 @@ func TestALentTableStaysInItsHeadersSet(t *testing.T) {
 		{"how long a table of rows is", lentRows, "79", &ir.PlantLentLengthUntold},
 	} {
 		*c.fault = true
+		ir.PlantHandedBackByItsWord = c.fault == &ir.PlantLentLengthUntold // the call's own row says how long what is handed back is, too
 		n := openedOf(t, c.src, "go", c.want)
-		*c.fault = false
+		*c.fault, ir.PlantHandedBackByItsWord = false, false
 		if n == 0 {
 			t.Errorf("%s: no body is opened with the fault on", c.what)
 		}

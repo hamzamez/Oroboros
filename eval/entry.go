@@ -1006,6 +1006,9 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		if err := leg.RefusalUnder(entry, tg, checked); err != nil {
 			return said{named(err)}
 		}
+		if err := leg.SizeRefusal(entry, tg); err != nil && !(PlantBodysSizeUnasked && !whole) && !(PlantSizeAskedLast && whole) {
+			return said{named(err)}
+		}
 		if whole || PlantKindsAtEachBody {
 			KindsAsked.Inc()
 			if err := p.Kinds(); err != nil {
@@ -1118,7 +1121,10 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		}
 	}
 	leg.Add(*sum)
-	return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
+	if PlantSizeAskedLast {
+		return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
+	}
+	return f, beside, leg, strings.TrimPrefix(entry, "#"), nil
 }
 
 // flatTable is a table of products as its host gives it: the components beside each other, in the set that holds them all.
@@ -1312,3 +1318,9 @@ var PlantUnitUnknownOpaque bool
 
 // PlantRunNotFinal leaves what refuses a program whose bodies are apart, once its representations are fixed, to its printing, where nothing compiles it again (TestABodyIsOfTheKindsItSays).
 var PlantRunNotFinal bool
+
+// PlantBodysSizeUnasked asks a size of the entry alone, as before: a program that is run was built with a table of unproven size in a body compiled apart, and `gen` refused it (TestABodysSizeIsAskedOfAProgramThatRuns).
+var PlantBodysSizeUnasked bool
+
+// PlantSizeAskedLast asks the entry's sizes when its bodies can no longer be opened, as before, so the whole way was given up for one of them (the same test).
+var PlantSizeAskedLast bool

@@ -36,10 +36,13 @@ func TestTheTextIsAsked(t *testing.T) {
 		// what an assumption comes after is foreseen and then read, so an operation of it meets itself, which is no other name of it: a name that was one was followed for ever
 		{"an operation read twice is itself", `(val (%1 (int 0 18)) (add exact %0 %0)) (val (%2 (int 0 36)) (add exact %1 %1)) (val (%3 bool) (ge %2 %0)) (do (assume %3)) (yield %2)`, ""},
 		{"a length a statement gives", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 3 3)) (len %2)) (yield %4)`, ""},
+		{"what is read of a table, under an assumption of it", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 1 1)) (const 1)) (val (%5 (int 0 2)) (index %2 %4)) (val (%6 bool) (lt %5 %1)) (do (assume %6)) (yield %5)`, ""},
+		{"and with none", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 1 1)) (const 1)) (val (%5 (int 0 2)) (index %2 %4)) (val (%6 bool) (lt %5 %1)) (yield %5)`, "owed"},
+		{"and more than it says", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 1 1)) (const 1)) (val (%5 (int 0 1)) (index %2 %4)) (val (%6 bool) (lt %5 %1)) (do (assume %6)) (yield %5)`, "owed"},
 		{"an entry of static data, at an index known", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 1 1)) (const 1)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, ""},
 		{"and one that is not that entry", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 2 2)) (const 2)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, "wrong"},
 	} {
-		p, err := ir.Read("(ir 1 (target go) (stage P) (ops global index const add or div rem assume ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
+		p, err := ir.Read("(ir 1 (target go) (stage P) (ops global index const add or div rem assume ge gt lt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
 		if err != nil {
 			t.Fatalf("%s: %v", c.what, err)
 		}

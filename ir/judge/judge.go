@@ -42,6 +42,17 @@ func (r rng) in(s rng) bool {
 	return !s.none && (s.lo == nil || r.lo != nil && r.lo.Cmp(s.lo) >= 0) && (s.hi == nil || r.hi != nil && r.hi.Cmp(s.hi) <= 0)
 }
 
+// past is s without an end that r, what a statement gives, keeps to already: the relations are asked of the other alone, and know nothing of r.
+func (s rng) past(r rng) rng {
+	if s.lo != nil && r.lo != nil && r.lo.Cmp(s.lo) >= 0 {
+		s.lo = nil
+	}
+	if s.hi != nil && r.hi != nil && r.hi.Cmp(s.hi) <= 0 {
+		s.hi = nil
+	}
+	return s
+}
+
 // apart is whether no number is in both.
 func (r rng) apart(s rng) bool {
 	return r.none || s.none || r.lo != nil && s.hi != nil && r.lo.Cmp(s.hi) > 0 || s.lo != nil && r.hi != nil && s.lo.Cmp(r.hi) > 0
@@ -409,7 +420,7 @@ func (j *reader) ask(what string, v, x ir.V, has rng, meets bool) {
 	if says.all() {
 		return
 	}
-	j.tally(what, v, says, has, func() bool { return j.given(val(x), says, v) })
+	j.tally(what, v, says, has, func() bool { return j.given(val(x), says.past(has), v) })
 }
 
 // tally counts one range asked: so by what it was given, or by how values are to each other, or owed.
@@ -498,7 +509,7 @@ func (j *reader) asksLong(what string, v, x ir.V, has rng) {
 		return
 	}
 	says := rng{lo: big.NewInt(l[0]), hi: big.NewInt(l[1])}
-	j.tally(what, v, says, has, func() bool { return j.given(long(x), says, v) })
+	j.tally(what, v, says, has, func() bool { return j.given(long(x), says.past(has), v) })
 }
 
 // elems are what a table's elements may be: what its type says of them, and what made it. ok is whether they are integers.

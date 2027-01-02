@@ -183,6 +183,8 @@ func quiet(s *ir.Stmt) bool {
 	switch s.Op {
 	case ir.OConst, ir.OLen, ir.OAssume, ir.OGlobal, ir.OThe, ir.OFreeze:
 		return true
+	case ir.OIndex: // its index is proven one of the table's, or it is one that asks and may end the run
+		return s.Mode != ir.MTrap
 	case ir.OIf:
 		for _, r := range s.Sub {
 			if r.T != ir.TYield {

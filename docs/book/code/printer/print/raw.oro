@@ -1,0 +1,4 @@
+use result
+pub fn print(ir ∈ String) (result.Result(Array(0..255), String)) {
+    result.'ok(array { 0x4F, 0x4B, 0x0A })
+}

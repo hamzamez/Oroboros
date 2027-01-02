@@ -1,0 +1,12 @@
+use io
+
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn main() {
+    io.print_line(if enough('kg(22300), 'lb(22300)) { "go" } else { "stay" })
+}

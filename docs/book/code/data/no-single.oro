@@ -1,11 +1,12 @@
 use io
 
-set Metres = 'metres(0..10000)
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
 
-fn twice(m ∈ Metres) (Int) {
-    case m { 'metres(n) -> n * 2 }
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
 }
 
 export fn main() {
-    io.print_int(twice(100))
+    io.print_line(if enough(22300, 22300) { "go" } else { "stay" })
 }

@@ -28,11 +28,11 @@ The time is a claim like any other, so a time nobody bounded is refused:
 ```oro
 use time
 
-set Wake = 'up ∪ 'stop
+set Wake = 'up
 
 export fn nap(ms ∈ Int) () receive Wake {
     time.after(ms, self, 'up)
-    receive { 'up -> (); 'stop -> () }
+    receive { 'up -> () }
 }
 ```
 
@@ -47,8 +47,9 @@ keeps the delay in a signed word of 32 bits, and a page that asks for a longer o
 browsers, called back at once. Here the same mistake does not compile. With `ms ∈ 0..60000` in
 the header, `nap` is accepted.
 
-`Wake` has a second message that nothing here sends. A process that only waits needs one message,
-and one that says nothing: there is a set for that, whose single element is `()`:
+`Wake` is a set of one message, which is all that a process which only waits has to take
+([§11.6](data.md#one-case-and-a-number-gets-a-unit)). Where the message need not even have a name, there is a set for that too,
+whose single element is `()`:
 
 <!-- file docs/book/code/processes/wake.oro -->
 ```oro
@@ -322,7 +323,7 @@ is the look RRDNS did not take:
 use io
 use time
 
-set Wake = 'up ∪ 'stop
+set Wake = 'up
 
 fn since(t ∈ 0..2^43-1) (Nat) {
     d = time.now() - t
@@ -332,7 +333,7 @@ fn since(t ∈ 0..2^43-1) (Nat) {
 export fn main() () receive Wake {
     t = time.now()
     send(self, 'up, 50)
-    receive { 'up -> (); 'stop -> () }
+    receive { 'up -> () }
     io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" })
 }
 ```

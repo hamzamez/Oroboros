@@ -54,6 +54,16 @@ Part 2 some chapters show by staging what Part 1 shows by running: that is what 
 check compiles and holds to its outcomes. So an example file that a chapter no longer quotes is not
 deleted here: it is left, and named to the compiler's session, whose list it is.
 
+**After L238** (2027-01-02, main `2e5a8efb0`). The compiler session wrote six passages into the
+chapters with its batch, each run, and the book took them from there. A set of one case left the page of
+what variants do not do for a section of its own in the chapter on tuples and variants, "One case, and a
+number gets a unit", with the Gimli Glider, two refusals, the program, and the Go that shows nothing is
+kept for the name; `time.md`'s waits take a set of one message. `2^-3` is in the chapter on numbers. A
+printer that answers bytes is in "The smallest printer", beside what a printer may rely on. The other
+four passages (an invariant false at an allowed input, a number lent at an export, a helper that
+receives, the negative exponent among integers) stand as the compiler session wrote them. Not taught
+yet: a host that writes past the set a table is lent at (L238 item 8).
+
 **A chapter no longer ends with what is not built** (2027-01-01). Each chapter's "What other languages
 do", "Not built yet, and the decisions" and "What is not here" are its part of the reference's two
 pages, under the chapter's name: [languages.md](languages.md) and [not-built.md](not-built.md). So a
@@ -2310,6 +2320,13 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      **Mended** 2027-01-02 (L237, main `28e60d277`): a literal as a definition's parameter is refused, *"1" in a
      definition's parameters, which are names*, and so for a loop's variable, a `var`, a table's index and a quantifier's
      variable. `functions.md`'s "Parameters" shows the refusal (`code/functions/no-literal.oro.txt`).
+426. **A printer's byte that is no byte is refused twice, the second time from inside the compiler** (2027-01-02,
+     `printer.md`): `result.'ok(array { 0x4F, 300, 0x0A })` under `result.Result(Array(0..999), String)` is refused
+     *printed, line 10: what `'ok` carries in printed's parameter `f(…)` is in Array(0..255), and is given a value outside
+     it: the entry at index 1 is 300*, which is right though `printed` and line 10 are no part of the printer's file, and
+     then *main, line 52 of module os: `os/host`.WriteFile's parameter data is in Array(0..255) …*, the same said of the
+     compiler's own writing of the file. And the header `Array(0..999)` is accepted where every element is a byte. The
+     chapter says in a sentence that 300 is refused and quotes nothing.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

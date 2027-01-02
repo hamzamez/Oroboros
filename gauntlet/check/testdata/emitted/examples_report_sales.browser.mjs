@@ -29,318 +29,315 @@ export function genMain() {
 		v24 = v38;
 		continue;
 	}
-	const v53 = v25.length;
-	const v55 = new Uint32Array(8);
+	const v54 = new Uint32Array(8);
+	const v55 = new Array(8).fill(0);
 	const v56 = new Array(8).fill(0);
-	const v57 = new Array(8).fill(0);
-	let v62 = 0;
+	let v61 = 0;
+	let v62 = v54;
 	let v63 = v55;
 	let v64 = v56;
-	let v65 = v57;
-	for (;; v62 = (v62 + 1)) {
-		if ((v62 >= 8)) {
+	for (;; v61 = (v61 + 1)) {
+		if ((v61 >= 8)) {
 			break;
 		}
-		v63[v62] = 0;
-		v64[v62] = 0;
-		v65[v62] = 0;
+		v62[v61] = 0;
+		v63[v61] = 0;
+		v64[v61] = 0;
 		continue;
 	}
-	const v79 = new Uint32Array(10);
-	let v86 = 0;
-	let v87 = v63;
-	let v88 = v64;
-	let v89 = v65;
-	let v90 = v79;
-	let v91 = 0;
-	let v82;
-	let v83;
-	let v84;
-	let v85;
-	for (;; v86 = (v86 + 1)) {
-		if ((v86 >= v53)) {
-			const v99 = new Uint32Array(8);
-			const v100 = new Array(8).fill(0);
-			const v101 = new Array(8).fill(0);
-			let v106 = 0;
-			let v107 = v99;
-			let v108 = v100;
-			let v109 = v101;
-			for (;; v106 = (v106 + 1)) {
-				if ((v106 >= 8)) {
+	const v78 = new Uint32Array(10);
+	let v103 = 0;
+	let v104 = v62;
+	let v105 = v63;
+	let v106 = v64;
+	let v107 = v78;
+	let v108 = 0;
+	let v99;
+	let v100;
+	let v101;
+	let v102;
+	for (;; v103 = (v103 + 1)) {
+		if ((v103 >= 1000000)) {
+			const v135 = new Uint32Array(8);
+			const v136 = new Array(8).fill(0);
+			const v137 = new Array(8).fill(0);
+			let v142 = 0;
+			let v143 = v135;
+			let v144 = v136;
+			let v145 = v137;
+			for (;; v142 = (v142 + 1)) {
+				if ((v142 >= 8)) {
 					break;
 				}
-				const v116 = v88[v106];
-				const v117 = v89[v106];
-				v107[v106] = v87[v106];
-				v108[v106] = v116;
-				v109[v106] = v117;
+				const v152 = v105[v142];
+				const v153 = v106[v142];
+				v143[v142] = v104[v142];
+				v144[v142] = v152;
+				v145[v142] = v153;
 				continue;
 			}
-			const n1 = v91;
-			const v126 = new Uint32Array(n1);
-			for (let v127 = 0; v127 < n1; v127++) {
+			const n1 = v108;
+			const v162 = new Uint32Array(n1);
+			for (let v163 = 0; v163 < n1; v163++) {
 				let e2;
-				e2 = v90[v127];
-				v126[v127] = e2;
+				e2 = v107[v163];
+				v162[v163] = e2;
 			}
-			v82 = v107;
-			v83 = v108;
-			v84 = v109;
-			v85 = v126;
+			v99 = v143;
+			v100 = v144;
+			v101 = v145;
+			v102 = v162;
 			break;
 		}
-		const v131 = v26[v86];
-		const v133 = v88[v131];
-		const v134 = v89[v131];
-		const v135 = v25[v86];
-		v87[v131] = (v87[v131] + 1);
-		v88[v131] = (v133 + (v135 * v135));
-		v89[v131] = (v134 + v135);
-		if (((v91 < 10) || (v25[v90[9]] < v25[v86]))) {
-			const v160 = ((v91 < 10) ? v91 : 9);
-			let v166 = v160;
-			let v167 = v90;
+		const v166 = v26[v103];
+		const v168 = v105[v166];
+		const v169 = v106[v166];
+		const v170 = v25[v103];
+		v104[v166] = (v104[v166] + 1);
+		v105[v166] = (v168 + (v170 * v170));
+		v106[v166] = (v169 + v170);
+		if (((v108 < 10) || (v25[v107[9]] < v25[v103]))) {
+			const v213 = ((v108 < 10) ? v108 : 9);
+			let v219 = v213;
+			let v220 = v107;
 			for (;;) {
-				if (((v166 > 0) && (v25[v167[(v166 - 1)]] < v25[v86]))) {
-					v167[v166] = v167[(v166 - 1)];
-					v166 = (v166 - 1);
+				if (((v219 > 0) && (v25[v220[(v219 - 1)]] < v25[v103]))) {
+					v220[v219] = v220[(v219 - 1)];
+					v219 = (v219 - 1);
 					continue;
 				}
 				break;
 			}
-			v167[v166] = v86;
-			v90 = v167;
-			v91 = (v160 + 1);
+			v220[v219] = v103;
+			v107 = v220;
+			v108 = (v213 + 1);
 			continue;
 		}
 		continue;
 	}
-	let v203 = 0;
-	let v204 = 0;
-	let v205 = (BigInt(0));
-	let v206 = 0;
-	for (;; v203 = (v203 + 1)) {
-		if ((v203 >= v82.length)) {
+	let v262 = 0;
+	let v263 = 0;
+	let v264 = (BigInt(0));
+	let v265 = 0;
+	for (;; v262 = (v262 + 1)) {
+		if ((v262 >= v99.length)) {
 			break;
 		}
-		v204 = (v204 + v82[v203]);
-		v205 = ((v205 + (BigInt(v83[v203]))));
-		v206 = (v206 + v84[v203]);
+		v263 = (v263 + v99[v262]);
+		v264 = ((v264 + (BigInt(v100[v262]))));
+		v265 = (v265 + v101[v262]);
 		continue;
 	}
-	const v235 = ["north", "south", "east", "west", "islands", "coast", "hills", "capital"];
-	let v236 = 0;
-	for (;; v236 = (v236 + 1)) {
-		if ((v236 > 8)) {
+	const v294 = ["north", "south", "east", "west", "islands", "coast", "hills", "capital"];
+	let v295 = 0;
+	for (;; v295 = (v295 + 1)) {
+		if ((v295 > 8)) {
 			break;
 		}
-		let v243;
-		let v244;
-		let v245;
-		if ((v236 < 8)) {
-			v243 = v82[v236];
-			v244 = (BigInt(v83[v236]));
-			v245 = v84[v236];
+		let v302;
+		let v303;
+		let v304;
+		if ((v295 < 8)) {
+			v302 = v99[v295];
+			v303 = (BigInt(v100[v295]));
+			v304 = v101[v295];
 		} else {
-			v243 = v204;
-			v244 = v205;
-			v245 = v206;
+			v302 = v263;
+			v303 = v264;
+			v304 = v265;
 		}
-		const v254 = ((v236 < 8) ? v235[v236] : "all");
-		if ((v243 > 0)) {
-			const v270 = (((((((BigInt(v243)) * v244)) - (((BigInt(v245)) * (BigInt(v245)))))) / (BigInt((v243 * v243)))));
-			const v280 = (v245 * 100);
-			const v282 = (((v280 % 100) + 0));
-			const v284 = ((Math.trunc((v280 - v282) / 100) + 0));
-			const v287 = (v282 * 2);
-			const v289 = (v287 === 100);
-			const v290 = ((v287 > 100) ? (v284 + 1) : (v289 ? (v284 + ((v284 & 1))) : v284));
-			const v298 = ((v290 < 0) ? (0 - v290) : v290);
-			let v321 = 0;
-			let v322 = (((v298 % 100) + 0));
-			let v323 = "";
-			for (;; v321 = (v321 + 1)) {
-				if ((v321 < 2)) {
-					v323 = ((String.fromCodePoint((48 + (((v322 % 10) + 0))))) + v323);
-					v322 = ((Math.trunc(v322 / 10) + 0));
+		const v313 = ((v295 < 8) ? v294[v295] : "all");
+		if ((v302 > 0)) {
+			const v329 = (((((((BigInt(v302)) * v303)) - (((BigInt(v304)) * (BigInt(v304)))))) / (BigInt((v302 * v302)))));
+			const v339 = (v304 * 100);
+			const v341 = (((v339 % 100) + 0));
+			const v343 = ((Math.trunc((v339 - v341) / 100) + 0));
+			const v346 = (v341 * 2);
+			const v348 = (v346 === 100);
+			const v349 = ((v346 > 100) ? (v343 + 1) : (v348 ? (v343 + ((v343 & 1))) : v343));
+			const v357 = ((v349 < 0) ? (0 - v349) : v349);
+			let v380 = 0;
+			let v381 = (((v357 % 100) + 0));
+			let v382 = "";
+			for (;; v380 = (v380 + 1)) {
+				if ((v380 < 2)) {
+					v382 = ((String.fromCodePoint((48 + (((v381 % 10) + 0))))) + v382);
+					v381 = ((Math.trunc(v381 / 10) + 0));
 					continue;
 				}
 				break;
 			}
-			const v344 = ((v245 >= 0) ? ((Math.trunc(v245 / v243) + 0)) : 0);
-			const v357 = (v344 * 100);
-			const v359 = (((v357 % 100) + 0));
-			const v361 = ((Math.trunc((v357 - v359) / 100) + 0));
-			const v364 = (v359 * 2);
-			const v366 = (v364 === 100);
-			const v367 = ((v364 > 100) ? (v361 + 1) : (v366 ? (v361 + ((v361 & 1))) : v361));
-			const v375 = ((v367 < 0) ? (0 - v367) : v367);
-			let v398 = 0;
-			let v399 = (((v375 % 100) + 0));
-			let v400 = "";
-			for (;; v398 = (v398 + 1)) {
-				if ((v398 < 2)) {
-					v400 = ((String.fromCodePoint((48 + (((v399 % 10) + 0))))) + v400);
-					v399 = ((Math.trunc(v399 / 10) + 0));
+			const v403 = ((v304 >= 0) ? ((Math.trunc(v304 / v302) + 0)) : 0);
+			const v416 = (v403 * 100);
+			const v418 = (((v416 % 100) + 0));
+			const v420 = ((Math.trunc((v416 - v418) / 100) + 0));
+			const v423 = (v418 * 2);
+			const v425 = (v423 === 100);
+			const v426 = ((v423 > 100) ? (v420 + 1) : (v425 ? (v420 + ((v420 & 1))) : v420));
+			const v434 = ((v426 < 0) ? (0 - v426) : v426);
+			let v457 = 0;
+			let v458 = (((v434 % 100) + 0));
+			let v459 = "";
+			for (;; v457 = (v457 + 1)) {
+				if ((v457 < 2)) {
+					v459 = ((String.fromCodePoint((48 + (((v458 % 10) + 0))))) + v459);
+					v458 = ((Math.trunc(v458 / 10) + 0));
 					continue;
 				}
 				break;
 			}
-			let v421 = v270;
-			let v422 = v270;
+			let v480 = v329;
+			let v481 = v329;
 			for (;;) {
-				if (((v421 < (BigInt(4))))) {
+				if (((v480 < (BigInt(4))))) {
 					break;
 				}
-				v421 = ((v421 / (BigInt(4))));
-				v422 = ((v422 / (BigInt(2))));
+				v480 = ((v480 / (BigInt(4))));
+				v481 = ((v481 / (BigInt(2))));
 				continue;
 			}
-			let v451 = v422;
+			let v510 = v481;
 			for (;;) {
-				if (((((v451 * v451)) <= v270))) {
+				if (((((v510 * v510)) <= v329))) {
 					break;
 				}
-				v451 = ((((v451 + ((v270 / v451)))) / (BigInt(2))));
+				v510 = ((((v510 + ((v329 / v510)))) / (BigInt(2))));
 				continue;
 			}
-			const v469 = (Number(((v451 * (BigInt(100))))));
-			const v471 = (((v469 % 100) + 0));
-			const v473 = ((Math.trunc((v469 - v471) / 100) + 0));
-			const v476 = (v471 * 2);
-			const v478 = (v476 === 100);
-			const v479 = ((v476 > 100) ? (v473 + 1) : (v478 ? (v473 + ((v473 & 1))) : v473));
-			const v487 = ((v479 < 0) ? (0 - v479) : v479);
-			let v510 = 0;
-			let v511 = (((v487 % 100) + 0));
-			let v512 = "";
-			for (;; v510 = (v510 + 1)) {
-				if ((v510 < 2)) {
-					v512 = ((String.fromCodePoint((48 + (((v511 % 10) + 0))))) + v512);
-					v511 = ((Math.trunc(v511 / 10) + 0));
+			const v528 = (Number(((v510 * (BigInt(100))))));
+			const v530 = (((v528 % 100) + 0));
+			const v532 = ((Math.trunc((v528 - v530) / 100) + 0));
+			const v535 = (v530 * 2);
+			const v537 = (v535 === 100);
+			const v538 = ((v535 > 100) ? (v532 + 1) : (v537 ? (v532 + ((v532 & 1))) : v532));
+			const v546 = ((v538 < 0) ? (0 - v538) : v538);
+			let v569 = 0;
+			let v570 = (((v546 % 100) + 0));
+			let v571 = "";
+			for (;; v569 = (v569 + 1)) {
+				if ((v569 < 2)) {
+					v571 = ((String.fromCodePoint((48 + (((v570 % 10) + 0))))) + v571);
+					v570 = ((Math.trunc(v570 / 10) + 0));
 					continue;
 				}
 				break;
 			}
-			console.log(((((((((v254 + ": ") + (String(v243))) + " sales, ") + (((((v290 < 0) ? "-" : "") + (String(((Math.trunc(v298 / 100) + 0))))) + ".") + v323)) + ", mean ") + (((((v367 < 0) ? "-" : "") + (String(((Math.trunc(v375 / 100) + 0))))) + ".") + v400)) + ", deviation ") + (((((v479 < 0) ? "-" : "") + (String(((Math.trunc(v487 / 100) + 0))))) + ".") + v512)));
+			console.log(((((((((v313 + ": ") + (String(v302))) + " sales, ") + (((((v349 < 0) ? "-" : "") + (String(((Math.trunc(v357 / 100) + 0))))) + ".") + v382)) + ", mean ") + (((((v426 < 0) ? "-" : "") + (String(((Math.trunc(v434 / 100) + 0))))) + ".") + v459)) + ", deviation ") + (((((v538 < 0) ? "-" : "") + (String(((Math.trunc(v546 / 100) + 0))))) + ".") + v571)));
 		} else {
-			console.log((v254 + ": none"));
+			console.log((v313 + ": none"));
 		}
 		continue;
 	}
-	const v542 = (v25.length >> 1);
-	const v543 = v25.length;
-	const v544 = new Uint32Array(v543);
-	let v547 = 0;
-	let v548 = v544;
-	for (;; v547 = (v547 + 1)) {
-		if ((v547 >= v543)) {
+	const v599 = new Uint32Array(1000000);
+	let v602 = 0;
+	let v603 = v599;
+	for (;; v602 = (v602 + 1)) {
+		if ((v602 >= 1000000)) {
 			break;
 		}
-		v548[v547] = v25[v547];
+		v603[v602] = v25[v602];
 		continue;
 	}
-	let v560 = 0;
-	let v561 = v543;
-	let v562 = v548;
-	let v559;
+	let v616 = 0;
+	let v617 = 1000000;
+	let v618 = v603;
+	let v615;
 	for (;;) {
-		if (((v561 - v560) <= 1)) {
-			v559 = v562;
+		if (((v617 - v616) <= 1)) {
+			v615 = v618;
 			break;
 		}
-		const v578 = (v560 + ((v561 - v560) >> 1));
-		const v579 = v562[v560];
-		v562[v560] = v562[v578];
-		v562[v578] = v579;
-		const v583 = v562[v560];
-		let v589 = v560;
-		let v590 = (v560 + 1);
-		let v591 = v561;
-		let v592 = v562;
+		const v638 = (v616 + ((v617 - v616) >> 1));
+		const v639 = v618[v616];
+		v618[v616] = v618[v638];
+		v618[v638] = v639;
+		const v643 = v618[v616];
+		let v649 = v616;
+		let v650 = (v616 + 1);
+		let v651 = v617;
+		let v652 = v618;
 		for (;;) {
-			if ((v590 >= v591)) {
+			if ((v650 >= v651)) {
 				break;
 			}
-			const v604 = v592[v590];
-			if ((v604 < v583)) {
-				const v607 = v592[v589];
-				v592[v589] = v592[v590];
-				v592[v590] = v607;
-				v589 = (v589 + 1);
-				v590 = (v590 + 1);
+			const v665 = v652[v650];
+			if ((v665 < v643)) {
+				const v668 = v652[v649];
+				v652[v649] = v652[v650];
+				v652[v650] = v668;
+				v649 = (v649 + 1);
+				v650 = (v650 + 1);
 				continue;
 			}
-			if ((v604 === v583)) {
-				v590 = (v590 + 1);
+			if ((v665 === v643)) {
+				v650 = (v650 + 1);
 				continue;
 			}
-			const v620 = (v591 - 1);
-			const v621 = v592[v590];
-			v592[v590] = v592[v620];
-			v592[v620] = v621;
-			v591 = (v591 - 1);
+			const v681 = (v651 - 1);
+			const v682 = v652[v650];
+			v652[v650] = v652[v681];
+			v652[v681] = v682;
+			v651 = (v651 - 1);
 			continue;
 		}
-		if (((v542 < v589) && (v589 < v561))) {
-			v561 = v589;
-			v562 = v592;
+		if (((500000 < v649) && (v649 < v617))) {
+			v617 = v649;
+			v618 = v652;
 			continue;
 		}
-		if (((v542 >= v591) && (v591 > v560))) {
-			v560 = v591;
-			v562 = v592;
+		if (((500000 >= v651) && (v651 > v616))) {
+			v616 = v651;
+			v618 = v652;
 			continue;
 		}
-		v559 = v592;
+		v615 = v652;
 		break;
 	}
-	const v655 = (v559[v542] * 100);
-	const v657 = (((v655 % 100) + 0));
-	const v659 = ((Math.trunc((v655 - v657) / 100) + 0));
-	const v662 = (v657 * 2);
-	const v664 = (v662 === 100);
-	const v665 = ((v662 > 100) ? (v659 + 1) : (v664 ? (v659 + ((v659 & 1))) : v659));
-	const v673 = ((v665 < 0) ? (0 - v665) : v665);
-	let v696 = 0;
-	let v697 = (((v673 % 100) + 0));
-	let v698 = "";
-	for (;; v696 = (v696 + 1)) {
-		if ((v696 < 2)) {
-			v698 = ((String.fromCodePoint((48 + (((v697 % 10) + 0))))) + v698);
-			v697 = ((Math.trunc(v697 / 10) + 0));
+	const v713 = (v615[500000] * 100);
+	const v715 = (((v713 % 100) + 0));
+	const v717 = ((Math.trunc((v713 - v715) / 100) + 0));
+	const v720 = (v715 * 2);
+	const v722 = (v720 === 100);
+	const v723 = ((v720 > 100) ? (v717 + 1) : (v722 ? (v717 + ((v717 & 1))) : v717));
+	const v731 = ((v723 < 0) ? (0 - v723) : v723);
+	let v754 = 0;
+	let v755 = (((v731 % 100) + 0));
+	let v756 = "";
+	for (;; v754 = (v754 + 1)) {
+		if ((v754 < 2)) {
+			v756 = ((String.fromCodePoint((48 + (((v755 % 10) + 0))))) + v756);
+			v755 = ((Math.trunc(v755 / 10) + 0));
 			continue;
 		}
 		break;
 	}
-	console.log(("median: " + (((((v665 < 0) ? "-" : "") + (String(((Math.trunc(v673 / 100) + 0))))) + ".") + v698)));
-	const v727 = ["north", "south", "east", "west", "islands", "coast", "hills", "capital"];
-	let v728 = 0;
-	for (;; v728 = (v728 + 1)) {
-		if ((v728 >= v85.length)) {
+	console.log(("median: " + (((((v723 < 0) ? "-" : "") + (String(((Math.trunc(v731 / 100) + 0))))) + ".") + v756)));
+	const v785 = ["north", "south", "east", "west", "islands", "coast", "hills", "capital"];
+	let v786 = 0;
+	for (;; v786 = (v786 + 1)) {
+		if ((v786 >= v102.length)) {
 			return;
 		}
-		const v735 = v85[v728];
-		const v753 = (v25[v735] * 100);
-		const v755 = (((v753 % 100) + 0));
-		const v757 = ((Math.trunc((v753 - v755) / 100) + 0));
-		const v760 = (v755 * 2);
-		const v762 = (v760 === 100);
-		const v763 = ((v760 > 100) ? (v757 + 1) : (v762 ? (v757 + ((v757 & 1))) : v757));
-		const v771 = ((v763 < 0) ? (0 - v763) : v763);
-		let v794 = 0;
-		let v795 = (((v771 % 100) + 0));
-		let v796 = "";
-		for (;; v794 = (v794 + 1)) {
-			if ((v794 < 2)) {
-				v796 = ((String.fromCodePoint((48 + (((v795 % 10) + 0))))) + v796);
-				v795 = ((Math.trunc(v795 / 10) + 0));
+		const v793 = v102[v786];
+		const v811 = (v25[v793] * 100);
+		const v813 = (((v811 % 100) + 0));
+		const v815 = ((Math.trunc((v811 - v813) / 100) + 0));
+		const v818 = (v813 * 2);
+		const v820 = (v818 === 100);
+		const v821 = ((v818 > 100) ? (v815 + 1) : (v820 ? (v815 + ((v815 & 1))) : v815));
+		const v829 = ((v821 < 0) ? (0 - v821) : v821);
+		let v852 = 0;
+		let v853 = (((v829 % 100) + 0));
+		let v854 = "";
+		for (;; v852 = (v852 + 1)) {
+			if ((v852 < 2)) {
+				v854 = ((String.fromCodePoint((48 + (((v853 % 10) + 0))))) + v854);
+				v853 = ((Math.trunc(v853 / 10) + 0));
 				continue;
 			}
 			break;
 		}
-		console.log((((((((String((v728 + 1))) + ". sale ") + (String(v735))) + ", ") + v727[v26[v735]]) + ", ") + (((((v763 < 0) ? "-" : "") + (String(((Math.trunc(v771 / 100) + 0))))) + ".") + v796)));
+		console.log((((((((String((v786 + 1))) + ". sale ") + (String(v793))) + ", ") + v785[v26[v793]]) + ", ") + (((((v821 < 0) ? "-" : "") + (String(((Math.trunc(v829 / 100) + 0))))) + ".") + v854)));
 		continue;
 	}
 }

@@ -23,14 +23,13 @@ public final class gauntlet_differential_cases_bytes-table.java {
 		int v29 = 0;
 		long v30 = 2166136261L;
 		for (;; v29 = (v29 + 1)) {
-			final int v31 = v6.length;
-			final boolean v32 = (v29 < v31);
+			final boolean v32 = (v29 < 64);
 			if (v32) {
-				final int v37 = (v6[v29] & 0xFF);
-				final long v38 = (v30 ^ v37);
-				final long v40 = (v38 * 16777619);
-				final long v42 = (v40 & 4294967295L);
-				v30 = v42;
+				final int v36 = (v6[v29] & 0xFF);
+				final long v37 = (v30 ^ v36);
+				final long v39 = (v37 * 16777619);
+				final long v41 = (v39 & 4294967295L);
+				v30 = v41;
 				continue;
 			}
 			break;

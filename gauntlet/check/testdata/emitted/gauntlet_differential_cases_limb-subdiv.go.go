@@ -40,80 +40,80 @@ func GenRun(v0 int) int {
 			v55 = 0
 		} else {
 			var v61 int
-			if (v46 >= len(v8)) {
+			if (v46 >= 3) {
 				v61 = 0
 			} else {
 				v61 = int(v8[v46])
 			}
 			v55 = v61
 		}
-		var v70 int
+		var v68 int
 		if (v46 < 0) {
-			v70 = 0
+			v68 = 0
 		} else {
-			var v76 int
-			if (v46 >= len(v28)) {
-				v76 = 0
+			var v74 int
+			if (v46 >= 3) {
+				v74 = 0
 			} else {
-				v76 = int(v28[v46])
+				v74 = int(v28[v46])
 			}
-			v70 = v76
+			v68 = v74
 		}
-		v84 := ((v55 - v70) - v47)
-		var v87 int
-		if (v84 < 0) {
-			v87 = (v84 + 16777216)
+		v80 := ((v55 - v68) - v47)
+		var v83 int
+		if (v80 < 0) {
+			v83 = (v80 + 16777216)
 		} else {
-			v87 = v84
+			v83 = v80
 		}
-		v48[v46] = uint32(v87)
-		var v97 int
-		if (v84 < 0) {
-			v97 = 1
+		v48[v46] = uint32(v83)
+		var v93 int
+		if (v80 < 0) {
+			v93 = 1
 		} else {
-			v97 = 0
+			v93 = 0
 		}
-		v47 = v97
+		v47 = v93
 		continue
 	}
-	v104 := make([]uint32, 3)
-	var v108 int = 2
-	var v109 int = 0
-	v110 := v104
+	v100 := make([]uint32, 3)
+	var v104 int = 2
+	var v105 int = 0
+	v106 := v100
 	for {
-		if (v108 < 0) {
+		if (v104 < 0) {
 			break
 		}
-		var v119 int
-		if (v108 < 0) {
-			v119 = 0
+		var v115 int
+		if (v104 < 0) {
+			v115 = 0
 		} else {
-			var v125 int
-			if (v108 >= len(v48)) {
-				v125 = 0
+			var v121 int
+			if (v104 >= 3) {
+				v121 = 0
 			} else {
-				v125 = int(v48[v108])
+				v121 = int(v48[v104])
 			}
-			v119 = v125
+			v115 = v121
 		}
-		v132 := ((v109 * 16777216) + v119)
-		v110[v108] = uint32((v132 / 7))
-		v108, v109 = (v108 - 1), (v132 % 7)
+		v126 := ((v105 * 16777216) + v115)
+		v106[v104] = uint32((v126 / 7))
+		v104, v105 = (v104 - 1), (v126 % 7)
 		continue
 	}
-	v147 := (v0 + 1)
-	var v150 int
-	if (v147 < 0) {
-		v150 = 0
+	v141 := (v0 + 1)
+	var v144 int
+	if (v141 < 0) {
+		v144 = 0
 	} else {
-		var v156 int
-		if (v147 >= len(v110)) {
-			v156 = 0
+		var v150 int
+		if (v141 >= 3) {
+			v150 = 0
 		} else {
-			v156 = int(v110[v147])
+			v150 = int(v106[v141])
 		}
-		v150 = v156
+		v144 = v150
 	}
-	return (int(v110[v0]) + (v150 * 100000000))
+	return (int(v106[v0]) + (v144 * 100000000))
 }
 

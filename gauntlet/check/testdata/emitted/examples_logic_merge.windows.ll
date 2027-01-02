@@ -26,17 +26,16 @@ entry:
   br label %.head1
 .head1:
   %v5 = load i64, ptr %.s3
-  %v6 = load i64, ptr @orotbl8323584ce0d308fb_i8
-  %v7 = icmp samesign slt i64 %v5, %v6
+  %v7 = icmp samesign slt i64 %v5, 7
   br i1 %v7, label %.then5, label %.else6
 .then5:
   %.d7 = getelementptr inbounds i8, ptr @orotbl8323584ce0d308fb_i8, i64 8
   %.e8 = getelementptr inbounds i8, ptr %.d7, i64 %v5
   %.b9 = load i8, ptr %.e8
-  %v10 = zext i8 %.b9 to i64
-  %v11 = call i64 @"win/print.print_int~4dcaa9cff7"(i64 %v10)
-  %v13 = add nuw nsw i64 %v5, 1
-  store i64 %v13, ptr %.s3
+  %v9 = zext i8 %.b9 to i64
+  %v10 = call i64 @"win/print.print_int~4dcaa9cff7"(i64 %v9)
+  %v12 = add nuw nsw i64 %v5, 1
+  store i64 %v12, ptr %.s3
   br label %.head1
 .else6:
   br label %.exit2
@@ -44,18 +43,17 @@ entry:
   store i64 0, ptr %.s14
   br label %.head12
 .head12:
-  %v21 = load i64, ptr %.s14
-  %v22 = load i64, ptr @orotbl281ca558946ab237_i8
-  %v23 = icmp samesign slt i64 %v21, %v22
-  br i1 %v23, label %.then16, label %.else17
+  %v19 = load i64, ptr %.s14
+  %v21 = icmp samesign slt i64 %v19, 5
+  br i1 %v21, label %.then16, label %.else17
 .then16:
   %.d18 = getelementptr inbounds i8, ptr @orotbl281ca558946ab237_i8, i64 8
-  %.e19 = getelementptr inbounds i8, ptr %.d18, i64 %v21
+  %.e19 = getelementptr inbounds i8, ptr %.d18, i64 %v19
   %.b20 = load i8, ptr %.e19
-  %v26 = zext i8 %.b20 to i64
-  %v27 = call i64 @"win/print.print_int~4dcaa9cff7"(i64 %v26)
-  %v29 = add nuw nsw i64 %v21, 1
-  store i64 %v29, ptr %.s14
+  %v23 = zext i8 %.b20 to i64
+  %v24 = call i64 @"win/print.print_int~4dcaa9cff7"(i64 %v23)
+  %v26 = add nuw nsw i64 %v19, 1
+  store i64 %v26, ptr %.s14
   br label %.head12
 .else17:
   br label %.exit13

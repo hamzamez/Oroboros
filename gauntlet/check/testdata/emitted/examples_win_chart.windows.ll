@@ -218,7 +218,7 @@ entry:
   ret ptr %v5
 }
 
-define internal i64 @"chart~ae1cd2980c"(i64 range(i64 1, 65) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i64 @"chart~07bdd44b4b"(i64 range(i64 1, 65) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.cell13 = alloca i32
   %.cell19 = alloca i32
@@ -335,7 +335,7 @@ entry:
   call void @ExitProcess(i32 %.c70)
   unreachable
 .else51:
-  %v92 = call i64 @"draw~ab1dacf0ad"(i64 %v0, ptr %v6, ptr %v1)
+  %v92 = call i64 @"draw~015854ecae"(i64 %v0, ptr %v6, ptr %v1)
   %v93 = call i64 @"windows/windowsx.SelectBitmap~aa8cc0e2ec"(ptr %v6, ptr %v66)
   %v95 = mul nuw nsw i64 4, %v4
   %v97 = mul nuw nsw i64 %v95, 200
@@ -390,7 +390,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"draw~ab1dacf0ad"(i64 range(i64 1, 65) %v0, ptr %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i64 @"draw~015854ecae"(i64 range(i64 1, 65) %v0, ptr %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s17 = alloca i64
   %.st22 = alloca [8 x i8], align 4
@@ -462,15 +462,14 @@ entry:
 .head36:
   %v42 = load i64, ptr %.s38
   %v43 = load i64, ptr %.s39
-  %v44 = load i64, ptr %v2
-  %v45 = icmp samesign sge i64 %v42, %v44
+  %v45 = icmp samesign sge i64 %v42, 64
   br i1 %v45, label %.then41, label %.else42
 .then41:
   store i1 true, ptr %.s44
   br label %.join43
 .else42:
-  %v52 = icmp samesign sge i64 %v42, %v0
-  store i1 %v52, ptr %.s44
+  %v50 = icmp samesign sge i64 %v42, %v0
+  store i1 %v50, ptr %.s44
   br label %.join43
 .join43:
   %v46 = load i1, ptr %.s44
@@ -479,89 +478,88 @@ entry:
   store i64 %v43, ptr %.s48
   br label %.exit37
 .else47:
-  %v58 = add nuw nsw i64 %v42, 1
+  %v55 = add nuw nsw i64 %v42, 1
   %.d50 = getelementptr inbounds i8, ptr %v2, i64 8
   %.e51 = getelementptr inbounds i32, ptr %.d50, i64 %v42
   %.b52 = load i32, ptr %.e51
-  %v59 = zext i32 %.b52 to i64
-  %v60 = icmp samesign sgt i64 %v59, %v43
-  br i1 %v60, label %.then54, label %.else55
+  %v56 = zext i32 %.b52 to i64
+  %v57 = icmp samesign sgt i64 %v56, %v43
+  br i1 %v57, label %.then54, label %.else55
 .then54:
   %.d57 = getelementptr inbounds i8, ptr %v2, i64 8
   %.e58 = getelementptr inbounds i32, ptr %.d57, i64 %v42
   %.b59 = load i32, ptr %.e58
-  %v64 = zext i32 %.b59 to i64
-  store i64 %v64, ptr %.s60
+  %v61 = zext i32 %.b59 to i64
+  store i64 %v61, ptr %.s60
   br label %.join56
 .else55:
   store i64 %v43, ptr %.s60
   br label %.join56
 .join56:
-  %v61 = load i64, ptr %.s60
-  store i64 %v58, ptr %.s38
-  store i64 %v61, ptr %.s39
+  %v58 = load i64, ptr %.s60
+  store i64 %v55, ptr %.s38
+  store i64 %v58, ptr %.s39
   br label %.head36
 .exit37:
   %v41 = load i64, ptr %.s48
   %.c61 = trunc i64 11824680 to i32
-  %v69 = call ptr @CreateSolidBrush(i32 %.c61)
-  %v70 = icmp eq ptr %v69, null
-  br i1 %v70, label %.then63, label %.else64
+  %v66 = call ptr @CreateSolidBrush(i32 %.c61)
+  %v67 = icmp eq ptr %v66, null
+  br i1 %v67, label %.then63, label %.else64
 .then63:
   br label %.join65
 .else64:
   store i64 0, ptr %.s68
   br label %.head66
 .head66:
-  %v74 = load i64, ptr %.s68
-  %v75 = icmp samesign sge i64 %v74, %v0
-  br i1 %v75, label %.then70, label %.else71
+  %v71 = load i64, ptr %.s68
+  %v72 = icmp samesign sge i64 %v71, %v0
+  br i1 %v72, label %.then70, label %.else71
 .then70:
   store i1 true, ptr %.s73
   br label %.join72
 .else71:
-  %v82 = load i64, ptr %v2
-  %v83 = icmp samesign sge i64 %v74, %v82
-  store i1 %v83, ptr %.s73
+  %v80 = icmp samesign sge i64 %v71, 64
+  store i1 %v80, ptr %.s73
   br label %.join72
 .join72:
-  %v76 = load i1, ptr %.s73
-  br i1 %v76, label %.then75, label %.else76
+  %v73 = load i1, ptr %.s73
+  br i1 %v73, label %.then75, label %.else76
 .then75:
   br label %.exit67
 .else76:
-  %v87 = mul nuw nsw i64 32, %v74
-  %v89 = add nuw nsw i64 %v87, 4
+  %v86 = mul nuw nsw i64 32, %v71
+  %v88 = add nuw nsw i64 %v86, 4
   %.d79 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.e80 = getelementptr inbounds i32, ptr %.d79, i64 %v74
+  %.e80 = getelementptr inbounds i32, ptr %.d79, i64 %v71
   %.b81 = load i32, ptr %.e80
-  %v90 = zext i32 %.b81 to i64
-  %v91 = call i64 @"tall~795c32491b"(i64 %v41, i64 %v90)
-  %v93 = sub nsw i64 200, %v91
-  %v95 = mul nuw nsw i64 32, %v74
-  %v97 = add nuw nsw i64 %v95, 28
+  %v89 = zext i32 %.b81 to i64
+  %v90 = call i64 @"tall~795c32491b"(i64 %v41, i64 %v89)
+  %v92 = sub nsw i64 200, %v90
+  %v94 = mul nuw nsw i64 32, %v71
+  %v96 = add nuw nsw i64 %v94, 28
   store [16 x i8] zeroinitializer, ptr %.st86, align 4
   %.c87 = trunc i64 200 to i32
   %.f88 = getelementptr i8, ptr %.st86, i64 12
   store i32 %.c87, ptr %.f88, align 4
-  %.c89 = trunc i64 %v89 to i32
+  %.c89 = trunc i64 %v88 to i32
   %.f90 = getelementptr i8, ptr %.st86, i64 0
   store i32 %.c89, ptr %.f90, align 4
-  %.c91 = trunc i64 %v97 to i32
+  %.c91 = trunc i64 %v96 to i32
   %.f92 = getelementptr i8, ptr %.st86, i64 8
   store i32 %.c91, ptr %.f92, align 4
-  %.c93 = trunc i64 %v93 to i32
+  %.c93 = trunc i64 %v92 to i32
   %.f94 = getelementptr i8, ptr %.st86, i64 4
   store i32 %.c93, ptr %.f94, align 4
-  %v99 = getelementptr i8, ptr %.st86, i64 0
-  %.c95 = call i32 @FillRect(ptr %v1, ptr %v99, ptr %v69)
-  %v100 = sext i32 %.c95 to i64
-  %v102 = add nuw nsw i64 %v74, 1
-  store i64 %v102, ptr %.s68
+  %v98 = getelementptr i8, ptr %.st86, i64 0
+  %.c95 = call i32 @FillRect(ptr %v1, ptr %v98, ptr %v66)
+  %v99 = sext i32 %.c95 to i64
+  %v101 = add nuw nsw i64 %v71, 1
+  store i64 %v101, ptr %.s68
   br label %.head66
 .exit67:
-  %.c97 = call i32 @DeleteObject(ptr %v69)
-  %v103 = sext i32 %.c97 to i64
+  %.c97 = call i32 @DeleteObject(ptr %v66)
+  %v102 = sext i32 %.c97 to i64
   br label %.join65
 .join65:
   ret i64 0
@@ -766,7 +764,7 @@ entry:
   %.d41 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e42 = getelementptr inbounds ptr, ptr %.d41, i64 1
   %v55 = load ptr, ptr %.e42
-  %v56 = call i64 @"chart~ae1cd2980c"(i64 %v6, ptr %v27, ptr %v55)
+  %v56 = call i64 @"chart~07bdd44b4b"(i64 %v6, ptr %v27, ptr %v55)
   br label %.join40
 .else39:
   %v58 = call i64 @"win/print.print_str~82757cccfc"()

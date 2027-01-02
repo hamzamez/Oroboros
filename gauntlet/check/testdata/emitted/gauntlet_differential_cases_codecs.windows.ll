@@ -28,36 +28,35 @@ entry:
   ret { i64, i1 } %.r9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~6ae974174a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~45cfab474e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s9 = alloca ptr
-  %v1 = load i64, ptr %v0
-  %v3 = call ptr @term.lang.allocate_raw(i64 %v1, i64 1)
-  store i64 %v1, ptr %v3
+  %v3 = call ptr @term.lang.allocate_raw(i64 16, i64 1)
+  store i64 16, ptr %v3
   store i64 0, ptr %.s4
   store ptr %v3, ptr %.s5
   br label %.head2
 .head2:
   %v7 = load i64, ptr %.s4
   %v8 = load ptr, ptr %.s5
-  %v9 = icmp samesign sge i64 %v7, %v1
-  br i1 %v9, label %.then7, label %.else8
+  %v10 = icmp samesign sge i64 %v7, 16
+  br i1 %v10, label %.then7, label %.else8
 .then7:
   store ptr %v8, ptr %.s9
   br label %.exit3
 .else8:
-  %v15 = add nuw nsw i64 %v7, 1
+  %v14 = add nuw nsw i64 %v7, 1
   %.d11 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v7
   %.b13 = load i8, ptr %.e12
-  %v16 = zext i8 %.b13 to i64
+  %v15 = zext i8 %.b13 to i64
   %.d14 = getelementptr inbounds i8, ptr %v8, i64 8
   %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v7
-  %.z16 = trunc i64 %v16 to i8
+  %.z16 = trunc i64 %v15 to i8
   store i8 %.z16, ptr %.e15
-  store i64 %v15, ptr %.s4
+  store i64 %v14, ptr %.s4
   store ptr %v8, ptr %.s5
   br label %.head2
 .exit3:
@@ -65,40 +64,42 @@ entry:
   ret ptr %v6
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~7f596544dc"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~b43d593e5b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s9 = alloca ptr
-  %v1 = load i64, ptr %v0
-  %v3 = call ptr @term.lang.allocate_raw(i64 %v1, i64 1)
-  store i64 %v1, ptr %v3
+  %v3 = call ptr @term.lang.allocate_raw(i64 16, i64 1)
+  store i64 16, ptr %v3
   store i64 0, ptr %.s4
   store ptr %v3, ptr %.s5
   br label %.head2
 .head2:
   %v7 = load i64, ptr %.s4
   %v8 = load ptr, ptr %.s5
-  %v9 = icmp samesign sge i64 %v7, %v1
-  br i1 %v9, label %.then7, label %.else8
+  %v10 = icmp samesign sge i64 %v7, 16
+  br i1 %v10, label %.then7, label %.else8
 .then7:
   store ptr %v8, ptr %.s9
   br label %.exit3
 .else8:
-  %v15 = add nuw nsw i64 %v7, 1
+  %v14 = add nuw nsw i64 %v7, 1
   %.d11 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v7
   %.b13 = load i8, ptr %.e12
-  %v16 = zext i8 %.b13 to i64
+  %v15 = zext i8 %.b13 to i64
   %.d14 = getelementptr inbounds i8, ptr %v8, i64 8
   %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v7
-  %.z16 = trunc i64 %v16 to i8
+  %.z16 = trunc i64 %v15 to i8
   store i8 %.z16, ptr %.e15
-  store i64 %v15, ptr %.s4
+  store i64 %v14, ptr %.s4
   store ptr %v8, ptr %.s5
   br label %.head2
 .exit3:
   %v6 = load ptr, ptr %.s9
+  %v17 = getelementptr i8, ptr %v0, i64 0
+  %v18 = load i64, ptr %v0
+  %v20 = call i1 @term.lang.release(ptr %v17, i64 %v18, i64 1)
   ret ptr %v6
 }
 
@@ -246,37 +247,34 @@ entry:
   ret ptr %v6
 }
 
-define internal range(i64 0, 16777216) i64 @"copies~c0b1dd8685"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 16777216) i64 @"copies~d61ae0dc19"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %v1 = call ptr @"bytes.copy~6ae974174a"(ptr %v0)
-  %v2 = call ptr @"bytes.copy~7f596544dc"(ptr %v0)
-  %v4 = getelementptr i8, ptr %v0, i64 0
-  %v5 = load i64, ptr %v0
-  %v7 = call i1 @term.lang.release(ptr %v4, i64 %v5, i64 1)
-  %v11 = call ptr @"bytes.put~0085b35d92"(ptr %v1)
-  %.d5 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e6 = getelementptr inbounds i8, ptr %.d5, i64 0
-  %.b7 = load i8, ptr %.e6
-  %v13 = zext i8 %.b7 to i64
-  %.d8 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 3
-  %.b10 = load i8, ptr %.e9
-  %v15 = zext i8 %.b10 to i64
-  %v16 = getelementptr i8, ptr %v11, i64 0
-  %v17 = load i64, ptr %v11
-  %v19 = call i1 @term.lang.release(ptr %v16, i64 %v17, i64 1)
-  %v21 = mul nuw nsw i64 %v15, 256
-  %v22 = add nuw nsw i64 %v13, %v21
-  %.d14 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.e15 = getelementptr inbounds i8, ptr %.d14, i64 0
-  %.b16 = load i8, ptr %.e15
-  %v24 = zext i8 %.b16 to i64
-  %v25 = getelementptr i8, ptr %v2, i64 0
-  %v26 = load i64, ptr %v2
-  %v28 = call i1 @term.lang.release(ptr %v25, i64 %v26, i64 1)
-  %v30 = mul nuw nsw i64 %v24, 65536
-  %v31 = add nuw nsw i64 %v22, %v30
-  ret i64 %v31
+  %v1 = call ptr @"bytes.copy~45cfab474e"(ptr %v0)
+  %v2 = call ptr @"bytes.copy~b43d593e5b"(ptr %v0)
+  %v4 = call ptr @"bytes.put~0085b35d92"(ptr %v1)
+  %.d4 = getelementptr inbounds i8, ptr %v4, i64 8
+  %.e5 = getelementptr inbounds i8, ptr %.d4, i64 0
+  %.b6 = load i8, ptr %.e5
+  %v6 = zext i8 %.b6 to i64
+  %.d7 = getelementptr inbounds i8, ptr %v4, i64 8
+  %.e8 = getelementptr inbounds i8, ptr %.d7, i64 3
+  %.b9 = load i8, ptr %.e8
+  %v8 = zext i8 %.b9 to i64
+  %v9 = getelementptr i8, ptr %v4, i64 0
+  %v10 = load i64, ptr %v4
+  %v12 = call i1 @term.lang.release(ptr %v9, i64 %v10, i64 1)
+  %v14 = mul nuw nsw i64 %v8, 256
+  %v15 = add nuw nsw i64 %v6, %v14
+  %.d13 = getelementptr inbounds i8, ptr %v2, i64 8
+  %.e14 = getelementptr inbounds i8, ptr %.d13, i64 0
+  %.b15 = load i8, ptr %.e14
+  %v17 = zext i8 %.b15 to i64
+  %v18 = getelementptr i8, ptr %v2, i64 0
+  %v19 = load i64, ptr %v2
+  %v21 = call i1 @term.lang.release(ptr %v18, i64 %v19, i64 1)
+  %v23 = mul nuw nsw i64 %v17, 65536
+  %v24 = add nuw nsw i64 %v15, %v23
+  ret i64 %v24
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"fill~738949b1ec"(i64 range(i64 0, 256) %v0) #0 {
@@ -357,7 +355,7 @@ entry:
   store i64 %.sel27, ptr %.s28
   %v27 = load i64, ptr %.s28
   %v29 = call i64 @"sum~cd36a1e4e2"(ptr %v1)
-  %v30 = call i64 @"copies~c0b1dd8685"(ptr %v1)
+  %v30 = call i64 @"copies~d61ae0dc19"(ptr %v1)
   %v35 = icmp samesign sle i64 32, 63
   br i1 %v35, label %.then32, label %.else33
 .then32:

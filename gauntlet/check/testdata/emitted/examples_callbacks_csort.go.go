@@ -11,107 +11,107 @@ func GenMain() {
 	v6 := oroGentblb9589506dafe02ed___byte[:]
 	var v8 int = 0
 	for ; ; v8 = (v8 + 1) {
-		if (v8 < len(v6)) {
+		if (v8 < 11) {
 			fmt.Println((strconv.Itoa(int(v6[v8]))))
 			continue
 		}
 		break
 	}
-	var v23 int = 0
-	var v24 int = 0
-	for ; ; v23 = (v23 + 1) {
-		if (v23 < 100) {
-			var n29 int = 20
-			v29 := make([]byte, n29)
-			for v30 := 0; v30 < n29; v30++ {
-				var e29 int
-				e29 = (((v30 * 7) + (v23 * 13)) & 15)
-				v29[v30] = byte(e29)
+	var v21 int = 0
+	var v22 int = 0
+	for ; ; v21 = (v21 + 1) {
+		if (v21 < 100) {
+			var n27 int = 20
+			v27 := make([]byte, n27)
+			for v28 := 0; v28 < n27; v28++ {
+				var e27 int
+				e27 = (((v28 * 7) + (v21 * 13)) & 15)
+				v27[v28] = byte(e27)
 			}
-			v39 := make([]byte, 16)
-			var v42 int = 0
-			v43 := v39
-			for ; ; v42 = (v42 + 1) {
-				if (v42 < 20) {
-					v47 := int(v29[v42])
-					v43[v47] = byte((int(v43[v47]) + 1))
+			v37 := make([]byte, 16)
+			var v40 int = 0
+			v41 := v37
+			for ; ; v40 = (v40 + 1) {
+				if (v40 < 20) {
+					v45 := int(v27[v40])
+					v41[v45] = byte((int(v41[v45]) + 1))
 					continue
 				}
 				break
 			}
-			v57 := make([]byte, 20)
+			v55 := make([]byte, 20)
+			var v60 int = 0
+			var v61 int = 0
 			var v62 int = 0
-			var v63 int = 0
-			var v64 int = 0
-			v65 := v57
+			v63 := v55
 			for {
-				if (v62 >= 16) {
+				if (v60 >= 16) {
 					break
 				}
-				if ((v64 < int(v43[v62])) && (v63 < len(v65))) {
-					v65[v63] = byte(v62)
-					v63, v64 = (v63 + 1), (v64 + 1)
+				if ((v62 < int(v41[v60])) && (v61 < len(v63))) {
+					v63[v61] = byte(v60)
+					v61, v62 = (v61 + 1), (v62 + 1)
 					continue
 				}
-				v62, v64 = (v62 + 1), 0
+				v60, v62 = (v60 + 1), 0
 				continue
 			}
-			var v94 int = 1
-			var v95 bool = true
-			for ; ; v94 = (v94 + 1) {
-				if (v94 >= len(v65)) {
+			var v92 int = 1
+			var v93 bool = true
+			for ; ; v92 = (v92 + 1) {
+				if (v92 >= 20) {
 					break
 				}
-				v95 = (v95 && (int(v65[(v94 - 1)]) <= int(v65[v94])))
+				v93 = (v93 && (int(v63[(v92 - 1)]) <= int(v63[v92])))
 				continue
 			}
-			var v111 bool
-			if v95 {
-				v113 := make([]byte, 16)
-				var v116 int = 0
-				v117 := v113
-				for ; ; v116 = (v116 + 1) {
-					if (v116 < 20) {
-						v121 := int(v29[v116])
-						v117[v121] = byte((int(v117[v121]) + 1))
+			var v107 bool
+			if v93 {
+				v109 := make([]byte, 16)
+				var v112 int = 0
+				v113 := v109
+				for ; ; v112 = (v112 + 1) {
+					if (v112 < 20) {
+						v117 := int(v27[v112])
+						v113[v117] = byte((int(v113[v117]) + 1))
 						continue
 					}
 					break
 				}
-				v131 := make([]byte, 16)
-				var v134 int = 0
-				v135 := v131
-				for ; ; v134 = (v134 + 1) {
-					if (v134 < len(v65)) {
-						v140 := int(v65[v134])
-						v135[v140] = byte((int(v135[v140]) + 1))
+				v127 := make([]byte, 16)
+				var v130 int = 0
+				v131 := v127
+				for ; ; v130 = (v130 + 1) {
+					if (v130 < 20) {
+						v135 := int(v63[v130])
+						v131[v135] = byte((int(v131[v135]) + 1))
 						continue
 					}
 					break
 				}
-				var v153 int = 0
-				var v154 bool = true
-				for ; ; v153 = (v153 + 1) {
-					if (v153 >= 16) {
+				var v147 int = 0
+				var v148 bool = true
+				for ; ; v147 = (v147 + 1) {
+					if (v147 >= 16) {
 						break
 					}
-					v154 = (v154 && (int(v117[v153]) == int(v135[v153])))
+					v148 = (v148 && (int(v113[v147]) == int(v131[v147])))
 					continue
 				}
-				v111 = v154
+				v107 = v148
 			} else {
-				v111 = false
+				v107 = false
 			}
-			var v174 int
-			if (v111 && (v24 < 100)) {
-				v174 = (v24 + 1)
+			var v168 int
+			if (v107 && (v22 < 100)) {
+				v168 = (v22 + 1)
 			} else {
-				v174 = v24
+				v168 = v22
 			}
-			v24 = v174
+			v22 = v168
 			continue
 		}
-		fmt.Println((strconv.Itoa(v24)))
+		fmt.Println((strconv.Itoa(v22)))
 		break
 	}
 	return 

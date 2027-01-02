@@ -82,256 +82,250 @@ public final class examples_logic_cards.java {
 		int v101 = 0;
 		String v102 = "";
 		for (;; v101 = (v101 + 1)) {
-			final int v103 = v50.length;
-			final boolean v104 = (v101 >= v103);
+			final boolean v104 = (v101 >= 20);
 			if (v104) {
 				break;
 			}
-			final boolean v112 = (v101 == 0);
-			String v113 = "";
-			if (v112) {
-				v113 = "";
+			final boolean v110 = (v101 == 0);
+			String v111 = "";
+			if (v110) {
+				v111 = "";
 			} else {
-				v113 = " ";
+				v111 = " ";
 			}
-			final String v118 = (v102.concat(v113));
-			final int v119 = v50[v101];
-			final String v120 = (Long.toString(v119));
-			final String v121 = (v118.concat(v120));
-			v102 = v121;
+			final String v116 = (v102.concat(v111));
+			final int v117 = v50[v101];
+			final String v118 = (Long.toString(v117));
+			final String v119 = (v116.concat(v118));
+			v102 = v119;
 			continue;
 		}
-		final String v123 = (v102.concat("\n"));
-		final byte[] v124 = (v123.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v125 = (java.lang.System.out);
-		final int v126 = v124.length;
-		v125.write(v124, 0, v126);
-		v125.flush();
-		final int v130 = v50.length;
-		final int n5 = v130;
-		final byte[] v131 = new byte[n5];
-		for (int v132 = 0; v132 < n5; v132++) {
+		final String v121 = (v102.concat("\n"));
+		final byte[] v122 = (v121.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v123 = (java.lang.System.out);
+		final int v124 = v122.length;
+		v123.write(v122, 0, v124);
+		v123.flush();
+		final int n5 = 20;
+		final byte[] v129 = new byte[n5];
+		for (int v130 = 0; v130 < n5; v130++) {
 			int e6 = 0;
-			final int v133 = v50[v132];
-			final int v135 = (v133 / 10);
-			final int v137 = (v135 % 10);
-			e6 = v137;
-			v131[v132] = (byte) (e6);
+			final int v131 = v50[v130];
+			final int v133 = (v131 / 10);
+			final int v135 = (v133 % 10);
+			e6 = v135;
+			v129[v130] = (byte) (e6);
 		}
-		final short[] v138 = new short[v130];
+		final short[] v137 = new short[20];
+		int v141 = 0;
 		int v142 = 0;
-		int v143 = 0;
-		short[] v144 = v138;
-		for (;; v142 = (v142 + 1)) {
-			final boolean v152 = (v142 > 9);
+		short[] v143 = v137;
+		for (;; v141 = (v141 + 1)) {
+			final boolean v152 = (v141 > 9);
 			if (v152) {
 				break;
 			}
 			int v158 = 0;
-			int v159 = v143;
-			short[] v160 = v144;
+			int v159 = v142;
+			short[] v160 = v143;
 			for (;; v158 = (v158 + 1)) {
-				final boolean v166 = (v158 >= v130);
-				if (v166) {
+				final boolean v169 = (v158 >= 20);
+				if (v169) {
 					break;
 				}
-				final int v171 = v131[v158];
-				final boolean v172 = (v171 == v142);
-				if (v172) {
-					final int v177 = v50[v158];
-					v160[v159] = (short) (v177);
-					final int v182 = (v159 + 1);
-					v159 = v182;
+				final int v172 = v129[v158];
+				final boolean v173 = (v172 == v141);
+				if (v173) {
+					final int v178 = v50[v158];
+					v160[v159] = (short) (v178);
+					final int v183 = (v159 + 1);
+					v159 = v183;
 					continue;
 				}
 				continue;
 			}
-			v143 = v159;
-			v144 = v160;
+			v142 = v159;
+			v143 = v160;
 			continue;
 		}
-		int v193 = 0;
-		String v194 = "";
-		for (;; v193 = (v193 + 1)) {
-			final int v195 = v144.length;
-			final boolean v196 = (v193 >= v195);
-			if (v196) {
+		int v194 = 0;
+		String v195 = "";
+		for (;; v194 = (v194 + 1)) {
+			final boolean v197 = (v194 >= 20);
+			if (v197) {
 				break;
 			}
-			final boolean v204 = (v193 == 0);
-			String v205 = "";
-			if (v204) {
-				v205 = "";
+			final boolean v203 = (v194 == 0);
+			String v204 = "";
+			if (v203) {
+				v204 = "";
 			} else {
-				v205 = " ";
+				v204 = " ";
 			}
-			final String v210 = (v194.concat(v205));
-			final int v211 = v144[v193];
-			final String v212 = (Long.toString(v211));
-			final String v213 = (v210.concat(v212));
-			v194 = v213;
+			final String v209 = (v195.concat(v204));
+			final int v210 = v143[v194];
+			final String v211 = (Long.toString(v210));
+			final String v212 = (v209.concat(v211));
+			v195 = v212;
 			continue;
 		}
-		final String v215 = (v194.concat("\n"));
-		final byte[] v216 = (v215.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v217 = (java.lang.System.out);
-		final int v218 = v216.length;
-		v217.write(v216, 0, v218);
-		v217.flush();
+		final String v214 = (v195.concat("\n"));
+		final byte[] v215 = (v214.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v216 = (java.lang.System.out);
+		final int v217 = v215.length;
+		v216.write(v215, 0, v217);
+		v216.flush();
 		final int n7 = 20;
-		final byte[] v223 = new byte[n7];
-		for (int v224 = 0; v224 < n7; v224++) {
+		final byte[] v222 = new byte[n7];
+		for (int v223 = 0; v223 < n7; v223++) {
 			int e8 = 0;
-			final int v225 = v1[v224];
-			final int v227 = (v225 % 10);
-			e8 = v227;
-			v223[v224] = (byte) (e8);
+			final int v224 = v1[v223];
+			final int v226 = (v224 % 10);
+			e8 = v226;
+			v222[v223] = (byte) (e8);
 		}
-		final short[] v229 = new short[20];
+		final short[] v228 = new short[20];
+		int v232 = 0;
 		int v233 = 0;
-		int v234 = 0;
-		short[] v235 = v229;
-		for (;; v233 = (v233 + 1)) {
-			final boolean v244 = (v233 > 9);
-			if (v244) {
+		short[] v234 = v228;
+		for (;; v232 = (v232 + 1)) {
+			final boolean v243 = (v232 > 9);
+			if (v243) {
 				break;
 			}
-			int v250 = 0;
-			int v251 = v234;
-			short[] v252 = v235;
-			for (;; v250 = (v250 + 1)) {
-				final boolean v261 = (v250 >= 20);
-				if (v261) {
+			int v249 = 0;
+			int v250 = v233;
+			short[] v251 = v234;
+			for (;; v249 = (v249 + 1)) {
+				final boolean v260 = (v249 >= 20);
+				if (v260) {
 					break;
 				}
-				final int v264 = v223[v250];
-				final boolean v265 = (v264 == v233);
-				if (v265) {
-					final int v270 = v1[v250];
-					v252[v251] = (short) (v270);
-					final int v275 = (v251 + 1);
-					v251 = v275;
+				final int v263 = v222[v249];
+				final boolean v264 = (v263 == v232);
+				if (v264) {
+					final int v269 = v1[v249];
+					v251[v250] = (short) (v269);
+					final int v274 = (v250 + 1);
+					v250 = v274;
 					continue;
 				}
 				continue;
 			}
+			v233 = v250;
 			v234 = v251;
-			v235 = v252;
 			continue;
 		}
-		final int v283 = v235.length;
-		final int n9 = v283;
-		final byte[] v284 = new byte[n9];
-		for (int v285 = 0; v285 < n9; v285++) {
+		final int n9 = 20;
+		final byte[] v283 = new byte[n9];
+		for (int v284 = 0; v284 < n9; v284++) {
 			int e10 = 0;
-			final int v286 = v235[v285];
-			final int v288 = (v286 / 10);
-			final int v290 = (v288 % 10);
-			e10 = v290;
-			v284[v285] = (byte) (e10);
+			final int v285 = v234[v284];
+			final int v287 = (v285 / 10);
+			final int v289 = (v287 % 10);
+			e10 = v289;
+			v283[v284] = (byte) (e10);
 		}
-		final short[] v291 = new short[v283];
+		final short[] v291 = new short[20];
 		int v295 = 0;
 		int v296 = 0;
 		short[] v297 = v291;
 		for (;; v295 = (v295 + 1)) {
-			final boolean v305 = (v295 > 9);
-			if (v305) {
+			final boolean v306 = (v295 > 9);
+			if (v306) {
 				break;
 			}
-			int v311 = 0;
-			int v312 = v296;
-			short[] v313 = v297;
-			for (;; v311 = (v311 + 1)) {
-				final boolean v319 = (v311 >= v283);
-				if (v319) {
+			int v312 = 0;
+			int v313 = v296;
+			short[] v314 = v297;
+			for (;; v312 = (v312 + 1)) {
+				final boolean v323 = (v312 >= 20);
+				if (v323) {
 					break;
 				}
-				final int v324 = v284[v311];
-				final boolean v325 = (v324 == v295);
-				if (v325) {
-					final int v330 = v235[v311];
-					v313[v312] = (short) (v330);
-					final int v335 = (v312 + 1);
-					v312 = v335;
+				final int v326 = v283[v312];
+				final boolean v327 = (v326 == v295);
+				if (v327) {
+					final int v332 = v234[v312];
+					v314[v313] = (short) (v332);
+					final int v337 = (v313 + 1);
+					v313 = v337;
 					continue;
 				}
 				continue;
 			}
-			v296 = v312;
-			v297 = v313;
+			v296 = v313;
+			v297 = v314;
 			continue;
 		}
-		final int v343 = v297.length;
-		final int n11 = v343;
-		final byte[] v344 = new byte[n11];
-		for (int v345 = 0; v345 < n11; v345++) {
+		final int n11 = 20;
+		final byte[] v346 = new byte[n11];
+		for (int v347 = 0; v347 < n11; v347++) {
 			int e12 = 0;
-			final int v346 = v297[v345];
-			final int v348 = (v346 / 100);
-			e12 = v348;
-			v344[v345] = (byte) (e12);
+			final int v348 = v297[v347];
+			final int v350 = (v348 / 100);
+			e12 = v350;
+			v346[v347] = (byte) (e12);
 		}
-		final short[] v349 = new short[v343];
-		int v353 = 0;
-		int v354 = 0;
-		short[] v355 = v349;
-		for (;; v353 = (v353 + 1)) {
-			final boolean v363 = (v353 > 9);
-			if (v363) {
+		final short[] v352 = new short[20];
+		int v356 = 0;
+		int v357 = 0;
+		short[] v358 = v352;
+		for (;; v356 = (v356 + 1)) {
+			final boolean v367 = (v356 > 9);
+			if (v367) {
 				break;
 			}
-			int v369 = 0;
-			int v370 = v354;
-			short[] v371 = v355;
-			for (;; v369 = (v369 + 1)) {
-				final boolean v377 = (v369 >= v343);
-				if (v377) {
+			int v373 = 0;
+			int v374 = v357;
+			short[] v375 = v358;
+			for (;; v373 = (v373 + 1)) {
+				final boolean v384 = (v373 >= 20);
+				if (v384) {
 					break;
 				}
-				final int v382 = v344[v369];
-				final boolean v383 = (v382 == v353);
-				if (v383) {
-					final int v388 = v297[v369];
-					v371[v370] = (short) (v388);
-					final int v393 = (v370 + 1);
-					v370 = v393;
+				final int v387 = v346[v373];
+				final boolean v388 = (v387 == v356);
+				if (v388) {
+					final int v393 = v297[v373];
+					v375[v374] = (short) (v393);
+					final int v398 = (v374 + 1);
+					v374 = v398;
 					continue;
 				}
 				continue;
 			}
-			v354 = v370;
-			v355 = v371;
+			v357 = v374;
+			v358 = v375;
 			continue;
 		}
-		int v404 = 0;
-		String v405 = "";
-		for (;; v404 = (v404 + 1)) {
-			final int v406 = v355.length;
-			final boolean v407 = (v404 >= v406);
-			if (v407) {
+		int v409 = 0;
+		String v410 = "";
+		for (;; v409 = (v409 + 1)) {
+			final boolean v412 = (v409 >= 20);
+			if (v412) {
 				break;
 			}
-			final boolean v415 = (v404 == 0);
-			String v416 = "";
-			if (v415) {
-				v416 = "";
+			final boolean v418 = (v409 == 0);
+			String v419 = "";
+			if (v418) {
+				v419 = "";
 			} else {
-				v416 = " ";
+				v419 = " ";
 			}
-			final String v421 = (v405.concat(v416));
-			final int v422 = v355[v404];
-			final String v423 = (Long.toString(v422));
-			final String v424 = (v421.concat(v423));
-			v405 = v424;
+			final String v424 = (v410.concat(v419));
+			final int v425 = v358[v409];
+			final String v426 = (Long.toString(v425));
+			final String v427 = (v424.concat(v426));
+			v410 = v427;
 			continue;
 		}
-		final String v426 = (v405.concat("\n"));
-		final byte[] v427 = (v426.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v428 = (java.lang.System.out);
-		final int v429 = v427.length;
-		v428.write(v427, 0, v429);
-		v428.flush();
+		final String v429 = (v410.concat("\n"));
+		final byte[] v430 = (v429.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v431 = (java.lang.System.out);
+		final int v432 = v430.length;
+		v431.write(v430, 0, v432);
+		v431.flush();
 		return;
 	}
 

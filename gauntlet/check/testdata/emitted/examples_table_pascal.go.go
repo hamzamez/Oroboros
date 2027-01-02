@@ -63,40 +63,40 @@ func GenMain() {
 	var v73 int = 0
 	v74 := v71
 	for ; ; v73 = (v73 + 1) {
-		if (v73 >= len(v46)) {
+		if (v73 >= 101) {
 			break
 		}
-		v84 := (v74.Add(v74, v46[v73]))
-		v74 = v84
+		v82 := (v74.Add(v74, v46[v73]))
+		v74 = v82
 		continue
 	}
 	fmt.Println((v74.String()))
-	v89 := make([]*big.Int, 201)
-	z89 := new(big.Int)
-	for i89 := range v89 {
-		v89[i89] = z89
+	v87 := make([]*big.Int, 201)
+	z87 := new(big.Int)
+	for i87 := range v87 {
+		v87[i87] = z87
 	}
-	v92 := (big.NewInt(int64(1)))
-	v89[0] = v92
-	var v96 int = 1
-	v97 := v89
-	for ; ; v96 = (v96 + 1) {
-		if (v96 > 200) {
+	v90 := (big.NewInt(int64(1)))
+	v87[0] = v90
+	var v94 int = 1
+	v95 := v87
+	for ; ; v94 = (v94 + 1) {
+		if (v94 > 200) {
 			break
 		}
-		var v103 int = v96
-		v104 := v97
-		for ; ; v103 = (v103 + 1) {
-			if ((v103 > 200) || (v103 < v96)) {
+		var v101 int = v94
+		v102 := v95
+		for ; ; v101 = (v101 + 1) {
+			if ((v101 > 200) || (v101 < v94)) {
 				break
 			}
-			v104[v103] = (new(big.Int).Add(v104[v103], v104[(v103 - v96)]))
+			v102[v101] = (new(big.Int).Add(v102[v101], v102[(v101 - v94)]))
 			continue
 		}
-		v97 = v104
+		v95 = v102
 		continue
 	}
-	fmt.Println((v97[200].String()))
+	fmt.Println((v95[200].String()))
 	return 
 }
 

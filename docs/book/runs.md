@@ -380,7 +380,7 @@ Now a lift whose way down goes up:
 
 <!-- gen go docs/book/code/machines/lost.oro -->
 ```
-note: call: 1 operation(s) past every word and the double word, held exactly: f + 1
+note: call: 1 operation(s) past every word and the double word, held exactly: line 4: f + 1
 note: call: 2 operation(s) in arbitrary precision
 note: call: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
 …

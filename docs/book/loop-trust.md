@@ -656,7 +656,7 @@ export fn threes(n ∈ 0..999) (Int) {
 
 <!-- gen go docs/book/code/loop/ex-no-threes.oro -->
 ```
-note: threes: 2 operation(s) past every word and the double word, held exactly: i + 3; c + 1
+note: threes: 2 operation(s) past every word and the double word, held exactly: line 3: i + 3; c + 1
 note: threes: 3 operation(s) in arbitrary precision
 note: threes: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
 …

@@ -361,7 +361,7 @@ export fn last(a ∈ 0..2^32-1) (0..999) { a * a / 3 % 1000 }
 
 <!-- gen browser docs/book/code/integers/pair.oro -->
 ```
-note: last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a * a; a * a / 3
+note: last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: line 3: a * a; a * a / 3
 …
 export function integersHigh(v0) {
 	const v4 = ((v0 & 65535));

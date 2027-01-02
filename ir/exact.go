@@ -182,9 +182,9 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 			src = s.Op.String() + " in " + short(core.ShowTerm(s.Of))
 		}
 		if ofU {
-			rep.pair.add(src)
+			rep.pair.add(src, whereOf(f, s))
 		} else {
-			rep.past.add(src)
+			rep.past.add(src, whereOf(f, s))
 		}
 	})
 	// A RESULT DECLARED `Int` IS ℤ's (ADR 0147 item 3), and a yield between the two words asks for it as one past both does: the rung meets the demand where it runs (big.go, collect), and where the target holds ℤ by its
@@ -314,30 +314,80 @@ func constUsesOutsideThePair(f *Func) map[V]bool {
 // of U where the pair does not compute them.
 type exactReport struct{ past, pair opList }
 
-// opList is the operations held exactly, each as written: the whole list, so
-// the report is D_A itself and not a sample of it (hamza, "report is enough").
+// opList is the operations held exactly, each as written and at its line: the whole list, so
+// the report is D_A itself and not a sample of it (hamza, "report is enough"). One said of a line twice,
+// as what a library's loop is written out at each of its calls, is said once, with how often.
 type opList struct {
 	n    int
-	srcs []string
+	seen []heldOp
 }
 
-func (l *opList) add(src string) {
+type heldOp struct {
+	src, at string
+	n       int
+}
+
+func (l *opList) add(src, at string) {
 	l.n++
-	if !PlantReportFirstFour || len(l.srcs) < 4 {
-		l.srcs = append(l.srcs, src)
+	if !PlantReportRepeats {
+		for i := range l.seen {
+			if x := &l.seen[i]; x.src == src && x.at == at {
+				x.n++
+				return
+			}
+		}
+	}
+	if !PlantReportFirstFour || len(l.seen) < 4 {
+		l.seen = append(l.seen, heldOp{src, at, 1})
 	}
 }
+
+// PlantReportRepeats says one operation as often as it stands, as before: 179 times "mul; add" (TestTheReportSaysWhere).
+var PlantReportRepeats bool
+
+// whereOf is the line of the program s was staged at, "" where it is not known.
+func whereOf(f *Func, s *Stmt) string {
+	if s.Line <= 0 || PlantReportNowhere {
+		return ""
+	}
+	return core.Where(s.Line, f.Name)
+}
+
+// PlantReportNowhere names an operation without its line (TestTheReportSaysWhere).
+var PlantReportNowhere bool
 
 // PlantReportFirstFour keeps the first four, as before: a fifth operation is
 // then missing from the report (TestTheReportNamesEveryOperation).
 var PlantReportFirstFour bool
 
+// String is the operations by the lines they stand on, in the order the first of each line came: `line 9: at + i; n + 1; line 8: at + n`.
 func (l opList) String() string {
-	more := ""
-	if l.n > len(l.srcs) {
-		more = "; …"
+	var out []string
+	said, n := map[string]bool{}, 0
+	for _, x := range l.seen {
+		if said[x.at] {
+			continue
+		}
+		said[x.at] = true
+		first := true
+		for _, y := range l.seen {
+			if y.at != x.at {
+				continue
+			}
+			s := y.src
+			if y.n > 1 {
+				s += fmt.Sprintf(" (%d times)", y.n)
+			}
+			if first && y.at != "" {
+				s = y.at + ": " + s
+			}
+			first, n, out = false, n+y.n, append(out, s)
+		}
 	}
-	return strings.Join(l.srcs, "; ") + more
+	if l.n > n {
+		out = append(out, "…")
+	}
+	return strings.Join(out, "; ")
 }
 
 // exactNotes is the report of D_A: how many operations the machine's readings

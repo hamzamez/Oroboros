@@ -102,7 +102,7 @@ export fn small(n ∈ 0..10^18, m ∈ 0..10^18) (Bool) {
 
 <!-- gen go docs/book/code/numbers/past-e.oro -->
 ```go
-note: small: 3 operation(s) past every word and the double word, held exactly: n * m; n * m * 0.0825; n * m * 0.0825 * 0.0825
+note: small: 3 operation(s) past every word and the double word, held exactly: line 2: n * m; n * m * 0.0825; n * m * 0.0825 * 0.0825
 note: small: 4 operation(s) in arbitrary precision
 …
 ```

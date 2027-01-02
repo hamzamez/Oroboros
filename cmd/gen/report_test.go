@@ -22,7 +22,7 @@ import (
 //     `sub in round(…)`, not `sub`; PlantSrcNotInherited names them bare.
 func TestTheReportNamesEveryOperation(t *testing.T) {
 	const six = "export fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1, c ∈ -2^63..2^63-1) (-6..6) {\n" +
-		"    (a * b * c + a * b * a + c * c * c) % 7\n}\n"
+		"    (a * b * c + b * c * a + c * c * c) % 7\n}\n"
 	note := func(target, src string) string {
 		return reportOf(t, func() { _, _ = surfaceGen(t, target, map[string]string{"p.oro": src}) })
 	}
@@ -101,4 +101,28 @@ func itoa(n int) string {
 		b = append([]byte{byte('0' + n%10)}, b...)
 	}
 	return string(b)
+}
+
+// EACH OPERATION HELD EXACTLY IS SAID AT ITS LINE, and one that a line has several times is said once with how often: a library's loop written out at each of its calls made "179 operation(s) … mul; add; mul; add" (reportwhere-2027-01-02).
+func TestTheReportSaysWhere(t *testing.T) {
+	const src = "fn area(a ∈ 0..2^63-1, b ∈ 0..2^63-1) (Int) { a * b * a }\n\n" +
+		"export fn f(a ∈ 0..2^63-1, b ∈ 0..2^63-1) (0..6) {\n    (area(a, b) + area(b, a)) % 7\n}\n"
+	note := func() string {
+		return lineWith(reportOf(t, func() { _, _ = surfaceGen(t, "go", map[string]string{"p.oro": src}) }), "held exactly:")
+	}
+	const want = "5 operation(s) past every word and the double word, held exactly: line 1: a * b (2 times); a * b * a (2 times); line 4: "
+	if got := note(); !strings.Contains(got, want) {
+		t.Errorf("got %q, want it to say %q", got, want)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for name, p := range map[string]*bool{"PlantReportNowhere": &ir.PlantReportNowhere, "PlantReportRepeats": &ir.PlantReportRepeats} {
+		*p = true
+		got := note()
+		*p = false
+		if strings.Contains(got, want) {
+			t.Errorf("%s is not seen: %q", name, got)
+		}
+	}
 }

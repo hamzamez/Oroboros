@@ -197,7 +197,7 @@ export fn volume(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1, c ∈ -2^63..2^63-1) 
 
 <!-- gen go docs/book/code/integers/past-e.oro -->
 ```go
-note: volume: 2 operation(s) past every word and the double word, held exactly: a * b; a * b * c
+note: volume: 2 operation(s) past every word and the double word, held exactly: line 1: a * b; a * b * c
 note: volume: 3 operation(s) in arbitrary precision
 …
 ```

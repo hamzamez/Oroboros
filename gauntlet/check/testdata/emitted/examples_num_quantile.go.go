@@ -15,174 +15,174 @@ func GenMain() {
 	v3 := (v1 > 2)
 	var v4 int
 	if v3 {
-		v6 := (os.Stderr)
-		fmt.Fprintln(v6, "usage:", "quantile [LIMIT] < FILE")
+		v8 := (os.Stderr)
+		fmt.Fprintln(v8, "usage:", "quantile [LIMIT] < FILE")
 		v4 = 2
 	} else {
-		v14 := len(v0)
-		v16 := (v14 < 2)
-		var v17 int
-		if v16 {
-			v19 := (os.Stdin)
-			v20, v21 := io.ReadAll(v19)
-			var v23 int
-			if (v21 == nil) {
-				v27 := (strings.Fields((string(v20))))
-				var v31 int
-				if (len(v27) == 0) {
-					v33 := (os.Stderr)
-					fmt.Fprintln(v33, "quantile:", "no values")
-					v31 = 2
-				} else {
-					var v44 int
-					if (len(v27) > 16777216) {
-						v46 := (os.Stderr)
-						fmt.Fprintln(v46, "quantile:", "more than 16777216 values")
-						v44 = 2
-					} else {
-						v54 := len(v27)
-						v55 := make([]int, v54)
-						var v60 int = 0
-						v61 := v55
-						var v57 int
-						var v58 error
-						for ; ; v60 = (v60 + 1) {
-							if (v60 >= v54) {
-								v57, v58 = 1, nil
-								break
-							}
-							v70h, v71 := strconv.Atoi(v27[v60])
-							v70 := int(v70h)
-							v72 := (v71 == nil)
-							var v73 error
-							if v72 {
-								v73 = nil
-							} else {
-								v73 = v71
-							}
-							if v72 {
-								v61[v60] = v70
-								continue
-							}
-							v57, v58 = 0, v73
-							break
-						}
-						var v83 int
-						if (v57 == 0) {
-							v85 := (os.Stderr)
-							fmt.Fprintln(v85, "quantile:", v58)
-							v83 = 2
-						} else {
-							slices.Sort(v61)
-							fmt.Printf("min %d\np50 %d\np90 %d\np99 %d\nmax %d\n", v61[0], v61[((((50 * len(v61)) + 99) / 100) - 1)], v61[((((90 * len(v61)) + 99) / 100) - 1)], v61[((((99 * len(v61)) + 99) / 100) - 1)], (slices.Max(v61)))
-							v129 := (slices.Compact(v61))
-							fmt.Printf("%d values, %d different\n", v54, len(v129))
-							v83 = 0
-						}
-						v44 = v83
-					}
-					v31 = v44
-				}
-				v23 = v31
-			} else {
-				v137 := (os.Stderr)
-				fmt.Fprintln(v137, "quantile:", v21)
-				v23 = 2
-			}
-			v17 = v23
+		v18 := len(v0)
+		v20 := (v18 < 2)
+		var v21 int
+		if v20 {
+			v23 := int(GenRun())
+			v21 = v23
 		} else {
-			v145 := v0[1]
-			v146h, v147 := strconv.Atoi(v145)
-			v146 := int(v146h)
-			var v149 int
-			if (v147 == nil) {
-				var v153 int
-				if (v146 < 4611686018427387904) {
-					v155 := (os.Stdin)
-					v156, v157 := io.ReadAll(v155)
-					var v159 int
-					if (v157 == nil) {
-						v163 := (strings.Fields((string(v156))))
-						var v167 int
-						if (len(v163) == 0) {
-							v169 := (os.Stderr)
-							fmt.Fprintln(v169, "quantile:", "no values")
-							v167 = 2
-						} else {
-							var v180 int
-							if (len(v163) > 16777216) {
-								v182 := (os.Stderr)
-								fmt.Fprintln(v182, "quantile:", "more than 16777216 values")
-								v180 = 2
-							} else {
-								v190 := len(v163)
-								v191 := make([]int, v190)
-								var v196 int = 0
-								v197 := v191
-								var v193 int
-								var v194 error
-								for ; ; v196 = (v196 + 1) {
-									if (v196 >= v190) {
-										v193, v194 = 1, nil
-										break
-									}
-									v206h, v207 := strconv.Atoi(v163[v196])
-									v206 := int(v206h)
-									v208 := (v207 == nil)
-									var v209 error
-									if v208 {
-										v209 = nil
-									} else {
-										v209 = v207
-									}
-									if v208 {
-										v197[v196] = v206
-										continue
-									}
-									v193, v194 = 0, v209
-									break
-								}
-								var v219 int
-								if (v193 == 0) {
-									v221 := (os.Stderr)
-									fmt.Fprintln(v221, "quantile:", v194)
-									v219 = 2
-								} else {
-									slices.Sort(v197)
-									fmt.Printf("min %d\np50 %d\np90 %d\np99 %d\nmax %d\n", v197[0], v197[((((50 * len(v197)) + 99) / 100) - 1)], v197[((((90 * len(v197)) + 99) / 100) - 1)], v197[((((99 * len(v197)) + 99) / 100) - 1)], (slices.Max(v197)))
-									v267h, _ := slices.BinarySearch(v197, (v146 + 1))
-									v267 := int(v267h)
-									fmt.Printf("%d of %d at most %d\n", v267, v190, v146)
-									v272 := (slices.Compact(v197))
-									fmt.Printf("%d values, %d different\n", v190, len(v272))
-									v219 = 0
-								}
-								v180 = v219
-							}
-							v167 = v180
-						}
-						v159 = v167
-					} else {
-						v280 := (os.Stderr)
-						fmt.Fprintln(v280, "quantile:", v157)
-						v159 = 2
-					}
-					v153 = v159
+			v26 := v0[1]
+			v27h, v28 := strconv.Atoi(v26)
+			v27 := int(v27h)
+			var v30 int
+			if (v28 == nil) {
+				var v34 int
+				if (v27 < 4611686018427387904) {
+					v36 := int(GenRun2(v27))
+					v34 = v36
 				} else {
-					v287 := (os.Stderr)
-					fmt.Fprintln(v287, "quantile:", "the limit is too large")
-					v153 = 2
+					v40 := (os.Stderr)
+					fmt.Fprintln(v40, "quantile:", "the limit is too large")
+					v34 = 2
 				}
-				v149 = v153
+				v30 = v34
 			} else {
-				v295 := (os.Stderr)
-				fmt.Fprintln(v295, "quantile:", v147)
-				v149 = 2
+				v51 := (os.Stderr)
+				fmt.Fprintln(v51, "quantile:", v28)
+				v30 = 2
 			}
-			v17 = v149
+			v21 = v30
 		}
-		v4 = v17
+		v4 = v21
 	}
 	os.Exit(v4)
+}
+
+func GenPercentile(v0 []int, v1 int) int {
+	return v0[((((v1 * len(v0)) + 99) / 100) - 1)]
+}
+
+func GenReport(v0 []string) int {
+	v12 := len(v0)
+	v13 := make([]int, v12)
+	var v18 int = 0
+	v19 := v13
+	var v15 int
+	var v16 error
+	for ; ; v18 = (v18 + 1) {
+		if (v18 >= v12) {
+			v15, v16 = 1, nil
+			break
+		}
+		v28h, v29 := strconv.Atoi(v0[v18])
+		v28 := int(v28h)
+		v30 := (v29 == nil)
+		var v31 error
+		if v30 {
+			v31 = nil
+		} else {
+			v31 = v29
+		}
+		if v30 {
+			v19[v18] = v28
+			continue
+		}
+		v15, v16 = 0, v31
+		break
+	}
+	if (v15 == 0) {
+		v43 := (os.Stderr)
+		fmt.Fprintln(v43, "quantile:", v16)
+		return 2
+	}
+	slices.Sort(v19)
+	fmt.Printf("min %d\np50 %d\np90 %d\np99 %d\nmax %d\n", v19[0], int(GenPercentile(v19, 50)), int(GenPercentile(v19, 90)), int(GenPercentile(v19, 99)), (slices.Max(v19)))
+	v63 := (slices.Compact(v19))
+	fmt.Printf("%d values, %d different\n", v12, len(v63))
+	return 0
+}
+
+func GenReport2(v0 []string, v1 int) int {
+	v13 := len(v0)
+	v14 := make([]int, v13)
+	var v19 int = 0
+	v20 := v14
+	var v16 int
+	var v17 error
+	for ; ; v19 = (v19 + 1) {
+		if (v19 >= v13) {
+			v16, v17 = 1, nil
+			break
+		}
+		v29h, v30 := strconv.Atoi(v0[v19])
+		v29 := int(v29h)
+		v31 := (v30 == nil)
+		var v32 error
+		if v31 {
+			v32 = nil
+		} else {
+			v32 = v30
+		}
+		if v31 {
+			v20[v19] = v29
+			continue
+		}
+		v16, v17 = 0, v32
+		break
+	}
+	if (v16 == 0) {
+		v44 := (os.Stderr)
+		fmt.Fprintln(v44, "quantile:", v17)
+		return 2
+	}
+	slices.Sort(v20)
+	fmt.Printf("min %d\np50 %d\np90 %d\np99 %d\nmax %d\n", v20[0], int(GenPercentile(v20, 50)), int(GenPercentile(v20, 90)), int(GenPercentile(v20, 99)), (slices.Max(v20)))
+	v66h, _ := slices.BinarySearch(v20, (v1 + 1))
+	v66 := int(v66h)
+	fmt.Printf("%d of %d at most %d\n", v66, v13, v1)
+	v71 := (slices.Compact(v20))
+	fmt.Printf("%d values, %d different\n", v13, len(v71))
+	return 0
+}
+
+func GenRun() int {
+	v0 := (os.Stdin)
+	v1, v2 := io.ReadAll(v0)
+	if (v2 == nil) {
+		v7 := (strings.Fields((string(v1))))
+		if (len(v7) == 0) {
+			v14 := (os.Stderr)
+			fmt.Fprintln(v14, "quantile:", "no values")
+			return 2
+		}
+		if (len(v7) > 16777216) {
+			v30 := (os.Stderr)
+			fmt.Fprintln(v30, "quantile:", "more than 16777216 values")
+			return 2
+		}
+		v40 := int(GenReport(v7))
+		return v40
+	}
+	v44 := (os.Stderr)
+	fmt.Fprintln(v44, "quantile:", v2)
+	return 2
+}
+
+func GenRun2(v0 int) int {
+	v1 := (os.Stdin)
+	v2, v3 := io.ReadAll(v1)
+	if (v3 == nil) {
+		v8 := (strings.Fields((string(v2))))
+		if (len(v8) == 0) {
+			v15 := (os.Stderr)
+			fmt.Fprintln(v15, "quantile:", "no values")
+			return 2
+		}
+		if (len(v8) > 16777216) {
+			v31 := (os.Stderr)
+			fmt.Fprintln(v31, "quantile:", "more than 16777216 values")
+			return 2
+		}
+		v41 := int(GenReport2(v8, v0))
+		return v41
+	}
+	v45 := (os.Stderr)
+	fmt.Fprintln(v45, "quantile:", v3)
+	return 2
 }
 

@@ -27,7 +27,7 @@ declare void @llvm.trap()
 @.str.4 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no output\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal range(i64 0, 65) i64 @"cstrlen~1c32ae6e2a"(i64 range(i64 1, 2147483648) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 64) i64 @gen_cstrlen(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 2147483648) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s15 = alloca i1
@@ -36,17 +36,17 @@ entry:
   store i64 0, ptr %.s3
   br label %.head1
 .head1:
-  %v4 = load i64, ptr %.s3
-  %v8 = load i64, ptr %v1
-  %v9 = icmp samesign slt i64 %v4, %v8
-  br i1 %v9, label %.then5, label %.else6
+  %v16 = load i64, ptr %.s3
+  %v20 = load i64, ptr %v0
+  %v21 = icmp samesign slt i64 %v16, %v20
+  br i1 %v21, label %.then5, label %.else6
 .then5:
-  %.d8 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v4
+  %.d8 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v16
   %.b10 = load i8, ptr %.e9
-  %v13 = zext i8 %.b10 to i64
-  %v15 = icmp eq i64 %v13, 0
-  br i1 %v15, label %.then12, label %.else13
+  %v25 = zext i8 %.b10 to i64
+  %v27 = icmp eq i64 %v25, 0
+  br i1 %v27, label %.then12, label %.else13
 .then12:
   store i1 false, ptr %.s15
   br label %.join14
@@ -54,25 +54,25 @@ entry:
   store i1 true, ptr %.s15
   br label %.join14
 .join14:
-  %v16 = load i1, ptr %.s15
-  store i1 %v16, ptr %.s16
+  %v28 = load i1, ptr %.s15
+  store i1 %v28, ptr %.s16
   br label %.join7
 .else6:
   store i1 false, ptr %.s16
   br label %.join7
 .join7:
-  %v10 = load i1, ptr %.s16
-  br i1 %v10, label %.then17, label %.else18
+  %v22 = load i1, ptr %.s16
+  br i1 %v22, label %.then17, label %.else18
 .then17:
-  %v27 = add nuw nsw i64 %v4, 1
-  store i64 %v27, ptr %.s3
+  %v39 = add nuw nsw i64 %v16, 1
+  store i64 %v39, ptr %.s3
   br label %.head1
 .else18:
-  store i64 %v4, ptr %.s20
+  store i64 %v16, ptr %.s20
   br label %.exit2
 .exit2:
-  %v3 = load i64, ptr %.s20
-  ret i64 %v3
+  %v15 = load i64, ptr %.s20
+  ret i64 %v15
 }
 
 define void @gen_main() #0 {
@@ -138,7 +138,7 @@ entry:
   br i1 %v8, label %.then7, label %.else8
 .then7:
   %v10 = call i64 @"win/print.print_int~78c09beaf5"(i64 %v5)
-  %v11 = call i64 @"cstrlen~1c32ae6e2a"(i64 %v5, ptr %v3)
+  %v11 = call i64 @gen_cstrlen(ptr %v3, i64 %v5)
   %v12 = call i64 @"win/print.print_int~78c09beaf5"(i64 %v11)
   %.agg13 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967285)
   %v14 = extractvalue { i64, ptr } %.agg13, 0

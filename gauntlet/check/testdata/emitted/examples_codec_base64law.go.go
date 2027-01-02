@@ -9,6 +9,47 @@ import "unsafe"
 var oroGentbl91cc7f34c694f726___byte = [4]byte{90, 109, 57, 33}
 var oroGentblea3e057b8ddbbcc9___byte = [6]byte{102, 111, 111, 98, 97, 114}
 
+func GenBase64Decoded(v0 []byte, v1 int, v2 int) (int, []byte) {
+	v8 := (GenBase64Read(v1, v2))
+	v14 := int(GenBase64Letters(v0, v8))
+	if (v14 < 0) {
+		return 1, nil
+	}
+	v22 := (v14 >> 2)
+	v27 := make([]byte, ((v14 * 3) >> 2))
+	var v30 int = 0
+	v31 := v27
+	var v29 []byte
+	for ; ; v30 = (v30 + 1) {
+		if (v30 >= v22) {
+			var v49 []byte
+			if ((v14 - (4 * v22)) >= 2) {
+				v64 := (int(v8[int(v0[((4 * v22) + 1)])]) & 63)
+				v31[(3 * v22)] = byte((((int(v8[int(v0[(4 * v22)])]) & 63) * 4) + (v64 >> 4)))
+				var v78 []byte
+				if ((v14 - (4 * v22)) >= 3) {
+					v31[((3 * v22) + 1)] = byte((((v64 & 15) * 16) + ((int(v8[int(v0[((4 * v22) + 2)])]) & 63) >> 2)))
+					v78 = v31
+				} else {
+					v78 = v31
+				}
+				v49 = v78
+			} else {
+				v49 = v31
+			}
+			v29 = v49
+			break
+		}
+		v117 := (int(v8[int(v0[((4 * v30) + 1)])]) & 63)
+		v125 := (int(v8[int(v0[((4 * v30) + 2)])]) & 63)
+		v31[(3 * v30)] = byte((((int(v8[int(v0[(4 * v30)])]) & 63) * 4) + (v117 >> 4)))
+		v31[((3 * v30) + 1)] = byte((((v117 & 15) * 16) + (v125 >> 2)))
+		v31[((3 * v30) + 2)] = byte((((v125 & 3) * 64) + (int(v8[int(v0[((4 * v30) + 3)])]) & 63)))
+		continue
+	}
+	return 0, v29
+}
+
 func GenBase64Digit(v0 int, v1 int) int {
 	if ((97 <= v0) && (v0 <= 122)) {
 		return (v0 - 71)
@@ -132,6 +173,23 @@ func GenBase64Letters(v0 []byte, v1 []byte) int {
 	return -1
 }
 
+func GenBase64Read(v0 int, v1 int) []byte {
+	var n3 int = 256
+	v3 := make([]byte, n3)
+	for v4 := 0; v4 < n3; v4++ {
+		var e3 int
+		var v20 int
+		if ((int(GenBase64Digit(v4, v0)) == 63) && (!(v4 == v1))) {
+			v20 = 64
+		} else {
+			v20 = int(GenBase64Digit(v4, v0))
+		}
+		e3 = v20
+		v3[v4] = byte(e3)
+	}
+	return v3
+}
+
 func GenMain() {
 	var v1 int = 0
 	for ; ; v1 = (v1 + 1) {
@@ -226,93 +284,19 @@ func GenMain() {
 			v232[((3 * v231) + 2)] = byte((((v320 & 3) * 64) + int(GenBase64Digit(int(v39[((4 * v231) + 3)]), 45))))
 			continue
 		}
-		v369 := ([]byte(nil))
-		var v371 int = 0
-		var v370 string
-		for ; ; v371 = (v371 + 1) {
-			if (v371 >= len(v230)) {
-				v377 := (unsafe.String(unsafe.SliceData(v369), len(v369)))
-				v370 = v377
-				break
-			}
-			v369 = utf8.AppendRune(v369, rune(int(v230[v371])))
-			continue
-		}
-		fmt.Println((((("\"" + (GenText((GenBase64Encode(v6))))) + "\" \"") + v370) + "\""))
+		fmt.Println((((("\"" + (GenText((GenBase64Encode(v6))))) + "\" \"") + (GenText(v230))) + "\""))
 		continue
 	}
-	v391 := oroGentbl91cc7f34c694f726___byte[:]
-	var n397 int = 256
-	v397 := make([]byte, n397)
-	for v398 := 0; v398 < n397; v398++ {
-		var e397 int
-		var v415 int
-		if ((int(GenBase64Digit(v398, 43)) == 63) && (!(v398 == 47))) {
-			v415 = 64
-		} else {
-			v415 = int(GenBase64Digit(v398, 43))
-		}
-		e397 = v415
-		v397[v398] = byte(e397)
-	}
-	v421 := int(GenBase64Letters(v391, v397))
-	var v424 []byte
-	if (v421 < 0) {
-		v424 = nil
+	v375 := oroGentbl91cc7f34c694f726___byte[:]
+	v378h, v379 := GenBase64Decoded(v375, 43, 47)
+	v378 := int(v378h)
+	var v385 string
+	if (v378 == 0) {
+		v385 = (GenText(v379))
 	} else {
-		v430 := (v421 >> 2)
-		v435 := make([]byte, ((v421 * 3) >> 2))
-		var v438 int = 0
-		v439 := v435
-		var v437 []byte
-		for ; ; v438 = (v438 + 1) {
-			if (v438 >= v430) {
-				var v457 []byte
-				if ((v421 - (4 * v430)) >= 2) {
-					v472 := (int(v397[int(v391[((4 * v430) + 1)])]) & 63)
-					v439[(3 * v430)] = byte((((int(v397[int(v391[(4 * v430)])]) & 63) * 4) + (v472 >> 4)))
-					var v486 []byte
-					if ((v421 - (4 * v430)) >= 3) {
-						v439[((3 * v430) + 1)] = byte((((v472 & 15) * 16) + ((int(v397[int(v391[((4 * v430) + 2)])]) & 63) >> 2)))
-						v486 = v439
-					} else {
-						v486 = v439
-					}
-					v457 = v486
-				} else {
-					v457 = v439
-				}
-				v437 = v457
-				break
-			}
-			v525 := (int(v397[int(v391[((4 * v438) + 1)])]) & 63)
-			v533 := (int(v397[int(v391[((4 * v438) + 2)])]) & 63)
-			v439[(3 * v438)] = byte((((int(v397[int(v391[(4 * v438)])]) & 63) * 4) + (v525 >> 4)))
-			v439[((3 * v438) + 1)] = byte((((v525 & 15) * 16) + (v533 >> 2)))
-			v439[((3 * v438) + 2)] = byte((((v533 & 3) * 64) + (int(v397[int(v391[((4 * v438) + 3)])]) & 63)))
-			continue
-		}
-		v424 = v437
+		v385 = "no encoding"
 	}
-	var v578 string
-	if (v421 >= 0) {
-		v582 := ([]byte(nil))
-		var v584 int = 0
-		var v583 string
-		for ; ; v584 = (v584 + 1) {
-			if (v584 >= len(v424)) {
-				v590 := (unsafe.String(unsafe.SliceData(v582), len(v582)))
-				v583 = v590
-				break
-			}
-			v582 = utf8.AppendRune(v582, rune(int(v424[v584])))
-			continue
-		}
-		v578 = v583
-	} else {
-		v578 = "no encoding"
-	}
-	fmt.Println(v578)
+	fmt.Println(v385)
 	return 
 }
 

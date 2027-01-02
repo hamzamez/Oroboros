@@ -263,6 +263,115 @@ entry:
   ret { i64, ptr } %.r13
 }
 
+define internal nonnull dereferenceable(8) align 8 ptr @gen_windows_stringapiset_narrow(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1) #0 {
+entry:
+  %.cell4 = alloca i32
+  %.s19 = alloca i1
+  %.s24 = alloca i64
+  %.s44 = alloca i64
+  %v12 = mul nuw nsw i64 3, %v1
+  %v14 = add nuw nsw i64 %v12, 1
+  %v16 = call ptr @term.lang.allocate(i64 %v14, i64 1)
+  store i64 %v14, ptr %v16
+  store i32 0, ptr %.cell4
+  %v18 = getelementptr i8, ptr %.cell4, i64 0
+  %v19 = getelementptr i8, ptr null, i64 0
+  %.c6 = trunc i64 65001 to i32
+  %.c7 = trunc i64 0 to i32
+  %.c8 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c9 = trunc i64 %v1 to i32
+  %.c10 = getelementptr inbounds i8, ptr %v16, i64 8
+  %.c11 = load i64, ptr %v16, align 8
+  %.c12 = trunc i64 %.c11 to i32
+  %.c13 = call i32 @WideCharToMultiByte(i32 %.c6, i32 %.c7, ptr %.c8, i32 %.c9, ptr %.c10, i32 %.c12, ptr %v19, ptr %v18)
+  %v22 = sext i32 %.c13 to i64
+  %v25 = icmp sge i64 %v22, 0
+  br i1 %v25, label %.then15, label %.else16
+.then15:
+  %v28 = load i64, ptr %v16
+  %v29 = icmp samesign sle i64 %v22, %v28
+  store i1 %v29, ptr %.s19
+  br label %.join17
+.else16:
+  store i1 false, ptr %.s19
+  br label %.join17
+.join17:
+  %v26 = load i1, ptr %.s19
+  br i1 %v26, label %.then20, label %.else21
+.then20:
+  %v34 = sub nuw nsw i64 %v22, 0
+  %v36 = call ptr @term.lang.allocate_raw(i64 %v34, i64 1)
+  store i64 %v34, ptr %v36
+  store i64 0, ptr %.s24
+  br label %.tab25
+.tab25:
+  %v38 = load i64, ptr %.s24
+  %.c29 = icmp slt i64 %v38, %v34
+  br i1 %.c29, label %.tabbody26, label %.tabdone28
+.tabbody26:
+  %v40 = add nuw nsw i64 0, %v38
+  %.d31 = getelementptr inbounds i8, ptr %v16, i64 8
+  %.e32 = getelementptr inbounds i8, ptr %.d31, i64 %v40
+  %.b33 = load i8, ptr %.e32
+  %v41 = zext i8 %.b33 to i64
+  %.d34 = getelementptr inbounds i8, ptr %v36, i64 8
+  %.e35 = getelementptr inbounds i8, ptr %.d34, i64 %v38
+  %.z36 = trunc i64 %v41 to i8
+  store i8 %.z36, ptr %.e35
+  br label %.tabnext27
+.tabnext27:
+  %.k37 = add nuw nsw i64 %v38, 1
+  store i64 %.k37, ptr %.s24
+  br label %.tab25
+.tabdone28:
+  %v42 = call i1 @term.lang.v_accepts(ptr %v36)
+  %v43 = getelementptr i8, ptr %v36, i64 0
+  %v44 = load i64, ptr %v36
+  %v46 = call i1 @term.lang.release(ptr %v43, i64 %v44, i64 1)
+  br i1 %v42, label %.then40, label %.else41
+.then40:
+  %v49 = sub nuw nsw i64 %v22, 0
+  %v51 = call ptr @term.lang.allocate_raw(i64 %v49, i64 1)
+  store i64 %v49, ptr %v51
+  store i64 0, ptr %.s44
+  br label %.tab45
+.tab45:
+  %v53 = load i64, ptr %.s44
+  %.c49 = icmp slt i64 %v53, %v49
+  br i1 %.c49, label %.tabbody46, label %.tabdone48
+.tabbody46:
+  %v55 = add nuw nsw i64 0, %v53
+  %.d51 = getelementptr inbounds i8, ptr %v16, i64 8
+  %.e52 = getelementptr inbounds i8, ptr %.d51, i64 %v55
+  %.b53 = load i8, ptr %.e52
+  %v56 = zext i8 %.b53 to i64
+  %.d54 = getelementptr inbounds i8, ptr %v51, i64 8
+  %.e55 = getelementptr inbounds i8, ptr %.d54, i64 %v53
+  %.z56 = trunc i64 %v56 to i8
+  store i8 %.z56, ptr %.e55
+  br label %.tabnext47
+.tabnext47:
+  %.k57 = add nuw nsw i64 %v53, 1
+  store i64 %.k57, ptr %.s44
+  br label %.tab45
+.tabdone48:
+  %v57 = getelementptr i8, ptr %v16, i64 0
+  %v58 = load i64, ptr %v16
+  %v60 = call i1 @term.lang.release(ptr %v57, i64 %v58, i64 1)
+  %v61 = getelementptr i8, ptr %v51, i64 0
+  ret ptr %v61
+.else41:
+  %v62 = getelementptr i8, ptr %v16, i64 0
+  %v63 = load i64, ptr %v16
+  %v65 = call i1 @term.lang.release(ptr %v62, i64 %v63, i64 1)
+  ret ptr @.str.0
+.else21:
+  %v67 = getelementptr i8, ptr %v16, i64 0
+  %v68 = load i64, ptr %v16
+  %v70 = call i1 @term.lang.release(ptr %v67, i64 %v68, i64 1)
+  ret ptr @.str.0
+}
+
 define internal nonnull dereferenceable(8) align 8 ptr @gen_windows_stringapiset_read(ptr %v0) #0 {
 entry:
   %.s6 = alloca i1
@@ -292,7 +401,10 @@ entry:
   %.c15 = getelementptr inbounds i8, ptr %v21, i64 8
   %.c16 = trunc i64 %v24 to i32
   %v25 = call ptr @lstrcpynW(ptr %.c15, ptr %v0, i32 %.c16)
-  %v26 = call ptr @"windows/stringapiset.narrow~7687ab791a"(i64 %v1, ptr %v21)
+  %v26 = call ptr @gen_windows_stringapiset_narrow(ptr %v21, i64 %v1)
+  %v27 = getelementptr i8, ptr %v21, i64 0
+  %v28 = load i64, ptr %v21
+  %v30 = call i1 @term.lang.release(ptr %v27, i64 %v28, i64 1)
   ret ptr %v26
 }
 
@@ -325,7 +437,10 @@ entry:
   %.c15 = getelementptr inbounds i8, ptr %v21, i64 8
   %.c16 = trunc i64 %v24 to i32
   %v25 = call ptr @lstrcpynW(ptr %.c15, ptr %v0, i32 %.c16)
-  %v26 = call ptr @"windows/stringapiset.narrow~7687ab791a"(i64 %v1, ptr %v21)
+  %v26 = call ptr @gen_windows_stringapiset_narrow(ptr %v21, i64 %v1)
+  %v27 = getelementptr i8, ptr %v21, i64 0
+  %v28 = load i64, ptr %v21
+  %v30 = call i1 @term.lang.release(ptr %v27, i64 %v28, i64 1)
   ret ptr %v26
 }
 
@@ -2322,130 +2437,6 @@ entry:
 .join4:
   %v3 = load i64, ptr %.s9
   ret i64 %v3
-}
-
-define internal range(i64 -2147483648, 2147483648) i64 @"windows/stringapiset.WideCharToMultiByte~0c660d61f0"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
-entry:
-  %v4 = getelementptr i8, ptr null, i64 0
-  %.c2 = trunc i64 65001 to i32
-  %.c3 = trunc i64 0 to i32
-  %.c4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c5 = trunc i64 %v1 to i32
-  %.c6 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.c7 = load i64, ptr %v2, align 8
-  %.c8 = trunc i64 %.c7 to i32
-  %.c9 = call i32 @WideCharToMultiByte(i32 %.c2, i32 %.c3, ptr %.c4, i32 %.c5, ptr %.c6, i32 %.c8, ptr %v4, ptr %v3)
-  %v7 = sext i32 %.c9 to i64
-  %v8 = getelementptr i8, ptr %v0, i64 0
-  %v9 = load i64, ptr %v0
-  %v11 = call i1 @term.lang.release(ptr %v8, i64 %v9, i64 1)
-  ret i64 %v7
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.narrow~7687ab791a"(i64 range(i64 0, 500000001) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.cell4 = alloca i32
-  %.s11 = alloca i1
-  %.s17 = alloca i64
-  %.s38 = alloca i64
-  %.s53 = alloca ptr
-  %.s54 = alloca ptr
-  %v3 = mul nuw nsw i64 3, %v0
-  %v5 = add nuw nsw i64 %v3, 1
-  %v7 = call ptr @term.lang.allocate(i64 %v5, i64 1)
-  store i64 %v5, ptr %v7
-  store i32 0, ptr %.cell4
-  %v9 = getelementptr i8, ptr %.cell4, i64 0
-  %v10 = call i64 @"windows/stringapiset.WideCharToMultiByte~0c660d61f0"(ptr %v1, i64 %v0, ptr %v7, ptr %v9)
-  %v13 = icmp sge i64 %v10, 0
-  br i1 %v13, label %.then7, label %.else8
-.then7:
-  %v16 = load i64, ptr %v7
-  %v17 = icmp samesign sle i64 %v10, %v16
-  store i1 %v17, ptr %.s11
-  br label %.join9
-.else8:
-  store i1 false, ptr %.s11
-  br label %.join9
-.join9:
-  %v14 = load i1, ptr %.s11
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  %v23 = sub nuw nsw i64 %v10, 0
-  %v25 = call ptr @term.lang.allocate_raw(i64 %v23, i64 1)
-  store i64 %v23, ptr %v25
-  store i64 0, ptr %.s17
-  br label %.tab18
-.tab18:
-  %v27 = load i64, ptr %.s17
-  %.c22 = icmp slt i64 %v27, %v23
-  br i1 %.c22, label %.tabbody19, label %.tabdone21
-.tabbody19:
-  %v29 = add nuw nsw i64 0, %v27
-  %.d24 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e25 = getelementptr inbounds i8, ptr %.d24, i64 %v29
-  %.b26 = load i8, ptr %.e25
-  %v30 = zext i8 %.b26 to i64
-  %.d27 = getelementptr inbounds i8, ptr %v25, i64 8
-  %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v27
-  %.z29 = trunc i64 %v30 to i8
-  store i8 %.z29, ptr %.e28
-  br label %.tabnext20
-.tabnext20:
-  %.k30 = add nuw nsw i64 %v27, 1
-  store i64 %.k30, ptr %.s17
-  br label %.tab18
-.tabdone21:
-  %v31 = call i1 @term.lang.v_accepts(ptr %v25)
-  %v32 = getelementptr i8, ptr %v25, i64 0
-  %v33 = load i64, ptr %v25
-  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 1)
-  br i1 %v31, label %.then33, label %.else34
-.then33:
-  %v39 = sub nuw nsw i64 %v10, 0
-  %v41 = call ptr @term.lang.allocate_raw(i64 %v39, i64 1)
-  store i64 %v39, ptr %v41
-  store i64 0, ptr %.s38
-  br label %.tab39
-.tab39:
-  %v43 = load i64, ptr %.s38
-  %.c43 = icmp slt i64 %v43, %v39
-  br i1 %.c43, label %.tabbody40, label %.tabdone42
-.tabbody40:
-  %v45 = add nuw nsw i64 0, %v43
-  %.d45 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e46 = getelementptr inbounds i8, ptr %.d45, i64 %v45
-  %.b47 = load i8, ptr %.e46
-  %v46 = zext i8 %.b47 to i64
-  %.d48 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e49 = getelementptr inbounds i8, ptr %.d48, i64 %v43
-  %.z50 = trunc i64 %v46 to i8
-  store i8 %.z50, ptr %.e49
-  br label %.tabnext41
-.tabnext41:
-  %.k51 = add nuw nsw i64 %v43, 1
-  store i64 %.k51, ptr %.s38
-  br label %.tab39
-.tabdone42:
-  %v47 = getelementptr i8, ptr %v41, i64 0
-  store ptr %v47, ptr %.s53
-  br label %.join35
-.else34:
-  store ptr @.str.0, ptr %.s53
-  br label %.join35
-.join35:
-  %v36 = load ptr, ptr %.s53
-  store ptr %v36, ptr %.s54
-  br label %.join14
-.else13:
-  store ptr @.str.0, ptr %.s54
-  br label %.join14
-.join14:
-  %v20 = load ptr, ptr %.s54
-  %v50 = getelementptr i8, ptr %v7, i64 0
-  %v51 = load i64, ptr %v7
-  %v53 = call i1 @term.lang.release(ptr %v50, i64 %v51, i64 1)
-  ret ptr %v20
 }
 
 define internal { i64, i64 } @"windows/wingdi.font_families~7eb33b6007"(ptr %v0) #0 {

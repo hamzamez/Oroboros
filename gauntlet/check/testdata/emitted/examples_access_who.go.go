@@ -231,6 +231,36 @@ func GenNamesHostHash(v0 string) int {
 	return v6
 }
 
+func GenNamesOk2(v0 []uint32, v1 []string, v2 int, v3 []int32) bool {
+	if (v2 <= len(v1)) {
+		return ((len(v0) == len(v1)) && (len(v3) == (2 * len(v1))))
+	}
+	return false
+}
+
+func GenNamesPlace(v0 []string, v1 []uint32, v2 []int32, v3 int, v4 string, v5 int) int {
+	var v32 int = (v5 % len(v2))
+	var v33 int = 0
+	for ; ; v33 = (v33 + 1) {
+		if (v33 > len(v2)) {
+			panic("names: no place is free")
+		}
+		v48 := int(v2[v32])
+		if ((v48 < 0) || ((v48 < v3) && ((int(v1[v48]) == v5) && ((v0[v48] == v4))))) {
+			break
+		}
+		var v77 int
+		if ((v32 + 1) < len(v2)) {
+			v77 = (v32 + 1)
+		} else {
+			v77 = 0
+		}
+		v32 = v77
+		continue
+	}
+	return v32
+}
+
 func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 	v7 := (2 * v0)
 	var v11 int = 0
@@ -617,507 +647,435 @@ func GenRead(v0 int) ([]string, []int, []int, []int) {
 	var v62 int = 0
 	var v63 int = 0
 	for ; ; v55 = (v55 + 1) {
-		v114 := len(v33)
-		if (v55 >= v114) {
+		v79 := len(v33)
+		if (v55 >= v79) {
 			break
 		}
-		v122 := (GenSplitCut(v33[v55], " "))
-		if (len(v122) >= 3) {
-			v135 := v122[0]
-			v136 := int(GenNamesHostHash(v135))
-			var v141 int = (v136 % len(v59))
-			var v142 int = 0
-			for ; ; v142 = (v142 + 1) {
-				if (v142 > len(v59)) {
-					panic("names: no place is free")
-				}
-				v157 := int(v59[v141])
-				if ((v157 < 0) || ((v157 < v58) && ((int(v56[v157]) == v136) && ((v57[v157] == v135))))) {
-					break
-				}
-				var v186 int
-				if ((v141 + 1) < len(v59)) {
-					v186 = (v141 + 1)
-				} else {
-					v186 = 0
-				}
-				v141 = v186
-				continue
-			}
-			v196 := int(v59[v141])
-			var v199 int
-			var v200 []uint32
-			var v201 []string
-			var v202 int
-			var v203 []int32
-			if (v196 >= 0) {
-				var v212 int
-				if ((0 <= v196) && (v196 < v58)) {
-					v212 = v196
+		v87 := (GenSplitCut(v33[v55], " "))
+		if (len(v87) >= 3) {
+			v100 := v87[0]
+			v101 := int(GenNamesHostHash(v100))
+			v102 := int(GenNamesPlace(v57, v56, v59, v58, v100, v101))
+			v103 := int(v59[v102])
+			var v106 int
+			var v107 []uint32
+			var v108 []string
+			var v109 int
+			var v110 []int32
+			if (v103 >= 0) {
+				var v119 int
+				if ((0 <= v103) && (v103 < v58)) {
+					v119 = v103
 				} else {
 					panic("names: a number that was never given")
 				}
-				v199, v200, v201, v202, v203 = v212, v56, v57, v58, v59
+				v106, v107, v108, v109, v110 = v119, v56, v57, v58, v59
 			} else {
-				var v221 []uint32
-				var v222 []string
-				var v223 []int32
+				var v128 []uint32
+				var v129 []string
+				var v130 []int32
 				if (v58 >= len(v57)) {
 					if (v58 > 4194304) {
 						panic("more than 2^23 names")
 					}
-					v236 := (2 * v58)
-					v237 := make([]string, v236)
-					var v240 int = 0
-					v241 := v237
-					for ; ; v240 = (v240 + 1) {
-						if (v240 >= v236) {
+					v143 := (2 * v58)
+					v144 := make([]string, v143)
+					var v147 int = 0
+					v148 := v144
+					for ; ; v147 = (v147 + 1) {
+						if (v147 >= v143) {
 							break
 						}
-						var v248 string
-						if (v240 < v58) {
-							v248 = v57[v240]
+						var v155 string
+						if (v147 < v58) {
+							v155 = v57[v147]
 						} else {
-							v248 = ""
+							v155 = ""
 						}
-						v241[v240] = v248
+						v148[v147] = v155
 						continue
 					}
-					v259 := (2 * v58)
-					v260 := make([]uint32, v259)
-					var v263 int = 0
-					v264 := v260
-					for ; ; v263 = (v263 + 1) {
-						if (v263 >= v259) {
+					v166 := (2 * v58)
+					v167 := make([]uint32, v166)
+					var v170 int = 0
+					v171 := v167
+					for ; ; v170 = (v170 + 1) {
+						if (v170 >= v166) {
 							break
 						}
-						var v271 int
-						if (v263 < v58) {
-							v271 = int(v56[v263])
+						var v178 int
+						if (v170 < v58) {
+							v178 = int(v56[v170])
 						} else {
-							v271 = 0
+							v178 = 0
 						}
-						v264[v263] = uint32(v271)
+						v171[v170] = uint32(v178)
 						continue
 					}
-					v282 := (4 * v58)
-					v283 := make([]int32, v282)
-					var v286 int = 0
-					v287 := v283
-					for ; ; v286 = (v286 + 1) {
-						if (v286 >= v282) {
+					v189 := (4 * v58)
+					v190 := make([]int32, v189)
+					var v193 int = 0
+					v194 := v190
+					for ; ; v193 = (v193 + 1) {
+						if (v193 >= v189) {
 							break
 						}
-						v287[v286] = int32(-1)
+						v194[v193] = int32(-1)
 						continue
 					}
-					var v299 int = 0
-					v300 := v287
-					for ; ; v299 = (v299 + 1) {
-						if (v299 >= v58) {
+					var v206 int = 0
+					v207 := v194
+					for ; ; v206 = (v206 + 1) {
+						if (v206 >= v58) {
 							break
 						}
-						v309 := int(GenNamesFree(v300, int(v264[v299])))
-						v300[v309] = int32(v299)
+						v216 := int(GenNamesFree(v207, int(v171[v206])))
+						v207[v216] = int32(v206)
 						continue
 					}
-					v221, v222, v223 = v264, v241, v300
+					v128, v129, v130 = v171, v148, v207
 				} else {
-					v221, v222, v223 = v56, v57, v59
+					v128, v129, v130 = v56, v57, v59
 				}
-				v222[v58] = v135
-				v221[v58] = uint32(v136)
-				v317 := int(GenNamesFree(v223, v136))
-				v223[v317] = int32(v58)
-				v199, v200, v201, v202, v203 = v58, v221, v222, (v58 + 1), v223
+				v129[v58] = v100
+				v128[v58] = uint32(v101)
+				v224 := int(GenNamesFree(v130, v101))
+				v130[v224] = int32(v58)
+				v106, v107, v108, v109, v110 = v58, v128, v129, (v58 + 1), v130
 			}
-			v322 := v122[2]
-			v323 := int(GenNamesHostHash(v322))
-			var v328 int = (v323 % len(v203))
-			var v329 int = 0
-			for ; ; v329 = (v329 + 1) {
-				if (v329 > len(v203)) {
-					panic("names: no place is free")
-				}
-				v344 := int(v203[v328])
-				if ((v344 < 0) || ((v344 < v202) && ((int(v200[v344]) == v323) && ((v201[v344] == v322))))) {
-					break
-				}
-				var v373 int
-				if ((v328 + 1) < len(v203)) {
-					v373 = (v328 + 1)
-				} else {
-					v373 = 0
-				}
-				v328 = v373
-				continue
-			}
-			v383 := int(v203[v328])
-			var v386 int
-			var v387 []uint32
-			var v388 []string
-			var v389 int
-			var v390 []int32
-			if (v383 >= 0) {
-				var v399 int
-				if ((0 <= v383) && (v383 < v202)) {
-					v399 = v383
+			v229 := v87[2]
+			v230 := int(GenNamesHostHash(v229))
+			v231 := int(GenNamesPlace(v108, v107, v110, v109, v229, v230))
+			v232 := int(v110[v231])
+			var v235 int
+			var v236 []uint32
+			var v237 []string
+			var v238 int
+			var v239 []int32
+			if (v232 >= 0) {
+				var v248 int
+				if ((0 <= v232) && (v232 < v109)) {
+					v248 = v232
 				} else {
 					panic("names: a number that was never given")
 				}
-				v386, v387, v388, v389, v390 = v399, v200, v201, v202, v203
+				v235, v236, v237, v238, v239 = v248, v107, v108, v109, v110
 			} else {
-				var v408 []uint32
-				var v409 []string
-				var v410 []int32
-				if (v202 >= len(v201)) {
-					if (v202 > 4194304) {
+				var v257 []uint32
+				var v258 []string
+				var v259 []int32
+				if (v109 >= len(v108)) {
+					if (v109 > 4194304) {
 						panic("more than 2^23 names")
 					}
-					v423 := (2 * v202)
-					v424 := make([]string, v423)
-					var v427 int = 0
-					v428 := v424
-					for ; ; v427 = (v427 + 1) {
-						if (v427 >= v423) {
+					v272 := (2 * v109)
+					v273 := make([]string, v272)
+					var v276 int = 0
+					v277 := v273
+					for ; ; v276 = (v276 + 1) {
+						if (v276 >= v272) {
 							break
 						}
-						var v435 string
-						if (v427 < v202) {
-							v435 = v201[v427]
+						var v284 string
+						if (v276 < v109) {
+							v284 = v108[v276]
 						} else {
-							v435 = ""
+							v284 = ""
 						}
-						v428[v427] = v435
+						v277[v276] = v284
 						continue
 					}
-					v446 := (2 * v202)
-					v447 := make([]uint32, v446)
-					var v450 int = 0
-					v451 := v447
-					for ; ; v450 = (v450 + 1) {
-						if (v450 >= v446) {
+					v295 := (2 * v109)
+					v296 := make([]uint32, v295)
+					var v299 int = 0
+					v300 := v296
+					for ; ; v299 = (v299 + 1) {
+						if (v299 >= v295) {
 							break
 						}
-						var v458 int
-						if (v450 < v202) {
-							v458 = int(v200[v450])
+						var v307 int
+						if (v299 < v109) {
+							v307 = int(v107[v299])
 						} else {
-							v458 = 0
+							v307 = 0
 						}
-						v451[v450] = uint32(v458)
+						v300[v299] = uint32(v307)
 						continue
 					}
-					v469 := (4 * v202)
-					v470 := make([]int32, v469)
-					var v473 int = 0
-					v474 := v470
-					for ; ; v473 = (v473 + 1) {
-						if (v473 >= v469) {
+					v318 := (4 * v109)
+					v319 := make([]int32, v318)
+					var v322 int = 0
+					v323 := v319
+					for ; ; v322 = (v322 + 1) {
+						if (v322 >= v318) {
 							break
 						}
-						v474[v473] = int32(-1)
+						v323[v322] = int32(-1)
 						continue
 					}
-					var v486 int = 0
-					v487 := v474
-					for ; ; v486 = (v486 + 1) {
-						if (v486 >= v202) {
+					var v335 int = 0
+					v336 := v323
+					for ; ; v335 = (v335 + 1) {
+						if (v335 >= v109) {
 							break
 						}
-						v496 := int(GenNamesFree(v487, int(v451[v486])))
-						v487[v496] = int32(v486)
+						v345 := int(GenNamesFree(v336, int(v300[v335])))
+						v336[v345] = int32(v335)
 						continue
 					}
-					v408, v409, v410 = v451, v428, v487
+					v257, v258, v259 = v300, v277, v336
 				} else {
-					v408, v409, v410 = v200, v201, v203
+					v257, v258, v259 = v107, v108, v110
 				}
-				v409[v202] = v322
-				v408[v202] = uint32(v323)
-				v504 := int(GenNamesFree(v410, v323))
-				v410[v504] = int32(v202)
-				v386, v387, v388, v389, v390 = v202, v408, v409, (v202 + 1), v410
+				v258[v109] = v229
+				v257[v109] = uint32(v230)
+				v353 := int(GenNamesFree(v259, v230))
+				v259[v353] = int32(v109)
+				v235, v236, v237, v238, v239 = v109, v257, v258, (v109 + 1), v259
 			}
-			v510 := ((v199 * 8388608) + v386)
-			var v514 bool
-			if (len(v122) >= 5) {
-				v518 := (GenLasts(v122[4], v0))
-				v514 = (!v518)
+			v359 := ((v106 * 8388608) + v235)
+			var v363 bool
+			if (len(v87) >= 5) {
+				v367 := (GenLasts(v87[4], v0))
+				v363 = (!v367)
 			} else {
-				v514 = false
+				v363 = false
 			}
-			if v514 {
-				v56, v57, v58, v59 = v387, v388, v389, v390
+			if v363 {
+				v56, v57, v58, v59 = v236, v237, v238, v239
 				continue
 			}
-			if ((v122[1] == "in")) {
-				v60[v62] = v510
-				v56, v57, v58, v59, v62 = v387, v388, v389, v390, (v62 + 1)
+			if ((v87[1] == "in")) {
+				v60[v62] = v359
+				v56, v57, v58, v59, v62 = v236, v237, v238, v239, (v62 + 1)
 				continue
 			}
-			v61[v63] = v510
-			v56, v57, v58, v59, v63 = v387, v388, v389, v390, (v63 + 1)
+			v61[v63] = v359
+			v56, v57, v58, v59, v63 = v236, v237, v238, v239, (v63 + 1)
 			continue
 		}
 		continue
 	}
-	var v541 int = (4098078545 % len(v59))
-	var v542 int = 0
-	for ; ; v542 = (v542 + 1) {
-		if (v542 > len(v59)) {
-			panic("names: no place is free")
-		}
-		v557 := int(v59[v541])
-		if ((v557 < 0) || ((v557 < v58) && ((int(v56[v557]) == 4098078545) && ((v57[v557] == "editors"))))) {
-			break
-		}
-		var v586 int
-		if ((v541 + 1) < len(v59)) {
-			v586 = (v541 + 1)
-		} else {
-			v586 = 0
-		}
-		v541 = v586
-		continue
-	}
-	v596 := int(v59[v541])
-	var v599 int
-	var v600 []uint32
-	var v601 []string
-	var v602 int
-	var v603 []int32
-	if (v596 >= 0) {
-		var v612 int
-		if ((0 <= v596) && (v596 < v58)) {
-			v612 = v596
+	v388 := int(GenNamesPlace(v57, v56, v59, v58, "editors", 4098078545))
+	v389 := int(v59[v388])
+	var v392 int
+	var v393 []uint32
+	var v394 []string
+	var v395 int
+	var v396 []int32
+	if (v389 >= 0) {
+		var v405 int
+		if ((0 <= v389) && (v389 < v58)) {
+			v405 = v389
 		} else {
 			panic("names: a number that was never given")
 		}
-		v599, v600, v601, v602, v603 = v612, v56, v57, v58, v59
+		v392, v393, v394, v395, v396 = v405, v56, v57, v58, v59
 	} else {
-		var v621 []uint32
-		var v622 []string
-		var v623 []int32
+		var v414 []uint32
+		var v415 []string
+		var v416 []int32
 		if (v58 >= len(v57)) {
 			if (v58 > 4194304) {
 				panic("more than 2^23 names")
 			}
-			v636 := (2 * v58)
-			v637 := make([]string, v636)
-			var v640 int = 0
-			v641 := v637
-			for ; ; v640 = (v640 + 1) {
-				if (v640 >= v636) {
+			v429 := (2 * v58)
+			v430 := make([]string, v429)
+			var v433 int = 0
+			v434 := v430
+			for ; ; v433 = (v433 + 1) {
+				if (v433 >= v429) {
 					break
 				}
-				var v648 string
-				if (v640 < v58) {
-					v648 = v57[v640]
+				var v441 string
+				if (v433 < v58) {
+					v441 = v57[v433]
 				} else {
-					v648 = ""
+					v441 = ""
 				}
-				v641[v640] = v648
+				v434[v433] = v441
 				continue
 			}
-			v659 := (2 * v58)
-			v660 := make([]uint32, v659)
-			var v663 int = 0
-			v664 := v660
-			for ; ; v663 = (v663 + 1) {
-				if (v663 >= v659) {
+			v452 := (2 * v58)
+			v453 := make([]uint32, v452)
+			var v456 int = 0
+			v457 := v453
+			for ; ; v456 = (v456 + 1) {
+				if (v456 >= v452) {
 					break
 				}
-				var v671 int
-				if (v663 < v58) {
-					v671 = int(v56[v663])
+				var v464 int
+				if (v456 < v58) {
+					v464 = int(v56[v456])
 				} else {
-					v671 = 0
+					v464 = 0
 				}
-				v664[v663] = uint32(v671)
+				v457[v456] = uint32(v464)
 				continue
 			}
-			v682 := (4 * v58)
-			v683 := make([]int32, v682)
-			var v686 int = 0
-			v687 := v683
-			for ; ; v686 = (v686 + 1) {
-				if (v686 >= v682) {
+			v475 := (4 * v58)
+			v476 := make([]int32, v475)
+			var v479 int = 0
+			v480 := v476
+			for ; ; v479 = (v479 + 1) {
+				if (v479 >= v475) {
 					break
 				}
-				v687[v686] = int32(-1)
+				v480[v479] = int32(-1)
 				continue
 			}
-			var v699 int = 0
-			v700 := v687
-			for ; ; v699 = (v699 + 1) {
-				if (v699 >= v58) {
+			var v492 int = 0
+			v493 := v480
+			for ; ; v492 = (v492 + 1) {
+				if (v492 >= v58) {
 					break
 				}
-				v709 := int(GenNamesFree(v700, int(v664[v699])))
-				v700[v709] = int32(v699)
+				v502 := int(GenNamesFree(v493, int(v457[v492])))
+				v493[v502] = int32(v492)
 				continue
 			}
-			v621, v622, v623 = v664, v641, v700
+			v414, v415, v416 = v457, v434, v493
 		} else {
-			v621, v622, v623 = v56, v57, v59
+			v414, v415, v416 = v56, v57, v59
 		}
-		v622[v58] = "editors"
-		v621[v58] = uint32(4098078545)
-		v720 := int(GenNamesFree(v623, 4098078545))
-		v623[v720] = int32(v58)
-		v599, v600, v601, v602, v603 = v58, v621, v622, (v58 + 1), v623
+		v415[v58] = "editors"
+		v414[v58] = uint32(4098078545)
+		v513 := int(GenNamesFree(v416, 4098078545))
+		v416[v513] = int32(v58)
+		v392, v393, v394, v395, v396 = v58, v414, v415, (v58 + 1), v416
 	}
-	var v729 int = (1734124753 % len(v603))
-	var v730 int = 0
-	for ; ; v730 = (v730 + 1) {
-		if (v730 > len(v603)) {
-			panic("names: no place is free")
-		}
-		v745 := int(v603[v729])
-		if ((v745 < 0) || ((v745 < v602) && ((int(v600[v745]) == 1734124753) && ((v601[v745] == "staff"))))) {
-			break
-		}
-		var v774 int
-		if ((v729 + 1) < len(v603)) {
-			v774 = (v729 + 1)
-		} else {
-			v774 = 0
-		}
-		v729 = v774
-		continue
-	}
-	v784 := int(v603[v729])
-	var v787 int
-	var v788 []string
-	var v789 int
-	if (v784 >= 0) {
-		var v798 int
-		if ((0 <= v784) && (v784 < v602)) {
-			v798 = v784
+	v520 := int(GenNamesPlace(v394, v393, v396, v395, "staff", 1734124753))
+	v521 := int(v396[v520])
+	var v524 int
+	var v525 []string
+	var v526 int
+	if (v521 >= 0) {
+		var v535 int
+		if ((0 <= v521) && (v521 < v395)) {
+			v535 = v521
 		} else {
 			panic("names: a number that was never given")
 		}
-		v787, v788, v789 = v798, v601, v602
+		v524, v525, v526 = v535, v394, v395
 	} else {
-		var v807 []string
-		var v808 []int32
-		if (v602 >= len(v601)) {
-			if (v602 > 4194304) {
+		var v544 []string
+		var v545 []int32
+		if (v395 >= len(v394)) {
+			if (v395 > 4194304) {
 				panic("more than 2^23 names")
 			}
-			v821 := (2 * v602)
-			v822 := make([]string, v821)
-			var v825 int = 0
-			v826 := v822
-			for ; ; v825 = (v825 + 1) {
-				if (v825 >= v821) {
+			v558 := (2 * v395)
+			v559 := make([]string, v558)
+			var v562 int = 0
+			v563 := v559
+			for ; ; v562 = (v562 + 1) {
+				if (v562 >= v558) {
 					break
 				}
-				var v833 string
-				if (v825 < v602) {
-					v833 = v601[v825]
+				var v570 string
+				if (v562 < v395) {
+					v570 = v394[v562]
 				} else {
-					v833 = ""
+					v570 = ""
 				}
-				v826[v825] = v833
+				v563[v562] = v570
 				continue
 			}
-			v844 := (2 * v602)
-			v845 := make([]uint32, v844)
-			var v848 int = 0
-			v849 := v845
-			for ; ; v848 = (v848 + 1) {
-				if (v848 >= v844) {
+			v581 := (2 * v395)
+			v582 := make([]uint32, v581)
+			var v585 int = 0
+			v586 := v582
+			for ; ; v585 = (v585 + 1) {
+				if (v585 >= v581) {
 					break
 				}
-				var v856 int
-				if (v848 < v602) {
-					v856 = int(v600[v848])
+				var v593 int
+				if (v585 < v395) {
+					v593 = int(v393[v585])
 				} else {
-					v856 = 0
+					v593 = 0
 				}
-				v849[v848] = uint32(v856)
+				v586[v585] = uint32(v593)
 				continue
 			}
-			v867 := (4 * v602)
-			v868 := make([]int32, v867)
-			var v871 int = 0
-			v872 := v868
-			for ; ; v871 = (v871 + 1) {
-				if (v871 >= v867) {
+			v604 := (4 * v395)
+			v605 := make([]int32, v604)
+			var v608 int = 0
+			v609 := v605
+			for ; ; v608 = (v608 + 1) {
+				if (v608 >= v604) {
 					break
 				}
-				v872[v871] = int32(-1)
+				v609[v608] = int32(-1)
 				continue
 			}
-			var v884 int = 0
-			v885 := v872
-			for ; ; v884 = (v884 + 1) {
-				if (v884 >= v602) {
+			var v621 int = 0
+			v622 := v609
+			for ; ; v621 = (v621 + 1) {
+				if (v621 >= v395) {
 					break
 				}
-				v894 := int(GenNamesFree(v885, int(v849[v884])))
-				v885[v894] = int32(v884)
+				v631 := int(GenNamesFree(v622, int(v586[v621])))
+				v622[v631] = int32(v621)
 				continue
 			}
-			v807, v808 = v826, v885
+			v544, v545 = v563, v622
 		} else {
-			v807, v808 = v601, v603
+			v544, v545 = v394, v396
 		}
-		v807[v602] = "staff"
-		GenNamesFree(v808, 1734124753)
-		v787, v788, v789 = v602, v807, (v602 + 1)
+		v544[v395] = "staff"
+		GenNamesFree(v545, 1734124753)
+		v524, v525, v526 = v395, v544, (v395 + 1)
 	}
-	v910 := append([]string{}, v788[:v789]...)
-	var n915 int = v62
-	v915 := make([]int, n915)
-	for v916 := 0; v916 < n915; v916++ {
-		var e915 int
-		e915 = v60[v916]
-		v915[v916] = e915
+	v647 := append([]string{}, v525[:v526]...)
+	var n652 int = v62
+	v652 := make([]int, n652)
+	for v653 := 0; v653 < n652; v653++ {
+		var e652 int
+		e652 = v60[v653]
+		v652[v653] = e652
 	}
-	var n926 int = v63
-	v926 := make([]int, n926)
-	for v927 := 0; v927 < n926; v927++ {
-		var e926 int
-		e926 = v61[v927]
-		v926[v927] = e926
+	var n663 int = v63
+	v663 := make([]int, n663)
+	for v664 := 0; v664 < n663; v664++ {
+		var e663 int
+		e663 = v61[v664]
+		v663[v664] = e663
 	}
-	v936 := make([]int, 1)
-	v938 := []int{((v599 * 8388608) + v787)}
-	var v940 int = 0
-	v941 := v936
-	for ; ; v940 = (v940 + 1) {
-		if (v940 >= 1) {
+	v673 := make([]int, 1)
+	v675 := []int{((v392 * 8388608) + v524)}
+	var v677 int = 0
+	v678 := v673
+	for ; ; v677 = (v677 + 1) {
+		if (v677 >= 1) {
 			break
 		}
-		v941[v940] = v938[v940]
+		v678[v677] = v675[v677]
 		continue
 	}
-	v957 := make([]int, 1)
-	var v962 int = 0
-	var v963 int = 0
-	v964 := v957
-	for ; ; v962 = (v962 + 1) {
-		if (v962 >= 1) {
+	v694 := make([]int, 1)
+	var v699 int = 0
+	var v700 int = 0
+	v701 := v694
+	for ; ; v699 = (v699 + 1) {
+		if (v699 >= 1) {
 			break
 		}
-		if ((v963 > 0) && (v964[(v963 - 1)] == v941[v962])) {
+		if ((v700 > 0) && (v701[(v700 - 1)] == v678[v699])) {
 			continue
 		}
-		v964[v963] = v941[v962]
-		v963 = (v963 + 1)
+		v701[v700] = v678[v699]
+		v700 = (v700 + 1)
 		continue
 	}
-	var n999 int = v963
-	v999 := make([]int, n999)
-	for v1000 := 0; v1000 < n999; v1000++ {
-		var e999 int
-		e999 = v964[v1000]
-		v999[v1000] = e999
+	var n736 int = v700
+	v736 := make([]int, n736)
+	for v737 := 0; v737 < n736; v737++ {
+		var e736 int
+		e736 = v701[v737]
+		v736[v737] = e736
 	}
-	return v910, (GenRelationOf(v915)), (GenRelationOf(v926)), v999
+	return v647, (GenRelationOf(v652)), (GenRelationOf(v663)), v736
 }
 
 func GenRelationBegun(v0 []int, v1 int) (int, int) {
@@ -1622,41 +1580,41 @@ func GenSplitCut(v0 string, v1 string) []string {
 		}
 		continue
 	}
-	v72 := int(bytes.Count(v35, []byte{byte(1)}))
-	if (v72 > 2147483638) {
+	v73 := int(bytes.Count(v35, []byte{byte(1)}))
+	if (v73 > 2147483638) {
 		panic("split.cut: more pieces than a table holds on every target")
 	}
-	v83 := (v72 + 1)
-	v84 := make([]string, v83)
-	var v87 int = 0
-	v88 := v84
-	for ; ; v87 = (v87 + 1) {
-		if (v87 >= v83) {
+	v84 := (v73 + 1)
+	v85 := make([]string, v84)
+	var v88 int = 0
+	v89 := v85
+	for ; ; v88 = (v88 + 1) {
+		if (v88 >= v84) {
 			break
 		}
-		v88[v87] = ""
+		v89[v88] = ""
 		continue
 	}
-	var v102 int = 0
 	var v103 int = 0
 	var v104 int = 0
-	v105 := v88
+	var v105 int = 0
+	v106 := v89
 	for {
-		if (v102 >= v9) {
-			v121 := (GenTextPart(v7, v103, v9))
-			v105[v104] = v121
+		if (v103 >= v9) {
+			v122 := (GenTextPart(v7, v104, v9))
+			v106[v105] = v122
 			break
 		}
-		if ((int(v35[v102]) == 1) && ((v102 <= (v9 - v10)) && (v10 > 0))) {
-			v147 := (GenTextPart(v7, v103, v102))
-			v105[v104] = v147
-			v102, v103, v104 = (v102 + v10), (v102 + v10), (v104 + 1)
+		if ((int(v35[v103]) == 1) && ((v103 <= (v9 - v10)) && (v10 > 0))) {
+			v148 := (GenTextPart(v7, v104, v103))
+			v106[v105] = v148
+			v103, v104, v105 = (v103 + v10), (v103 + v10), (v105 + 1)
 			continue
 		}
-		v102 = (v102 + 1)
+		v103 = (v103 + 1)
 		continue
 	}
-	return v105
+	return v106
 }
 
 func GenSplitHere(v0 []byte, v1 []byte, v2 int) bool {

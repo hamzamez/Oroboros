@@ -10,6 +10,7 @@ $_load_config_used = comdat any
 @oro.shares.any = internal global i1 false
 @oro.shares.room = internal global i64 0
 @oro.shares.used = internal global i64 0
+@oro.zerotable = private unnamed_addr constant { i64, [8 x i8] } zeroinitializer, align 8
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
 @orotbl4d0b8c81ec5898dd_i64 = private unnamed_addr constant { i64, [18 x i64] } { i64 18, [18 x i64] [i64 10, i64 100, i64 1000, i64 10000, i64 100000, i64 1000000, i64 10000000, i64 100000000, i64 1000000000, i64 10000000000, i64 100000000000, i64 1000000000000, i64 10000000000000, i64 100000000000000, i64 1000000000000000, i64 10000000000000000, i64 100000000000000000, i64 1000000000000000000] }, align 8
 @orotblf1762ea766a0d3c6_i8 = private unnamed_addr constant { i64, [20 x i8] } { i64 20, [20 x i8] [i8 45, i8 57, i8 50, i8 50, i8 51, i8 51, i8 55, i8 50, i8 48, i8 51, i8 54, i8 56, i8 53, i8 52, i8 55, i8 55, i8 53, i8 56, i8 48, i8 56] }, align 8
@@ -37,7 +38,7 @@ declare void @llvm.trap()
 define void @gen_main() #0 {
 entry:
   %.s11 = alloca ptr
-  %.agg1 = call { i64, i64, i64 } @"windows/ntsecapi.LsaEnumerateLogonSessions~8c55186ac7"()
+  %.agg1 = call { i64, i64, i64 } @"windows/ntsecapi.LsaEnumerateLogonSessions~683e741c92"()
   %v1 = extractvalue { i64, i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64, i64 } %.agg1, 1
   %v3 = extractvalue { i64, i64, i64 } %.agg1, 2
@@ -133,6 +134,253 @@ entry:
   ret i1 false
 }
 
+define internal { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_held_one(i64 %v0) #0 {
+entry:
+  %v2 = or i64 0, 0
+  %v3 = icmp eq i64 %v0, %v2
+  br i1 %v3, label %.then3, label %.else4
+.then3:
+  %.r5 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } undef, i64 1, 0
+  %.r6 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r5, i64 0, 1
+  %.r7 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r6, ptr @.str.0, 2
+  %.r8 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r7, i64 0, 3
+  %.r9 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r8, i64 0, 4
+  %.r10 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r9, i64 0, 5
+  %.r11 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r10, ptr @.str.0, 6
+  %.r12 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r11, i64 0, 7
+  %.r13 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r12, i64 0, 8
+  %.r14 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r13, i64 0, 9
+  %.r15 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r14, ptr @.str.0, 10
+  %.r16 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r15, i64 0, 11
+  %.r17 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r16, i64 0, 12
+  %.r18 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r17, i64 0, 13
+  %.r19 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r18, ptr @.str.0, 14
+  %.r20 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r19, i64 0, 15
+  %.r21 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r20, i64 0, 16
+  %.r22 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r21, i64 0, 17
+  %.r23 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r22, i64 0, 18
+  %.r24 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r23, i64 0, 19
+  %.r25 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r24, i64 0, 20
+  %.r26 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r25, i64 0, 21
+  %.r27 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r26, i64 0, 22
+  %.r28 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r27, ptr @.str.0, 23
+  %.r29 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r28, i64 0, 24
+  %.r30 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r29, i64 0, 25
+  %.r31 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r30, i64 0, 26
+  %.r32 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r31, i64 0, 27
+  %.r33 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r32, i64 0, 28
+  %.r34 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r33, ptr @.str.0, 29
+  %.r35 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r34, i64 0, 30
+  %.r36 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r35, i64 0, 31
+  %.r37 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r36, i64 0, 32
+  %.r38 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r37, ptr @.str.0, 33
+  %.r39 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r38, i64 0, 34
+  %.r40 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r39, i64 0, 35
+  %.r41 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r40, i64 0, 36
+  %.r42 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r41, i64 0, 37
+  %.r43 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r42, i64 0, 38
+  %.r44 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r43, i64 0, 39
+  %.r45 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r44, i64 0, 40
+  %.r46 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r45, i64 0, 41
+  %.r47 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r46, ptr @.str.0, 42
+  %.r48 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r47, i64 0, 43
+  %.r49 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r48, i64 0, 44
+  %.r50 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r49, i64 0, 45
+  %.r51 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r50, i64 0, 46
+  %.r52 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r51, ptr @oro.zerotable, 47
+  %.r53 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r52, i64 0, 48
+  %.r54 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r53, i64 0, 49
+  %.r55 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r54, ptr @.str.0, 50
+  %.r56 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r55, i64 0, 51
+  %.r57 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r56, i64 0, 52
+  %.r58 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r57, i64 0, 53
+  %.r59 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r58, i64 0, 54
+  %.r60 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r59, ptr @.str.0, 55
+  %.r61 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r60, i64 0, 56
+  %.r62 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r61, i64 0, 57
+  ret { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r62
+.else4:
+  %v64 = inttoptr i64 %v0 to ptr
+  %.agg64 = call { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_ntsecapi_SECURITY_LOGON_SESSION_DATA_read(ptr %v64)
+  %v65 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 0
+  %v66 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 1
+  %v67 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 2
+  %v68 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 3
+  %v69 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 4
+  %v70 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 5
+  %v71 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 6
+  %v72 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 7
+  %v73 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 8
+  %v74 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 9
+  %v75 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 10
+  %v76 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 11
+  %v77 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 12
+  %v78 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 13
+  %v79 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 14
+  %v80 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 15
+  %v81 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 16
+  %v82 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 17
+  %v83 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 18
+  %v84 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 19
+  %v85 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 20
+  %v86 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 21
+  %v87 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 22
+  %v88 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 23
+  %v89 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 24
+  %v90 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 25
+  %v91 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 26
+  %v92 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 27
+  %v93 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 28
+  %v94 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 29
+  %v95 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 30
+  %v96 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 31
+  %v97 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 32
+  %v98 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 33
+  %v99 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 34
+  %v100 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 35
+  %v101 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 36
+  %v102 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 37
+  %v103 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 38
+  %v104 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 39
+  %v105 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 40
+  %v106 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 41
+  %v107 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 42
+  %v108 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 43
+  %v109 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 44
+  %v110 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 45
+  %v111 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 46
+  %v112 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 47
+  %v113 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 48
+  %v114 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 49
+  %v115 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 50
+  %v116 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 51
+  %v117 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 52
+  %v118 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 53
+  %v119 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 54
+  %v120 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 55
+  %v121 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg64, 56
+  %.r66 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } undef, i64 0, 0
+  %.r67 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r66, i64 %v65, 1
+  %.r68 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r67, ptr %v66, 2
+  %.r69 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r68, i64 %v67, 3
+  %.r70 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r69, i64 %v68, 4
+  %.r71 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r70, i64 %v69, 5
+  %.r72 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r71, ptr %v70, 6
+  %.r73 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r72, i64 %v71, 7
+  %.r74 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r73, i64 %v72, 8
+  %.r75 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r74, i64 %v73, 9
+  %.r76 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r75, ptr %v74, 10
+  %.r77 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r76, i64 %v75, 11
+  %.r78 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r77, i64 %v76, 12
+  %.r79 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r78, i64 %v77, 13
+  %.r80 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r79, ptr %v78, 14
+  %.r81 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r80, i64 %v79, 15
+  %.r82 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r81, i64 %v80, 16
+  %.r83 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r82, i64 %v81, 17
+  %.r84 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r83, i64 %v82, 18
+  %.r85 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r84, i64 %v83, 19
+  %.r86 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r85, i64 %v84, 20
+  %.r87 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r86, i64 %v85, 21
+  %.r88 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r87, i64 %v86, 22
+  %.r89 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r88, ptr %v87, 23
+  %.r90 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r89, i64 %v88, 24
+  %.r91 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r90, i64 %v89, 25
+  %.r92 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r91, i64 %v90, 26
+  %.r93 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r92, i64 %v91, 27
+  %.r94 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r93, i64 %v92, 28
+  %.r95 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r94, ptr %v93, 29
+  %.r96 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r95, i64 %v94, 30
+  %.r97 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r96, i64 %v95, 31
+  %.r98 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r97, i64 %v96, 32
+  %.r99 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r98, ptr %v97, 33
+  %.r100 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r99, i64 %v98, 34
+  %.r101 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r100, i64 %v99, 35
+  %.r102 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r101, i64 %v100, 36
+  %.r103 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r102, i64 %v101, 37
+  %.r104 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r103, i64 %v102, 38
+  %.r105 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r104, i64 %v103, 39
+  %.r106 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r105, i64 %v104, 40
+  %.r107 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r106, i64 %v105, 41
+  %.r108 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r107, ptr %v106, 42
+  %.r109 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r108, i64 %v107, 43
+  %.r110 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r109, i64 %v108, 44
+  %.r111 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r110, i64 %v109, 45
+  %.r112 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r111, i64 %v110, 46
+  %.r113 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r112, ptr %v111, 47
+  %.r114 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r113, i64 %v112, 48
+  %.r115 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r114, i64 %v113, 49
+  %.r116 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r115, ptr %v114, 50
+  %.r117 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r116, i64 %v115, 51
+  %.r118 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r117, i64 %v116, 52
+  %.r119 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r118, i64 %v117, 53
+  %.r120 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r119, i64 %v118, 54
+  %.r121 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r120, ptr %v119, 55
+  %.r122 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r121, i64 %v120, 56
+  %.r123 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r122, i64 %v121, 57
+  ret { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r123
+}
+
+define internal { i64, ptr } @gen_windows_held_sid(i64 %v0) #0 {
+entry:
+  %.st8 = alloca [4 x i8], align 4
+  %v2 = or i64 0, 0
+  %v3 = icmp eq i64 %v0, %v2
+  br i1 %v3, label %.then3, label %.else4
+.then3:
+  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
+  %.r6 = insertvalue { i64, ptr } %.r5, ptr @oro.zerotable, 1
+  ret { i64, ptr } %.r6
+.else4:
+  %v8 = inttoptr i64 %v0 to ptr
+  store [4 x i8] zeroinitializer, ptr %.st8, align 4
+  %v9 = getelementptr i8, ptr %.st8, i64 0
+  call void @RtlMoveMemory(ptr %v9, ptr %v8, i64 4)
+  %.f9 = getelementptr i8, ptr %v9, i64 0
+  %.c10 = load i32, ptr %.f9, align 4
+  %v11 = zext i32 %.c10 to i64
+  %v13 = udiv i64 %v11, 256
+  %v15 = and i64 %v13, 255
+  %v17 = mul nuw nsw i64 4, %v15
+  %v19 = add nuw nsw i64 8, %v17
+  %.agg15 = call { i64, ptr } @gen_windows_held_table(i64 %v0, i64 %v19)
+  %v20 = extractvalue { i64, ptr } %.agg15, 0
+  %v21 = extractvalue { i64, ptr } %.agg15, 1
+  %.r17 = insertvalue { i64, ptr } undef, i64 %v20, 0
+  %.r18 = insertvalue { i64, ptr } %.r17, ptr %v21, 1
+  ret { i64, ptr } %.r18
+}
+
+define internal { i64, ptr } @gen_windows_held_table(i64 %v0, i64 range(i64 8, 1029) %v1) #0 {
+entry:
+  %.s6 = alloca i1
+  %v3 = or i64 0, 0
+  %v4 = icmp eq i64 %v0, %v3
+  br i1 %v4, label %.then3, label %.else4
+.then3:
+  store i1 true, ptr %.s6
+  br label %.join5
+.else4:
+  store i1 false, ptr %.s6
+  br label %.join5
+.join5:
+  %v5 = load i1, ptr %.s6
+  br i1 %v5, label %.then7, label %.else8
+.then7:
+  %.r9 = insertvalue { i64, ptr } undef, i64 1, 0
+  %.r10 = insertvalue { i64, ptr } %.r9, ptr @oro.zerotable, 1
+  ret { i64, ptr } %.r10
+.else8:
+  %v16 = call ptr @term.lang.allocate(i64 %v1, i64 1)
+  store i64 %v1, ptr %v16
+  %v18 = inttoptr i64 %v0 to ptr
+  %v19 = or i64 %v1, 0
+  %.c14 = getelementptr inbounds i8, ptr %v16, i64 8
+  call void @RtlMoveMemory(ptr %.c14, ptr %v18, i64 %v19)
+  %.r15 = insertvalue { i64, ptr } undef, i64 0, 0
+  %.r16 = insertvalue { i64, ptr } %.r15, ptr %v16, 1
+  ret { i64, ptr } %.r16
+}
+
 define internal { i64, ptr } @gen_windows_held_units(i64 %v0, i64 range(i64 0, 65536) %v1) #0 {
 entry:
   %.s6 = alloca i1
@@ -162,10 +410,491 @@ entry:
   %v25 = or i64 %v24, 0
   %.c17 = getelementptr inbounds i8, ptr %v20, i64 8
   call void @RtlMoveMemory(ptr %.c17, ptr %v22, i64 %v25)
-  %v27 = call ptr @"windows/stringapiset.narrow~8a8adfcc65"(i64 %v16, ptr %v20)
-  %.r19 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v27, 1
-  ret { i64, ptr } %.r20
+  %v27 = call ptr @gen_windows_stringapiset_narrow(ptr %v20, i64 %v16)
+  %v28 = getelementptr i8, ptr %v20, i64 0
+  %v29 = load i64, ptr %v20
+  %v31 = call i1 @term.lang.release(ptr %v28, i64 %v29, i64 1)
+  %.r20 = insertvalue { i64, ptr } undef, i64 0, 0
+  %.r21 = insertvalue { i64, ptr } %.r20, ptr %v27, 1
+  ret { i64, ptr } %.r21
+}
+
+define internal { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } @gen_windows_ntsecapi_LsaGetLogonSessionData(i64 range(i64 -2147483648, 2147483648) %v0, i64 range(i64 0, 4294967296) %v1) #0 {
+entry:
+  %.cell1 = alloca i64
+  %.st2 = alloca [8 x i8], align 4
+  store i64 0, ptr %.cell1
+  %v2 = getelementptr i8, ptr %.cell1, i64 0
+  store [8 x i8] zeroinitializer, ptr %.st2, align 4
+  %.c3 = trunc i64 %v0 to i32
+  %.f4 = getelementptr i8, ptr %.st2, i64 4
+  store i32 %.c3, ptr %.f4, align 4
+  %.c5 = trunc i64 %v1 to i32
+  %.f6 = getelementptr i8, ptr %.st2, i64 0
+  store i32 %.c5, ptr %.f6, align 4
+  %v3 = getelementptr i8, ptr %.st2, i64 0
+  %.c7 = call i32 @LsaGetLogonSessionData(ptr %v3, ptr %v2)
+  %v4 = sext i32 %.c7 to i64
+  %v5 = load i64, ptr %v2
+  %.agg8 = call { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @"windows/held.once~462692d1b2"(i64 %v4, i64 %v5)
+  %v8 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 0
+  %v9 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 1
+  %v10 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 2
+  %v11 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 3
+  %v12 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 4
+  %v13 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 5
+  %v14 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 6
+  %v15 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 7
+  %v16 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 8
+  %v17 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 9
+  %v18 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 10
+  %v19 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 11
+  %v20 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 12
+  %v21 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 13
+  %v22 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 14
+  %v23 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 15
+  %v24 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 16
+  %v25 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 17
+  %v26 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 18
+  %v27 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 19
+  %v28 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 20
+  %v29 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 21
+  %v30 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 22
+  %v31 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 23
+  %v32 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 24
+  %v33 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 25
+  %v34 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 26
+  %v35 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 27
+  %v36 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 28
+  %v37 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 29
+  %v38 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 30
+  %v39 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 31
+  %v40 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 32
+  %v41 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 33
+  %v42 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 34
+  %v43 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 35
+  %v44 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 36
+  %v45 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 37
+  %v46 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 38
+  %v47 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 39
+  %v48 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 40
+  %v49 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 41
+  %v50 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 42
+  %v51 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 43
+  %v52 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 44
+  %v53 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 45
+  %v54 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 46
+  %v55 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 47
+  %v56 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 48
+  %v57 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 49
+  %v58 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 50
+  %v59 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 51
+  %v60 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 52
+  %v61 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 53
+  %v62 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 54
+  %v63 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 55
+  %v64 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 56
+  %v65 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg8, 57
+  %v66 = getelementptr i8, ptr %v55, i64 0
+  %v67 = call i64 @"lang.table_share~60e0c5a375"(ptr %v66)
+  %.r11 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } undef, i64 %v8, 0
+  %.r12 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r11, i64 %v9, 1
+  %.r13 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r12, ptr %v10, 2
+  %.r14 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r13, i64 %v11, 3
+  %.r15 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r14, i64 %v12, 4
+  %.r16 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r15, i64 %v13, 5
+  %.r17 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r16, ptr %v14, 6
+  %.r18 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r17, i64 %v15, 7
+  %.r19 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r18, i64 %v16, 8
+  %.r20 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r19, i64 %v17, 9
+  %.r21 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r20, ptr %v18, 10
+  %.r22 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r21, i64 %v19, 11
+  %.r23 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r22, i64 %v20, 12
+  %.r24 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r23, i64 %v21, 13
+  %.r25 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r24, ptr %v22, 14
+  %.r26 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r25, i64 %v23, 15
+  %.r27 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r26, i64 %v24, 16
+  %.r28 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r27, i64 %v25, 17
+  %.r29 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r28, i64 %v26, 18
+  %.r30 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r29, i64 %v27, 19
+  %.r31 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r30, i64 %v28, 20
+  %.r32 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r31, i64 %v29, 21
+  %.r33 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r32, i64 %v30, 22
+  %.r34 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r33, ptr %v31, 23
+  %.r35 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r34, i64 %v32, 24
+  %.r36 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r35, i64 %v33, 25
+  %.r37 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r36, i64 %v34, 26
+  %.r38 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r37, i64 %v35, 27
+  %.r39 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r38, i64 %v36, 28
+  %.r40 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r39, ptr %v37, 29
+  %.r41 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r40, i64 %v38, 30
+  %.r42 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r41, i64 %v39, 31
+  %.r43 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r42, i64 %v40, 32
+  %.r44 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r43, ptr %v41, 33
+  %.r45 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r44, i64 %v42, 34
+  %.r46 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r45, i64 %v43, 35
+  %.r47 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r46, i64 %v44, 36
+  %.r48 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r47, i64 %v45, 37
+  %.r49 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r48, i64 %v46, 38
+  %.r50 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r49, i64 %v47, 39
+  %.r51 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r50, i64 %v48, 40
+  %.r52 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r51, i64 %v49, 41
+  %.r53 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r52, ptr %v50, 42
+  %.r54 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r53, i64 %v51, 43
+  %.r55 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r54, i64 %v52, 44
+  %.r56 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r55, i64 %v53, 45
+  %.r57 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r56, i64 %v54, 46
+  %.r58 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r57, ptr %v55, 47
+  %.r59 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r58, i64 %v56, 48
+  %.r60 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r59, i64 %v57, 49
+  %.r61 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r60, ptr %v58, 50
+  %.r62 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r61, i64 %v59, 51
+  %.r63 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r62, i64 %v60, 52
+  %.r64 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r63, i64 %v61, 53
+  %.r65 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r64, i64 %v62, 54
+  %.r66 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r65, ptr %v63, 55
+  %.r67 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r66, i64 %v64, 56
+  %.r68 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r67, i64 %v65, 57
+  %.r69 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r68, i64 %v4, 58
+  ret { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.r69
+}
+
+define internal { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_ntsecapi_SECURITY_LOGON_SESSION_DATA_read(ptr %v0) #0 {
+entry:
+  %.st1 = alloca [272 x i8], align 8
+  store [272 x i8] zeroinitializer, ptr %.st1, align 8
+  %v1 = getelementptr i8, ptr %.st1, i64 0
+  call void @RtlMoveMemory(ptr %v1, ptr %v0, i64 272)
+  %.f2 = getelementptr i8, ptr %v1, i64 56
+  %v3 = load i64, ptr %.f2, align 8
+  %.f3 = getelementptr i8, ptr %v1, i64 48
+  %.c4 = load i16, ptr %.f3, align 8
+  %v4 = zext i16 %.c4 to i64
+  %.f5 = getelementptr i8, ptr %v1, i64 50
+  %.c6 = load i16, ptr %.f5, align 2
+  %v5 = zext i16 %.c6 to i64
+  %.f7 = getelementptr i8, ptr %v1, i64 112
+  %v6 = load i64, ptr %.f7, align 8
+  %.f8 = getelementptr i8, ptr %v1, i64 104
+  %.c9 = load i16, ptr %.f8, align 8
+  %v7 = zext i16 %.c9 to i64
+  %.f10 = getelementptr i8, ptr %v1, i64 106
+  %.c11 = load i16, ptr %.f10, align 2
+  %v8 = zext i16 %.c11 to i64
+  %.f12 = getelementptr i8, ptr %v1, i64 208
+  %v9 = load i64, ptr %.f12, align 8
+  %.f13 = getelementptr i8, ptr %v1, i64 200
+  %.c14 = load i16, ptr %.f13, align 8
+  %v10 = zext i16 %.c14 to i64
+  %.f15 = getelementptr i8, ptr %v1, i64 202
+  %.c16 = load i16, ptr %.f15, align 2
+  %v11 = zext i16 %.c16 to i64
+  %.f17 = getelementptr i8, ptr %v1, i64 224
+  %v12 = load i64, ptr %.f17, align 8
+  %.f18 = getelementptr i8, ptr %v1, i64 216
+  %.c19 = load i16, ptr %.f18, align 8
+  %v13 = zext i16 %.c19 to i64
+  %.f20 = getelementptr i8, ptr %v1, i64 218
+  %.c21 = load i16, ptr %.f20, align 2
+  %v14 = zext i16 %.c21 to i64
+  %.f22 = getelementptr i8, ptr %v1, i64 240
+  %v15 = load i64, ptr %.f22, align 8
+  %.f23 = getelementptr i8, ptr %v1, i64 160
+  %.c24 = load i32, ptr %.f23, align 8
+  %v16 = zext i32 %.c24 to i64
+  %.f25 = getelementptr i8, ptr %v1, i64 152
+  %v17 = load i64, ptr %.f25, align 8
+  %.f26 = getelementptr i8, ptr %v1, i64 144
+  %v18 = load i64, ptr %.f26, align 8
+  %.f27 = getelementptr i8, ptr %v1, i64 232
+  %v19 = load i64, ptr %.f27, align 8
+  %.f28 = getelementptr i8, ptr %v1, i64 40
+  %v20 = load i64, ptr %.f28, align 8
+  %.f29 = getelementptr i8, ptr %v1, i64 32
+  %.c30 = load i16, ptr %.f29, align 8
+  %v21 = zext i16 %.c30 to i64
+  %.f31 = getelementptr i8, ptr %v1, i64 34
+  %.c32 = load i16, ptr %.f31, align 2
+  %v22 = zext i16 %.c32 to i64
+  %.f33 = getelementptr i8, ptr %v1, i64 8
+  %.c34 = load i32, ptr %.f33, align 8
+  %v23 = sext i32 %.c34 to i64
+  %.f35 = getelementptr i8, ptr %v1, i64 4
+  %.c36 = load i32, ptr %.f35, align 4
+  %v24 = zext i32 %.c36 to i64
+  %.f37 = getelementptr i8, ptr %v1, i64 176
+  %v25 = load i64, ptr %.f37, align 8
+  %.f38 = getelementptr i8, ptr %v1, i64 168
+  %.c39 = load i16, ptr %.f38, align 8
+  %v26 = zext i16 %.c39 to i64
+  %.f40 = getelementptr i8, ptr %v1, i64 170
+  %.c41 = load i16, ptr %.f40, align 2
+  %v27 = zext i16 %.c41 to i64
+  %.f42 = getelementptr i8, ptr %v1, i64 96
+  %v28 = load i64, ptr %.f42, align 8
+  %.f43 = getelementptr i8, ptr %v1, i64 88
+  %.c44 = load i16, ptr %.f43, align 8
+  %v29 = zext i16 %.c44 to i64
+  %.f45 = getelementptr i8, ptr %v1, i64 90
+  %.c46 = load i16, ptr %.f45, align 2
+  %v30 = zext i16 %.c46 to i64
+  %.f47 = getelementptr i8, ptr %v1, i64 80
+  %v31 = load i64, ptr %.f47, align 8
+  %.f48 = getelementptr i8, ptr %v1, i64 64
+  %.c49 = load i32, ptr %.f48, align 8
+  %v32 = zext i32 %.c49 to i64
+  %.f50 = getelementptr i8, ptr %v1, i64 256
+  %v33 = load i64, ptr %.f50, align 8
+  %.f51 = getelementptr i8, ptr %v1, i64 248
+  %v34 = load i64, ptr %.f51, align 8
+  %.f52 = getelementptr i8, ptr %v1, i64 264
+  %v35 = load i64, ptr %.f52, align 8
+  %.f53 = getelementptr i8, ptr %v1, i64 192
+  %v36 = load i64, ptr %.f53, align 8
+  %.f54 = getelementptr i8, ptr %v1, i64 184
+  %.c55 = load i16, ptr %.f54, align 8
+  %v37 = zext i16 %.c55 to i64
+  %.f56 = getelementptr i8, ptr %v1, i64 186
+  %.c57 = load i16, ptr %.f56, align 2
+  %v38 = zext i16 %.c57 to i64
+  %.f58 = getelementptr i8, ptr %v1, i64 68
+  %.c59 = load i32, ptr %.f58, align 4
+  %v39 = zext i32 %.c59 to i64
+  %.f60 = getelementptr i8, ptr %v1, i64 72
+  %v40 = load i64, ptr %.f60, align 8
+  %.f61 = getelementptr i8, ptr %v1, i64 0
+  %.c62 = load i32, ptr %.f61, align 8
+  %v41 = zext i32 %.c62 to i64
+  %.f63 = getelementptr i8, ptr %v1, i64 128
+  %v42 = load i64, ptr %.f63, align 8
+  %.f64 = getelementptr i8, ptr %v1, i64 120
+  %.c65 = load i16, ptr %.f64, align 8
+  %v43 = zext i16 %.c65 to i64
+  %.f66 = getelementptr i8, ptr %v1, i64 122
+  %.c67 = load i16, ptr %.f66, align 2
+  %v44 = zext i16 %.c67 to i64
+  %.f68 = getelementptr i8, ptr %v1, i64 136
+  %.c69 = load i32, ptr %.f68, align 8
+  %v45 = zext i32 %.c69 to i64
+  %.f70 = getelementptr i8, ptr %v1, i64 24
+  %v46 = load i64, ptr %.f70, align 8
+  %.f71 = getelementptr i8, ptr %v1, i64 16
+  %.c72 = load i16, ptr %.f71, align 8
+  %v47 = zext i16 %.c72 to i64
+  %.f73 = getelementptr i8, ptr %v1, i64 18
+  %.c74 = load i16, ptr %.f73, align 2
+  %v48 = zext i16 %.c74 to i64
+  %.agg75 = call { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_ntsecapi_SECURITY_LOGON_SESSION_DATA_tell(i64 %v3, i64 %v4, i64 %v5, i64 %v6, i64 %v7, i64 %v8, i64 %v9, i64 %v10, i64 %v11, i64 %v12, i64 %v13, i64 %v14, i64 %v15, i64 %v16, i64 %v17, i64 %v18, i64 %v19, i64 %v20, i64 %v21, i64 %v22, i64 %v23, i64 %v24, i64 %v25, i64 %v26, i64 %v27, i64 %v28, i64 %v29, i64 %v30, i64 %v31, i64 %v32, i64 %v33, i64 %v34, i64 %v35, i64 %v36, i64 %v37, i64 %v38, i64 %v39, i64 %v40, i64 %v41, i64 %v42, i64 %v43, i64 %v44, i64 %v45, i64 %v46, i64 %v47, i64 %v48)
+  %v49 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 0
+  %v50 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 1
+  %v51 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 2
+  %v52 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 3
+  %v53 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 4
+  %v54 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 5
+  %v55 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 6
+  %v56 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 7
+  %v57 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 8
+  %v58 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 9
+  %v59 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 10
+  %v60 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 11
+  %v61 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 12
+  %v62 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 13
+  %v63 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 14
+  %v64 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 15
+  %v65 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 16
+  %v66 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 17
+  %v67 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 18
+  %v68 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 19
+  %v69 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 20
+  %v70 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 21
+  %v71 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 22
+  %v72 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 23
+  %v73 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 24
+  %v74 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 25
+  %v75 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 26
+  %v76 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 27
+  %v77 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 28
+  %v78 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 29
+  %v79 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 30
+  %v80 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 31
+  %v81 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 32
+  %v82 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 33
+  %v83 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 34
+  %v84 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 35
+  %v85 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 36
+  %v86 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 37
+  %v87 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 38
+  %v88 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 39
+  %v89 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 40
+  %v90 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 41
+  %v91 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 42
+  %v92 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 43
+  %v93 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 44
+  %v94 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 45
+  %v95 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 46
+  %v96 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 47
+  %v97 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 48
+  %v98 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 49
+  %v99 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 50
+  %v100 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 51
+  %v101 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 52
+  %v102 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 53
+  %v103 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 54
+  %v104 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 55
+  %v105 = extractvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg75, 56
+  %.r77 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } undef, i64 %v49, 0
+  %.r78 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r77, ptr %v50, 1
+  %.r79 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r78, i64 %v51, 2
+  %.r80 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r79, i64 %v52, 3
+  %.r81 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r80, i64 %v53, 4
+  %.r82 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r81, ptr %v54, 5
+  %.r83 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r82, i64 %v55, 6
+  %.r84 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r83, i64 %v56, 7
+  %.r85 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r84, i64 %v57, 8
+  %.r86 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r85, ptr %v58, 9
+  %.r87 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r86, i64 %v59, 10
+  %.r88 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r87, i64 %v60, 11
+  %.r89 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r88, i64 %v61, 12
+  %.r90 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r89, ptr %v62, 13
+  %.r91 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r90, i64 %v63, 14
+  %.r92 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r91, i64 %v64, 15
+  %.r93 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r92, i64 %v65, 16
+  %.r94 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r93, i64 %v66, 17
+  %.r95 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r94, i64 %v67, 18
+  %.r96 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r95, i64 %v68, 19
+  %.r97 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r96, i64 %v69, 20
+  %.r98 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r97, i64 %v70, 21
+  %.r99 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r98, ptr %v71, 22
+  %.r100 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r99, i64 %v72, 23
+  %.r101 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r100, i64 %v73, 24
+  %.r102 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r101, i64 %v74, 25
+  %.r103 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r102, i64 %v75, 26
+  %.r104 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r103, i64 %v76, 27
+  %.r105 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r104, ptr %v77, 28
+  %.r106 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r105, i64 %v78, 29
+  %.r107 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r106, i64 %v79, 30
+  %.r108 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r107, i64 %v80, 31
+  %.r109 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r108, ptr %v81, 32
+  %.r110 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r109, i64 %v82, 33
+  %.r111 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r110, i64 %v83, 34
+  %.r112 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r111, i64 %v84, 35
+  %.r113 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r112, i64 %v85, 36
+  %.r114 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r113, i64 %v86, 37
+  %.r115 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r114, i64 %v87, 38
+  %.r116 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r115, i64 %v88, 39
+  %.r117 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r116, i64 %v89, 40
+  %.r118 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r117, ptr %v90, 41
+  %.r119 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r118, i64 %v91, 42
+  %.r120 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r119, i64 %v92, 43
+  %.r121 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r120, i64 %v93, 44
+  %.r122 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r121, i64 %v94, 45
+  %.r123 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r122, ptr %v95, 46
+  %.r124 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r123, i64 %v96, 47
+  %.r125 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r124, i64 %v97, 48
+  %.r126 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r125, ptr %v98, 49
+  %.r127 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r126, i64 %v99, 50
+  %.r128 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r127, i64 %v100, 51
+  %.r129 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r128, i64 %v101, 52
+  %.r130 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r129, i64 %v102, 53
+  %.r131 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r130, ptr %v103, 54
+  %.r132 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r131, i64 %v104, 55
+  %.r133 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r132, i64 %v105, 56
+  ret { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r133
+}
+
+define internal { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_ntsecapi_SECURITY_LOGON_SESSION_DATA_tell(i64 %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 0, 65536) %v2, i64 %v3, i64 range(i64 0, 65536) %v4, i64 range(i64 0, 65536) %v5, i64 %v6, i64 range(i64 0, 65536) %v7, i64 range(i64 0, 65536) %v8, i64 %v9, i64 range(i64 0, 65536) %v10, i64 range(i64 0, 65536) %v11, i64 %v12, i64 range(i64 0, 4294967296) %v13, i64 %v14, i64 %v15, i64 %v16, i64 %v17, i64 range(i64 0, 65536) %v18, i64 range(i64 0, 65536) %v19, i64 range(i64 -2147483648, 2147483648) %v20, i64 range(i64 0, 4294967296) %v21, i64 %v22, i64 range(i64 0, 65536) %v23, i64 range(i64 0, 65536) %v24, i64 %v25, i64 range(i64 0, 65536) %v26, i64 range(i64 0, 65536) %v27, i64 %v28, i64 range(i64 0, 4294967296) %v29, i64 %v30, i64 %v31, i64 %v32, i64 %v33, i64 range(i64 0, 65536) %v34, i64 range(i64 0, 65536) %v35, i64 range(i64 0, 4294967296) %v36, i64 %v37, i64 range(i64 0, 4294967296) %v38, i64 %v39, i64 range(i64 0, 65536) %v40, i64 range(i64 0, 65536) %v41, i64 range(i64 0, 4294967296) %v42, i64 %v43, i64 range(i64 0, 65536) %v44, i64 range(i64 0, 65536) %v45) #0 {
+entry:
+  %.agg1 = call { i64, ptr } @gen_windows_held_units(i64 %v43, i64 %v44)
+  %v46 = extractvalue { i64, ptr } %.agg1, 0
+  %v47 = extractvalue { i64, ptr } %.agg1, 1
+  %.agg3 = call { i64, ptr } @gen_windows_held_units(i64 %v17, i64 %v18)
+  %v48 = extractvalue { i64, ptr } %.agg3, 0
+  %v49 = extractvalue { i64, ptr } %.agg3, 1
+  %.agg5 = call { i64, ptr } @gen_windows_held_units(i64 %v0, i64 %v1)
+  %v50 = extractvalue { i64, ptr } %.agg5, 0
+  %v51 = extractvalue { i64, ptr } %.agg5, 1
+  %.agg7 = call { i64, ptr } @gen_windows_held_sid(i64 %v37)
+  %v52 = extractvalue { i64, ptr } %.agg7, 0
+  %v53 = extractvalue { i64, ptr } %.agg7, 1
+  %.agg9 = call { i64, ptr } @gen_windows_held_units(i64 %v25, i64 %v26)
+  %v59 = extractvalue { i64, ptr } %.agg9, 0
+  %v60 = extractvalue { i64, ptr } %.agg9, 1
+  %.agg11 = call { i64, ptr } @gen_windows_held_units(i64 %v3, i64 %v4)
+  %v61 = extractvalue { i64, ptr } %.agg11, 0
+  %v62 = extractvalue { i64, ptr } %.agg11, 1
+  %.agg13 = call { i64, ptr } @gen_windows_held_units(i64 %v39, i64 %v40)
+  %v63 = extractvalue { i64, ptr } %.agg13, 0
+  %v64 = extractvalue { i64, ptr } %.agg13, 1
+  %.agg15 = call { i64, ptr } @gen_windows_held_units(i64 %v22, i64 %v23)
+  %v65 = extractvalue { i64, ptr } %.agg15, 0
+  %v66 = extractvalue { i64, ptr } %.agg15, 1
+  %.agg17 = call { i64, ptr } @gen_windows_held_units(i64 %v33, i64 %v34)
+  %v67 = extractvalue { i64, ptr } %.agg17, 0
+  %v68 = extractvalue { i64, ptr } %.agg17, 1
+  %.agg19 = call { i64, ptr } @gen_windows_held_units(i64 %v6, i64 %v7)
+  %v69 = extractvalue { i64, ptr } %.agg19, 0
+  %v70 = extractvalue { i64, ptr } %.agg19, 1
+  %.agg21 = call { i64, ptr } @gen_windows_held_units(i64 %v9, i64 %v10)
+  %v71 = extractvalue { i64, ptr } %.agg21, 0
+  %v72 = extractvalue { i64, ptr } %.agg21, 1
+  %.r23 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } undef, i64 %v50, 0
+  %.r24 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r23, ptr %v51, 1
+  %.r25 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r24, i64 %v1, 2
+  %.r26 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r25, i64 %v2, 3
+  %.r27 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r26, i64 %v61, 4
+  %.r28 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r27, ptr %v62, 5
+  %.r29 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r28, i64 %v4, 6
+  %.r30 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r29, i64 %v5, 7
+  %.r31 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r30, i64 %v69, 8
+  %.r32 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r31, ptr %v70, 9
+  %.r33 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r32, i64 %v7, 10
+  %.r34 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r33, i64 %v8, 11
+  %.r35 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r34, i64 %v71, 12
+  %.r36 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r35, ptr %v72, 13
+  %.r37 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r36, i64 %v10, 14
+  %.r38 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r37, i64 %v11, 15
+  %.r39 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r38, i64 %v12, 16
+  %.r40 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r39, i64 %v13, 17
+  %.r41 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r40, i64 %v14, 18
+  %.r42 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r41, i64 %v15, 19
+  %.r43 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r42, i64 %v16, 20
+  %.r44 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r43, i64 %v48, 21
+  %.r45 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r44, ptr %v49, 22
+  %.r46 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r45, i64 %v18, 23
+  %.r47 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r46, i64 %v19, 24
+  %.r48 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r47, i64 %v20, 25
+  %.r49 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r48, i64 %v21, 26
+  %.r50 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r49, i64 %v65, 27
+  %.r51 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r50, ptr %v66, 28
+  %.r52 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r51, i64 %v23, 29
+  %.r53 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r52, i64 %v24, 30
+  %.r54 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r53, i64 %v59, 31
+  %.r55 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r54, ptr %v60, 32
+  %.r56 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r55, i64 %v26, 33
+  %.r57 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r56, i64 %v27, 34
+  %.r58 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r57, i64 %v28, 35
+  %.r59 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r58, i64 %v29, 36
+  %.r60 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r59, i64 %v30, 37
+  %.r61 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r60, i64 %v31, 38
+  %.r62 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r61, i64 %v32, 39
+  %.r63 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r62, i64 %v67, 40
+  %.r64 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r63, ptr %v68, 41
+  %.r65 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r64, i64 %v34, 42
+  %.r66 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r65, i64 %v35, 43
+  %.r67 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r66, i64 %v36, 44
+  %.r68 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r67, i64 %v52, 45
+  %.r69 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r68, ptr %v53, 46
+  %.r70 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r69, i64 %v38, 47
+  %.r71 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r70, i64 %v63, 48
+  %.r72 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r71, ptr %v64, 49
+  %.r73 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r72, i64 %v40, 50
+  %.r74 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r73, i64 %v41, 51
+  %.r75 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r74, i64 %v42, 52
+  %.r76 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r75, i64 %v46, 53
+  %.r77 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r76, ptr %v47, 54
+  %.r78 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r77, i64 %v44, 55
+  %.r79 = insertvalue { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r78, i64 %v45, 56
+  ret { i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r79
 }
 
 define internal { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 range(i64 4294967285, 4294967286) %v0) #0 {
@@ -189,6 +918,115 @@ entry:
   %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r13 = insertvalue { i64, ptr } %.r12, ptr %v1, 1
   ret { i64, ptr } %.r13
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @gen_windows_stringapiset_narrow(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1) #0 {
+entry:
+  %.cell4 = alloca i32
+  %.s19 = alloca i1
+  %.s24 = alloca i64
+  %.s44 = alloca i64
+  %v10 = mul nuw nsw i64 3, %v1
+  %v12 = add nuw nsw i64 %v10, 1
+  %v14 = call ptr @term.lang.allocate(i64 %v12, i64 1)
+  store i64 %v12, ptr %v14
+  store i32 0, ptr %.cell4
+  %v16 = getelementptr i8, ptr %.cell4, i64 0
+  %v17 = getelementptr i8, ptr null, i64 0
+  %.c6 = trunc i64 65001 to i32
+  %.c7 = trunc i64 0 to i32
+  %.c8 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c9 = trunc i64 %v1 to i32
+  %.c10 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.c11 = load i64, ptr %v14, align 8
+  %.c12 = trunc i64 %.c11 to i32
+  %.c13 = call i32 @WideCharToMultiByte(i32 %.c6, i32 %.c7, ptr %.c8, i32 %.c9, ptr %.c10, i32 %.c12, ptr %v17, ptr %v16)
+  %v20 = sext i32 %.c13 to i64
+  %v23 = icmp sge i64 %v20, 0
+  br i1 %v23, label %.then15, label %.else16
+.then15:
+  %v26 = load i64, ptr %v14
+  %v27 = icmp samesign sle i64 %v20, %v26
+  store i1 %v27, ptr %.s19
+  br label %.join17
+.else16:
+  store i1 false, ptr %.s19
+  br label %.join17
+.join17:
+  %v24 = load i1, ptr %.s19
+  br i1 %v24, label %.then20, label %.else21
+.then20:
+  %v32 = sub nuw nsw i64 %v20, 0
+  %v34 = call ptr @term.lang.allocate_raw(i64 %v32, i64 1)
+  store i64 %v32, ptr %v34
+  store i64 0, ptr %.s24
+  br label %.tab25
+.tab25:
+  %v36 = load i64, ptr %.s24
+  %.c29 = icmp slt i64 %v36, %v32
+  br i1 %.c29, label %.tabbody26, label %.tabdone28
+.tabbody26:
+  %v38 = add nuw nsw i64 0, %v36
+  %.d31 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.e32 = getelementptr inbounds i8, ptr %.d31, i64 %v38
+  %.b33 = load i8, ptr %.e32
+  %v39 = zext i8 %.b33 to i64
+  %.d34 = getelementptr inbounds i8, ptr %v34, i64 8
+  %.e35 = getelementptr inbounds i8, ptr %.d34, i64 %v36
+  %.z36 = trunc i64 %v39 to i8
+  store i8 %.z36, ptr %.e35
+  br label %.tabnext27
+.tabnext27:
+  %.k37 = add nuw nsw i64 %v36, 1
+  store i64 %.k37, ptr %.s24
+  br label %.tab25
+.tabdone28:
+  %v40 = call i1 @term.lang.v_accepts(ptr %v34)
+  %v41 = getelementptr i8, ptr %v34, i64 0
+  %v42 = load i64, ptr %v34
+  %v44 = call i1 @term.lang.release(ptr %v41, i64 %v42, i64 1)
+  br i1 %v40, label %.then40, label %.else41
+.then40:
+  %v47 = sub nuw nsw i64 %v20, 0
+  %v49 = call ptr @term.lang.allocate_raw(i64 %v47, i64 1)
+  store i64 %v47, ptr %v49
+  store i64 0, ptr %.s44
+  br label %.tab45
+.tab45:
+  %v51 = load i64, ptr %.s44
+  %.c49 = icmp slt i64 %v51, %v47
+  br i1 %.c49, label %.tabbody46, label %.tabdone48
+.tabbody46:
+  %v53 = add nuw nsw i64 0, %v51
+  %.d51 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.e52 = getelementptr inbounds i8, ptr %.d51, i64 %v53
+  %.b53 = load i8, ptr %.e52
+  %v54 = zext i8 %.b53 to i64
+  %.d54 = getelementptr inbounds i8, ptr %v49, i64 8
+  %.e55 = getelementptr inbounds i8, ptr %.d54, i64 %v51
+  %.z56 = trunc i64 %v54 to i8
+  store i8 %.z56, ptr %.e55
+  br label %.tabnext47
+.tabnext47:
+  %.k57 = add nuw nsw i64 %v51, 1
+  store i64 %.k57, ptr %.s44
+  br label %.tab45
+.tabdone48:
+  %v55 = getelementptr i8, ptr %v14, i64 0
+  %v56 = load i64, ptr %v14
+  %v58 = call i1 @term.lang.release(ptr %v55, i64 %v56, i64 1)
+  %v59 = getelementptr i8, ptr %v49, i64 0
+  ret ptr %v59
+.else41:
+  %v60 = getelementptr i8, ptr %v14, i64 0
+  %v61 = load i64, ptr %v14
+  %v63 = call i1 @term.lang.release(ptr %v60, i64 %v61, i64 1)
+  ret ptr @.str.0
+.else21:
+  %v65 = getelementptr i8, ptr %v14, i64 0
+  %v66 = load i64, ptr %v14
+  %v68 = call i1 @term.lang.release(ptr %v65, i64 %v66, i64 1)
+  ret ptr @.str.0
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -1388,6 +2226,435 @@ entry:
   ret ptr %v7
 }
 
+define internal i64 @"lang.table_share~60e0c5a375"(ptr %v0) #0 {
+entry:
+  %.s5 = alloca i1
+  %.s27 = alloca i64
+  %.s34 = alloca i64
+  %.s49 = alloca i64
+  %.s56 = alloca i64
+  %.s58 = alloca i64
+  %.s66 = alloca ptr
+  %.s76 = alloca i64
+  %.s88 = alloca i64
+  %.s94 = alloca i64
+  %.s97 = alloca i64
+  %.s98 = alloca i64
+  %.s110 = alloca ptr
+  %.s112 = alloca ptr
+  %.s116 = alloca i64
+  %.s131 = alloca i64
+  %.s132 = alloca i64
+  %.s136 = alloca i64
+  %.s167 = alloca i64
+  %.s174 = alloca i64
+  %.s176 = alloca i64
+  %.s197 = alloca i64
+  %.s198 = alloca i64
+  %.s202 = alloca i64
+  %v1 = icmp eq ptr %v0, null
+  br i1 %v1, label %.then2, label %.else3
+.then2:
+  store i1 true, ptr %.s5
+  br label %.join4
+.else3:
+  %v4 = getelementptr i8, ptr @__ImageBase, i64 0
+  %h.7 = getelementptr i8, ptr @__ImageBase, i64 60
+  %o.7 = load i32, ptr %h.7
+  %i.7 = zext i32 %o.7 to i64
+  %q.7 = getelementptr i8, ptr @__ImageBase, i64 %i.7
+  %z.7 = getelementptr i8, ptr %q.7, i64 80
+  %s.7 = load i32, ptr %z.7
+  %v5 = zext i32 %s.7 to i64
+  %a.8 = ptrtoint ptr %v0 to i64
+  %b.8 = ptrtoint ptr %v4 to i64
+  %d.8 = sub i64 %a.8, %b.8
+  %v6 = icmp ult i64 %d.8, %v5
+  store i1 %v6, ptr %.s5
+  br label %.join4
+.join4:
+  %v2 = load i1, ptr %.s5
+  br i1 %v2, label %.then9, label %.else10
+.then9:
+  br label %.join11
+.else10:
+  store i1 true, ptr @oro.shares.any
+  %v8 = load i64, ptr @oro.shares.used
+  %v10 = add nuw nsw i64 %v8, 1
+  %v12 = mul nuw nsw i64 2, %v10
+  %v13 = load i64, ptr @oro.shares.room
+  %v14 = icmp samesign sgt i64 %v12, %v13
+  br i1 %v14, label %.then18, label %.else19
+.then18:
+  %v17 = load ptr, ptr @oro.shares
+  %v18 = load i64, ptr @oro.shares.room
+  %v20 = icmp samesign slt i64 %v18, 16
+  br i1 %v20, label %.then24, label %.else25
+.then24:
+  store i64 16, ptr %.s27
+  br label %.join26
+.else25:
+  %v26 = icmp samesign sgt i64 %v18, 274877906944
+  br i1 %v26, label %.then29, label %.else30
+.then29:
+  call void @llvm.trap()
+  unreachable
+.else30:
+  %v32 = mul nuw nsw i64 2, %v18
+  store i64 %v32, ptr %.s34
+  br label %.join31
+.join31:
+  %v27 = load i64, ptr %.s34
+  store i64 %v27, ptr %.s27
+  br label %.join26
+.join26:
+  %v21 = load i64, ptr %.s27
+  %v37 = mul nuw nsw i64 16, %v21
+  %v39 = icmp samesign sle i64 %v37, 140737488355328
+  br i1 %v39, label %.then37, label %.else38
+.then37:
+  %v43 = mul nuw nsw i64 16, %v21
+  %v45 = icmp samesign sle i64 %v43, 32768
+  br i1 %v45, label %.then42, label %.else43
+.then42:
+  %v49 = icmp samesign sle i64 %v43, 64
+  br i1 %v49, label %.then46, label %.else47
+.then46:
+  store i64 6, ptr %.s49
+  br label %.join48
+.else47:
+  %v55 = sub nuw nsw i64 %v43, 1
+  %v56 = call i64 @llvm.ctlz.i64(i64 %v55, i1 true)
+  %v58 = sub nuw nsw i64 64, %v56
+  %v60 = icmp samesign sle i64 %v58, 7
+  %v66 = icmp samesign sle i64 %v58, 15
+  %.sel55 = select i1 %v66, i64 %v58, i64 15
+  store i64 %.sel55, ptr %.s56
+  %v67 = load i64, ptr %.s56
+  %.sel57 = select i1 %v60, i64 7, i64 %v67
+  store i64 %.sel57, ptr %.s58
+  %v61 = load i64, ptr %.s58
+  store i64 %v61, ptr %.s49
+  br label %.join48
+.join48:
+  %v50 = load i64, ptr %.s49
+  %f.59 = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 %v50
+  %v71 = load ptr, ptr %f.59
+  %v72 = icmp eq ptr %v71, null
+  br i1 %v72, label %.then61, label %.else62
+.then61:
+  br label %.join63
+.else62:
+  %v73 = load ptr, ptr %v71
+  %f.65 = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 %v50
+  store ptr %v73, ptr %f.65
+  br label %.join63
+.join63:
+  store ptr %v71, ptr %.s66
+  br label %.join44
+.else43:
+  %v76 = getelementptr i8, ptr null, i64 0
+  store ptr %v76, ptr %.s66
+  br label %.join44
+.join44:
+  %v46 = load ptr, ptr %.s66
+  %v77 = icmp eq ptr %v46, null
+  br i1 %v77, label %.then69, label %.else70
+.then69:
+  %v79 = call ptr @GetProcessHeap()
+  %v81 = icmp samesign sle i64 %v43, 64
+  br i1 %v81, label %.then73, label %.else74
+.then73:
+  store i64 64, ptr %.s76
+  br label %.join75
+.else74:
+  %v87 = icmp samesign sle i64 %v43, 1032192
+  br i1 %v87, label %.then78, label %.else79
+.then78:
+  %v91 = sub nuw nsw i64 %v43, 1
+  %v92 = call i64 @llvm.ctlz.i64(i64 %v91, i1 true)
+  %v94 = sub nuw nsw i64 64, %v92
+  %v96 = icmp samesign sle i64 %v94, 6
+  br i1 %v96, label %.then85, label %.else86
+.then85:
+  store i64 64, ptr %.s88
+  br label %.join87
+.else86:
+  %v102 = icmp samesign sle i64 %v94, 20
+  br i1 %v102, label %.then90, label %.else91
+.then90:
+  %v105 = shl nuw nsw i64 1, %v94
+  store i64 %v105, ptr %.s94
+  br label %.join92
+.else91:
+  store i64 1032192, ptr %.s94
+  br label %.join92
+.join92:
+  %v103 = load i64, ptr %.s94
+  store i64 %v103, ptr %.s88
+  br label %.join87
+.join87:
+  %v97 = load i64, ptr %.s88
+  %v109 = icmp samesign sle i64 %v97, 1032192
+  %.sel96 = select i1 %v109, i64 %v97, i64 1032192
+  store i64 %.sel96, ptr %.s97
+  %v110 = load i64, ptr %.s97
+  store i64 %v110, ptr %.s98
+  br label %.join80
+.else79:
+  %v116 = sub nuw nsw i64 %v43, 1
+  %v118 = udiv i64 %v116, 4096
+  %v120 = add nuw nsw i64 %v118, 1
+  %v122 = mul nuw nsw i64 %v120, 4096
+  store i64 %v122, ptr %.s98
+  br label %.join80
+.join80:
+  %v88 = load i64, ptr %.s98
+  store i64 %v88, ptr %.s76
+  br label %.join75
+.join75:
+  %v82 = load i64, ptr %.s76
+  %v124 = or i64 %v82, 0
+  %.c104 = trunc i64 8 to i32
+  %v125 = call ptr @HeapAlloc(ptr %v79, i32 %.c104, i64 %v124)
+  %v126 = icmp eq ptr %v125, null
+  br i1 %v126, label %.then106, label %.else107
+.then106:
+  call void @llvm.trap()
+  unreachable
+.else107:
+  br label %.join108
+.join108:
+  store ptr %v125, ptr %.s110
+  br label %.join71
+.else70:
+  %v131 = or i64 %v43, 0
+  call void @RtlZeroMemory(ptr %v46, i64 %v131)
+  store ptr %v46, ptr %.s110
+  br label %.join71
+.join71:
+  %v78 = load ptr, ptr %.s110
+  store ptr %v78, ptr %.s112
+  br label %.join39
+.else38:
+  call void @llvm.trap()
+  unreachable
+.join39:
+  %v40 = load ptr, ptr %.s112
+  store i64 0, ptr %.s116
+  br label %.head114
+.head114:
+  %v136 = load i64, ptr %.s116
+  %v137 = icmp samesign sge i64 %v136, %v18
+  br i1 %v137, label %.then118, label %.else119
+.then118:
+  br label %.exit115
+.else119:
+  %a.120 = getelementptr inbounds { i64, i64 }, ptr %v17, i64 %v136
+  %v142 = load i64, ptr %a.120
+  %v144 = icmp eq i64 %v142, 0
+  br i1 %v144, label %.then122, label %.else123
+.then122:
+  %v147 = add nuw nsw i64 %v136, 1
+  store i64 %v147, ptr %.s116
+  br label %.head114
+.else123:
+  %a.125 = getelementptr inbounds { i64, i64 }, ptr %v17, i64 %v136
+  %v149 = load i64, ptr %a.125
+  %v151 = ashr i64 %v149, 4
+  %v153 = sub nuw nsw i64 %v21, 1
+  %v154 = and i64 %v151, %v153
+  store i64 %v154, ptr %.s131
+  store i64 0, ptr %.s132
+  br label %.head129
+.head129:
+  %v157 = load i64, ptr %.s131
+  %v158 = load i64, ptr %.s132
+  %v159 = icmp samesign sge i64 %v158, %v21
+  br i1 %v159, label %.then134, label %.else135
+.then134:
+  store i64 %v157, ptr %.s136
+  br label %.exit130
+.else135:
+  %a.137 = getelementptr inbounds { i64, i64 }, ptr %v40, i64 %v157
+  %v164 = load i64, ptr %a.137
+  %v165 = icmp eq i64 %v164, %v149
+  br i1 %v165, label %.then139, label %.else140
+.then139:
+  store i64 %v157, ptr %.s136
+  br label %.exit130
+.else140:
+  %a.141 = getelementptr inbounds { i64, i64 }, ptr %v40, i64 %v157
+  %v170 = load i64, ptr %a.141
+  %v172 = icmp eq i64 %v170, 0
+  br i1 %v172, label %.then143, label %.else144
+.then143:
+  store i64 %v157, ptr %.s136
+  br label %.exit130
+.else144:
+  %v176 = add nuw nsw i64 %v157, 1
+  %v178 = sub nuw nsw i64 %v21, 1
+  %v179 = and i64 %v176, %v178
+  %v181 = add nuw nsw i64 %v158, 1
+  store i64 %v179, ptr %.s131
+  store i64 %v181, ptr %.s132
+  br label %.head129
+.exit130:
+  %v156 = load i64, ptr %.s136
+  %a.149 = getelementptr inbounds { i64, i64 }, ptr %v17, i64 %v136
+  %v182 = load i64, ptr %a.149
+  %a.150 = getelementptr inbounds { i64, i64 }, ptr %v40, i64 %v156
+  store i64 %v182, ptr %a.150
+  %a.151 = getelementptr inbounds { i64, i64 }, ptr %v17, i64 %v136, i32 1
+  %v184 = load i64, ptr %a.151
+  %a.152 = getelementptr inbounds { i64, i64 }, ptr %v40, i64 %v156, i32 1
+  store i64 %v184, ptr %a.152
+  %v187 = add nuw nsw i64 %v136, 1
+  store i64 %v187, ptr %.s116
+  br label %.head114
+.exit115:
+  %v188 = icmp eq ptr %v17, null
+  br i1 %v188, label %.then155, label %.else156
+.then155:
+  br label %.join157
+.else156:
+  %v191 = mul nuw nsw i64 16, %v18
+  %v193 = icmp samesign sle i64 %v191, 32768
+  br i1 %v193, label %.then160, label %.else161
+.then160:
+  %v196 = icmp samesign sle i64 %v191, 64
+  br i1 %v196, label %.then164, label %.else165
+.then164:
+  store i64 6, ptr %.s167
+  br label %.join166
+.else165:
+  %v202 = sub nuw nsw i64 %v191, 1
+  %v203 = call i64 @llvm.ctlz.i64(i64 %v202, i1 true)
+  %v205 = sub nuw nsw i64 64, %v203
+  %v207 = icmp samesign sle i64 %v205, 7
+  %v213 = icmp samesign sle i64 %v205, 15
+  %.sel173 = select i1 %v213, i64 %v205, i64 15
+  store i64 %.sel173, ptr %.s174
+  %v214 = load i64, ptr %.s174
+  %.sel175 = select i1 %v207, i64 7, i64 %v214
+  store i64 %.sel175, ptr %.s176
+  %v208 = load i64, ptr %.s176
+  store i64 %v208, ptr %.s167
+  br label %.join166
+.join166:
+  %v197 = load i64, ptr %.s167
+  %f.177 = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 %v197
+  %v218 = load ptr, ptr %f.177
+  store ptr %v218, ptr %v17
+  %f.179 = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 %v197
+  store ptr %v17, ptr %f.179
+  br label %.join162
+.else161:
+  ; what is given back stays in the heap
+  %v224 = call ptr @GetProcessHeap()
+  %.c181 = trunc i64 0 to i32
+  %.c182 = call i32 @HeapFree(ptr %v224, i32 %.c181, ptr %v17)
+  %v226 = sext i32 %.c182 to i64
+  br label %.join162
+.join162:
+  br label %.join157
+.join157:
+  store ptr %v40, ptr @oro.shares
+  store i64 %v21, ptr @oro.shares.room
+  br label %.join20
+.else19:
+  br label %.join20
+.join20:
+  %v232 = load i64, ptr @oro.shares.room
+  %v234 = icmp samesign slt i64 %v232, 1
+  br i1 %v234, label %.then187, label %.else188
+.then187:
+  br label %.join189
+.else188:
+  %v237 = ptrtoint ptr %v0 to i64
+  %v238 = load ptr, ptr @oro.shares
+  %v240 = ashr i64 %v237, 4
+  %v242 = sub nuw nsw i64 %v232, 1
+  %v243 = and i64 %v240, %v242
+  store i64 %v243, ptr %.s197
+  store i64 0, ptr %.s198
+  br label %.head195
+.head195:
+  %v246 = load i64, ptr %.s197
+  %v247 = load i64, ptr %.s198
+  %v248 = icmp samesign sge i64 %v247, %v232
+  br i1 %v248, label %.then200, label %.else201
+.then200:
+  store i64 %v246, ptr %.s202
+  br label %.exit196
+.else201:
+  %a.203 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v246
+  %v253 = load i64, ptr %a.203
+  %v254 = icmp eq i64 %v253, %v237
+  br i1 %v254, label %.then205, label %.else206
+.then205:
+  store i64 %v246, ptr %.s202
+  br label %.exit196
+.else206:
+  %a.207 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v246
+  %v259 = load i64, ptr %a.207
+  %v261 = icmp eq i64 %v259, 0
+  br i1 %v261, label %.then209, label %.else210
+.then209:
+  store i64 %v246, ptr %.s202
+  br label %.exit196
+.else210:
+  %v265 = add nuw nsw i64 %v246, 1
+  %v267 = sub nuw nsw i64 %v232, 1
+  %v268 = and i64 %v265, %v267
+  %v270 = add nuw nsw i64 %v247, 1
+  store i64 %v268, ptr %.s197
+  store i64 %v270, ptr %.s198
+  br label %.head195
+.exit196:
+  %v245 = load i64, ptr %.s202
+  %a.215 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v245, i32 1
+  %v271 = load i64, ptr %a.215
+  %a.216 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v245
+  %v272 = load i64, ptr %a.216
+  %v273 = icmp eq i64 %v272, %v237
+  br i1 %v273, label %.then218, label %.else219
+.then218:
+  %v277 = icmp samesign slt i64 %v271, 4611686018427387904
+  br i1 %v277, label %.then222, label %.else223
+.then222:
+  %v280 = add nuw nsw i64 %v271, 1
+  %a.226 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v245, i32 1
+  store i64 %v280, ptr %a.226
+  br label %.join224
+.else223:
+  br label %.join224
+.join224:
+  br label %.join220
+.else219:
+  %v285 = load i64, ptr @oro.shares.used
+  %a.228 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v245
+  store i64 %v237, ptr %a.228
+  %a.229 = getelementptr inbounds { i64, i64 }, ptr %v238, i64 %v245, i32 1
+  store i64 1, ptr %a.229
+  %v290 = icmp samesign slt i64 %v285, 1099511627776
+  br i1 %v290, label %.then231, label %.else232
+.then231:
+  %v293 = add nuw nsw i64 %v285, 1
+  store i64 %v293, ptr @oro.shares.used
+  br label %.join233
+.else232:
+  br label %.join233
+.join233:
+  br label %.join220
+.join220:
+  br label %.join189
+.join189:
+  br label %.join11
+.join11:
+  ret i64 0
+}
+
 define internal nonnull dereferenceable(8) align 8 ptr @"or~a54609772d"(i64 range(i64 0, 2) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca ptr
@@ -2383,28 +3650,128 @@ entry:
   ret i64 0
 }
 
-define internal { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } @"windows/held.once~9257d7d5fb"(i64 range(i64 -2147483648, 2147483648) %v0, i64 %v1) #0 {
+define internal { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @"windows/held.once~462692d1b2"(i64 range(i64 -2147483648, 2147483648) %v0, i64 %v1) #0 {
 entry:
   %.s7 = alloca i1
   %.s11 = alloca i1
-  %.s15 = alloca i64
   %.s16 = alloca i64
-  %.s17 = alloca ptr
-  %.s18 = alloca i64
-  %.s19 = alloca ptr
-  %.s20 = alloca i64
-  %.s21 = alloca i64
-  %.s22 = alloca i64
-  %.s23 = alloca ptr
   %.s29 = alloca i64
   %.s30 = alloca i64
   %.s31 = alloca ptr
   %.s32 = alloca i64
-  %.s33 = alloca ptr
+  %.s33 = alloca i64
   %.s34 = alloca i64
-  %.s35 = alloca i64
+  %.s35 = alloca ptr
   %.s36 = alloca i64
-  %.s37 = alloca ptr
+  %.s37 = alloca i64
+  %.s38 = alloca i64
+  %.s39 = alloca ptr
+  %.s40 = alloca i64
+  %.s41 = alloca i64
+  %.s42 = alloca i64
+  %.s43 = alloca ptr
+  %.s44 = alloca i64
+  %.s45 = alloca i64
+  %.s46 = alloca i64
+  %.s47 = alloca i64
+  %.s48 = alloca i64
+  %.s49 = alloca i64
+  %.s50 = alloca i64
+  %.s51 = alloca i64
+  %.s52 = alloca ptr
+  %.s53 = alloca i64
+  %.s54 = alloca i64
+  %.s55 = alloca i64
+  %.s56 = alloca i64
+  %.s57 = alloca i64
+  %.s58 = alloca ptr
+  %.s59 = alloca i64
+  %.s60 = alloca i64
+  %.s61 = alloca i64
+  %.s62 = alloca ptr
+  %.s63 = alloca i64
+  %.s64 = alloca i64
+  %.s65 = alloca i64
+  %.s66 = alloca i64
+  %.s67 = alloca i64
+  %.s68 = alloca i64
+  %.s69 = alloca i64
+  %.s70 = alloca i64
+  %.s71 = alloca ptr
+  %.s72 = alloca i64
+  %.s73 = alloca i64
+  %.s74 = alloca i64
+  %.s75 = alloca i64
+  %.s76 = alloca ptr
+  %.s77 = alloca i64
+  %.s78 = alloca i64
+  %.s79 = alloca ptr
+  %.s80 = alloca i64
+  %.s81 = alloca i64
+  %.s82 = alloca i64
+  %.s83 = alloca i64
+  %.s84 = alloca ptr
+  %.s85 = alloca i64
+  %.s86 = alloca i64
+  %.s92 = alloca i64
+  %.s93 = alloca i64
+  %.s94 = alloca ptr
+  %.s95 = alloca i64
+  %.s96 = alloca i64
+  %.s97 = alloca i64
+  %.s98 = alloca ptr
+  %.s99 = alloca i64
+  %.s100 = alloca i64
+  %.s101 = alloca i64
+  %.s102 = alloca ptr
+  %.s103 = alloca i64
+  %.s104 = alloca i64
+  %.s105 = alloca i64
+  %.s106 = alloca ptr
+  %.s107 = alloca i64
+  %.s108 = alloca i64
+  %.s109 = alloca i64
+  %.s110 = alloca i64
+  %.s111 = alloca i64
+  %.s112 = alloca i64
+  %.s113 = alloca i64
+  %.s114 = alloca i64
+  %.s115 = alloca ptr
+  %.s116 = alloca i64
+  %.s117 = alloca i64
+  %.s118 = alloca i64
+  %.s119 = alloca i64
+  %.s120 = alloca i64
+  %.s121 = alloca ptr
+  %.s122 = alloca i64
+  %.s123 = alloca i64
+  %.s124 = alloca i64
+  %.s125 = alloca ptr
+  %.s126 = alloca i64
+  %.s127 = alloca i64
+  %.s128 = alloca i64
+  %.s129 = alloca i64
+  %.s130 = alloca i64
+  %.s131 = alloca i64
+  %.s132 = alloca i64
+  %.s133 = alloca i64
+  %.s134 = alloca ptr
+  %.s135 = alloca i64
+  %.s136 = alloca i64
+  %.s137 = alloca i64
+  %.s138 = alloca i64
+  %.s139 = alloca ptr
+  %.s140 = alloca i64
+  %.s141 = alloca i64
+  %.s142 = alloca ptr
+  %.s143 = alloca i64
+  %.s144 = alloca i64
+  %.s145 = alloca i64
+  %.s146 = alloca i64
+  %.s147 = alloca ptr
+  %.s148 = alloca i64
+  %.s149 = alloca i64
+  %.s151 = alloca i64
   %v3 = icmp sge i64 %v0, 0
   %v5 = or i64 0, 0
   %v6 = icmp eq i64 %v1, %v5
@@ -2428,164 +3795,536 @@ entry:
   %v7 = load i1, ptr %.s7
   br i1 %v7, label %.then12, label %.else13
 .then12:
-  store i64 1, ptr %.s15
+  %v132 = load i64, ptr @oro.zerotable
+  %v134 = call ptr @term.lang.allocate_raw(i64 %v132, i64 1)
+  store i64 %v132, ptr %v134
   store i64 0, ptr %.s16
-  store ptr @.str.0, ptr %.s17
-  store i64 0, ptr %.s18
-  store ptr @.str.0, ptr %.s19
-  store i64 0, ptr %.s20
-  store i64 0, ptr %.s21
-  store i64 0, ptr %.s22
-  store ptr @.str.0, ptr %.s23
-  br label %.join14
-.else13:
-  br i1 %v3, label %.then24, label %.else25
-.then24:
-  %.agg27 = call { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } @"windows/held.one~54db39e45a"(i64 %v1)
-  %v46 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 0
-  %v47 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 1
-  %v48 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 2
-  %v49 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 3
-  %v50 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 4
-  %v51 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 5
-  %v52 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 6
-  %v53 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 7
-  %v54 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg27, 8
-  store i64 %v46, ptr %.s29
-  store i64 %v47, ptr %.s30
-  store ptr %v48, ptr %.s31
-  store i64 %v49, ptr %.s32
-  store ptr %v50, ptr %.s33
-  store i64 %v51, ptr %.s34
-  store i64 %v52, ptr %.s35
-  store i64 %v53, ptr %.s36
-  store ptr %v54, ptr %.s37
-  br label %.join26
-.else25:
+  br label %.tab17
+.tab17:
+  %v136 = load i64, ptr %.s16
+  %.c21 = icmp slt i64 %v136, %v132
+  br i1 %.c21, label %.tabbody18, label %.tabdone20
+.tabbody18:
+  %.d22 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
+  %.e23 = getelementptr inbounds i8, ptr %.d22, i64 %v136
+  %.b24 = load i8, ptr %.e23
+  %v137 = zext i8 %.b24 to i64
+  %.d25 = getelementptr inbounds i8, ptr %v134, i64 8
+  %.e26 = getelementptr inbounds i8, ptr %.d25, i64 %v136
+  %.z27 = trunc i64 %v137 to i8
+  store i8 %.z27, ptr %.e26
+  br label %.tabnext19
+.tabnext19:
+  %.k28 = add nuw nsw i64 %v136, 1
+  store i64 %.k28, ptr %.s16
+  br label %.tab17
+.tabdone20:
   store i64 1, ptr %.s29
   store i64 0, ptr %.s30
   store ptr @.str.0, ptr %.s31
   store i64 0, ptr %.s32
-  store ptr @.str.0, ptr %.s33
+  store i64 0, ptr %.s33
   store i64 0, ptr %.s34
-  store i64 0, ptr %.s35
+  store ptr @.str.0, ptr %.s35
   store i64 0, ptr %.s36
-  store ptr @.str.0, ptr %.s37
-  br label %.join26
-.join26:
-  %v36 = load i64, ptr %.s29
-  %v37 = load i64, ptr %.s30
-  %v38 = load ptr, ptr %.s31
-  %v39 = load i64, ptr %.s32
-  %v40 = load ptr, ptr %.s33
-  %v41 = load i64, ptr %.s34
-  %v42 = load i64, ptr %.s35
-  %v43 = load i64, ptr %.s36
-  %v44 = load ptr, ptr %.s37
-  %v65 = inttoptr i64 %v1 to ptr
-  %.c39 = call i32 @LsaFreeReturnBuffer(ptr %v65)
-  %v66 = sext i32 %.c39 to i64
-  store i64 %v36, ptr %.s15
-  store i64 %v37, ptr %.s16
-  store ptr %v38, ptr %.s17
-  store i64 %v39, ptr %.s18
-  store ptr %v40, ptr %.s19
-  store i64 %v41, ptr %.s20
-  store i64 %v42, ptr %.s21
-  store i64 %v43, ptr %.s22
-  store ptr %v44, ptr %.s23
+  store i64 0, ptr %.s37
+  store i64 0, ptr %.s38
+  store ptr @.str.0, ptr %.s39
+  store i64 0, ptr %.s40
+  store i64 0, ptr %.s41
+  store i64 0, ptr %.s42
+  store ptr @.str.0, ptr %.s43
+  store i64 0, ptr %.s44
+  store i64 0, ptr %.s45
+  store i64 0, ptr %.s46
+  store i64 0, ptr %.s47
+  store i64 0, ptr %.s48
+  store i64 0, ptr %.s49
+  store i64 0, ptr %.s50
+  store i64 0, ptr %.s51
+  store ptr @.str.0, ptr %.s52
+  store i64 0, ptr %.s53
+  store i64 0, ptr %.s54
+  store i64 0, ptr %.s55
+  store i64 0, ptr %.s56
+  store i64 0, ptr %.s57
+  store ptr @.str.0, ptr %.s58
+  store i64 0, ptr %.s59
+  store i64 0, ptr %.s60
+  store i64 0, ptr %.s61
+  store ptr @.str.0, ptr %.s62
+  store i64 0, ptr %.s63
+  store i64 0, ptr %.s64
+  store i64 0, ptr %.s65
+  store i64 0, ptr %.s66
+  store i64 0, ptr %.s67
+  store i64 0, ptr %.s68
+  store i64 0, ptr %.s69
+  store i64 0, ptr %.s70
+  store ptr @.str.0, ptr %.s71
+  store i64 0, ptr %.s72
+  store i64 0, ptr %.s73
+  store i64 0, ptr %.s74
+  store i64 0, ptr %.s75
+  store ptr %v134, ptr %.s76
+  store i64 0, ptr %.s77
+  store i64 0, ptr %.s78
+  store ptr @.str.0, ptr %.s79
+  store i64 0, ptr %.s80
+  store i64 0, ptr %.s81
+  store i64 0, ptr %.s82
+  store i64 0, ptr %.s83
+  store ptr @.str.0, ptr %.s84
+  store i64 0, ptr %.s85
+  store i64 0, ptr %.s86
+  br label %.join14
+.else13:
+  br i1 %v3, label %.then87, label %.else88
+.then87:
+  %.agg90 = call { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } @gen_windows_held_one(i64 %v1)
+  %v199 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 0
+  %v200 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 1
+  %v201 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 2
+  %v202 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 3
+  %v203 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 4
+  %v204 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 5
+  %v205 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 6
+  %v206 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 7
+  %v207 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 8
+  %v208 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 9
+  %v209 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 10
+  %v210 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 11
+  %v211 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 12
+  %v212 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 13
+  %v213 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 14
+  %v214 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 15
+  %v215 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 16
+  %v216 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 17
+  %v217 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 18
+  %v218 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 19
+  %v219 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 20
+  %v220 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 21
+  %v221 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 22
+  %v222 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 23
+  %v223 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 24
+  %v224 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 25
+  %v225 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 26
+  %v226 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 27
+  %v227 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 28
+  %v228 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 29
+  %v229 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 30
+  %v230 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 31
+  %v231 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 32
+  %v232 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 33
+  %v233 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 34
+  %v234 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 35
+  %v235 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 36
+  %v236 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 37
+  %v237 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 38
+  %v238 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 39
+  %v239 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 40
+  %v240 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 41
+  %v241 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 42
+  %v242 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 43
+  %v243 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 44
+  %v244 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 45
+  %v245 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 46
+  %v246 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 47
+  %v247 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 48
+  %v248 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 49
+  %v249 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 50
+  %v250 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 51
+  %v251 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 52
+  %v252 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 53
+  %v253 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 54
+  %v254 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 55
+  %v255 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 56
+  %v256 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.agg90, 57
+  store i64 %v199, ptr %.s92
+  store i64 %v200, ptr %.s93
+  store ptr %v201, ptr %.s94
+  store i64 %v202, ptr %.s95
+  store i64 %v203, ptr %.s96
+  store i64 %v204, ptr %.s97
+  store ptr %v205, ptr %.s98
+  store i64 %v206, ptr %.s99
+  store i64 %v207, ptr %.s100
+  store i64 %v208, ptr %.s101
+  store ptr %v209, ptr %.s102
+  store i64 %v210, ptr %.s103
+  store i64 %v211, ptr %.s104
+  store i64 %v212, ptr %.s105
+  store ptr %v213, ptr %.s106
+  store i64 %v214, ptr %.s107
+  store i64 %v215, ptr %.s108
+  store i64 %v216, ptr %.s109
+  store i64 %v217, ptr %.s110
+  store i64 %v218, ptr %.s111
+  store i64 %v219, ptr %.s112
+  store i64 %v220, ptr %.s113
+  store i64 %v221, ptr %.s114
+  store ptr %v222, ptr %.s115
+  store i64 %v223, ptr %.s116
+  store i64 %v224, ptr %.s117
+  store i64 %v225, ptr %.s118
+  store i64 %v226, ptr %.s119
+  store i64 %v227, ptr %.s120
+  store ptr %v228, ptr %.s121
+  store i64 %v229, ptr %.s122
+  store i64 %v230, ptr %.s123
+  store i64 %v231, ptr %.s124
+  store ptr %v232, ptr %.s125
+  store i64 %v233, ptr %.s126
+  store i64 %v234, ptr %.s127
+  store i64 %v235, ptr %.s128
+  store i64 %v236, ptr %.s129
+  store i64 %v237, ptr %.s130
+  store i64 %v238, ptr %.s131
+  store i64 %v239, ptr %.s132
+  store i64 %v240, ptr %.s133
+  store ptr %v241, ptr %.s134
+  store i64 %v242, ptr %.s135
+  store i64 %v243, ptr %.s136
+  store i64 %v244, ptr %.s137
+  store i64 %v245, ptr %.s138
+  store ptr %v246, ptr %.s139
+  store i64 %v247, ptr %.s140
+  store i64 %v248, ptr %.s141
+  store ptr %v249, ptr %.s142
+  store i64 %v250, ptr %.s143
+  store i64 %v251, ptr %.s144
+  store i64 %v252, ptr %.s145
+  store i64 %v253, ptr %.s146
+  store ptr %v254, ptr %.s147
+  store i64 %v255, ptr %.s148
+  store i64 %v256, ptr %.s149
+  br label %.join89
+.else88:
+  %v321 = load i64, ptr @oro.zerotable
+  %v323 = call ptr @term.lang.allocate_raw(i64 %v321, i64 1)
+  store i64 %v321, ptr %v323
+  store i64 0, ptr %.s151
+  br label %.tab152
+.tab152:
+  %v325 = load i64, ptr %.s151
+  %.c156 = icmp slt i64 %v325, %v321
+  br i1 %.c156, label %.tabbody153, label %.tabdone155
+.tabbody153:
+  %.d157 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
+  %.e158 = getelementptr inbounds i8, ptr %.d157, i64 %v325
+  %.b159 = load i8, ptr %.e158
+  %v326 = zext i8 %.b159 to i64
+  %.d160 = getelementptr inbounds i8, ptr %v323, i64 8
+  %.e161 = getelementptr inbounds i8, ptr %.d160, i64 %v325
+  %.z162 = trunc i64 %v326 to i8
+  store i8 %.z162, ptr %.e161
+  br label %.tabnext154
+.tabnext154:
+  %.k163 = add nuw nsw i64 %v325, 1
+  store i64 %.k163, ptr %.s151
+  br label %.tab152
+.tabdone155:
+  store i64 1, ptr %.s92
+  store i64 0, ptr %.s93
+  store ptr @.str.0, ptr %.s94
+  store i64 0, ptr %.s95
+  store i64 0, ptr %.s96
+  store i64 0, ptr %.s97
+  store ptr @.str.0, ptr %.s98
+  store i64 0, ptr %.s99
+  store i64 0, ptr %.s100
+  store i64 0, ptr %.s101
+  store ptr @.str.0, ptr %.s102
+  store i64 0, ptr %.s103
+  store i64 0, ptr %.s104
+  store i64 0, ptr %.s105
+  store ptr @.str.0, ptr %.s106
+  store i64 0, ptr %.s107
+  store i64 0, ptr %.s108
+  store i64 0, ptr %.s109
+  store i64 0, ptr %.s110
+  store i64 0, ptr %.s111
+  store i64 0, ptr %.s112
+  store i64 0, ptr %.s113
+  store i64 0, ptr %.s114
+  store ptr @.str.0, ptr %.s115
+  store i64 0, ptr %.s116
+  store i64 0, ptr %.s117
+  store i64 0, ptr %.s118
+  store i64 0, ptr %.s119
+  store i64 0, ptr %.s120
+  store ptr @.str.0, ptr %.s121
+  store i64 0, ptr %.s122
+  store i64 0, ptr %.s123
+  store i64 0, ptr %.s124
+  store ptr @.str.0, ptr %.s125
+  store i64 0, ptr %.s126
+  store i64 0, ptr %.s127
+  store i64 0, ptr %.s128
+  store i64 0, ptr %.s129
+  store i64 0, ptr %.s130
+  store i64 0, ptr %.s131
+  store i64 0, ptr %.s132
+  store i64 0, ptr %.s133
+  store ptr @.str.0, ptr %.s134
+  store i64 0, ptr %.s135
+  store i64 0, ptr %.s136
+  store i64 0, ptr %.s137
+  store i64 0, ptr %.s138
+  store ptr %v323, ptr %.s139
+  store i64 0, ptr %.s140
+  store i64 0, ptr %.s141
+  store ptr @.str.0, ptr %.s142
+  store i64 0, ptr %.s143
+  store i64 0, ptr %.s144
+  store i64 0, ptr %.s145
+  store i64 0, ptr %.s146
+  store ptr @.str.0, ptr %.s147
+  store i64 0, ptr %.s148
+  store i64 0, ptr %.s149
+  br label %.join89
+.join89:
+  %v140 = load i64, ptr %.s92
+  %v141 = load i64, ptr %.s93
+  %v142 = load ptr, ptr %.s94
+  %v143 = load i64, ptr %.s95
+  %v144 = load i64, ptr %.s96
+  %v145 = load i64, ptr %.s97
+  %v146 = load ptr, ptr %.s98
+  %v147 = load i64, ptr %.s99
+  %v148 = load i64, ptr %.s100
+  %v149 = load i64, ptr %.s101
+  %v150 = load ptr, ptr %.s102
+  %v151 = load i64, ptr %.s103
+  %v152 = load i64, ptr %.s104
+  %v153 = load i64, ptr %.s105
+  %v154 = load ptr, ptr %.s106
+  %v155 = load i64, ptr %.s107
+  %v156 = load i64, ptr %.s108
+  %v157 = load i64, ptr %.s109
+  %v158 = load i64, ptr %.s110
+  %v159 = load i64, ptr %.s111
+  %v160 = load i64, ptr %.s112
+  %v161 = load i64, ptr %.s113
+  %v162 = load i64, ptr %.s114
+  %v163 = load ptr, ptr %.s115
+  %v164 = load i64, ptr %.s116
+  %v165 = load i64, ptr %.s117
+  %v166 = load i64, ptr %.s118
+  %v167 = load i64, ptr %.s119
+  %v168 = load i64, ptr %.s120
+  %v169 = load ptr, ptr %.s121
+  %v170 = load i64, ptr %.s122
+  %v171 = load i64, ptr %.s123
+  %v172 = load i64, ptr %.s124
+  %v173 = load ptr, ptr %.s125
+  %v174 = load i64, ptr %.s126
+  %v175 = load i64, ptr %.s127
+  %v176 = load i64, ptr %.s128
+  %v177 = load i64, ptr %.s129
+  %v178 = load i64, ptr %.s130
+  %v179 = load i64, ptr %.s131
+  %v180 = load i64, ptr %.s132
+  %v181 = load i64, ptr %.s133
+  %v182 = load ptr, ptr %.s134
+  %v183 = load i64, ptr %.s135
+  %v184 = load i64, ptr %.s136
+  %v185 = load i64, ptr %.s137
+  %v186 = load i64, ptr %.s138
+  %v187 = load ptr, ptr %.s139
+  %v188 = load i64, ptr %.s140
+  %v189 = load i64, ptr %.s141
+  %v190 = load ptr, ptr %.s142
+  %v191 = load i64, ptr %.s143
+  %v192 = load i64, ptr %.s144
+  %v193 = load i64, ptr %.s145
+  %v194 = load i64, ptr %.s146
+  %v195 = load ptr, ptr %.s147
+  %v196 = load i64, ptr %.s148
+  %v197 = load i64, ptr %.s149
+  %v327 = inttoptr i64 %v1 to ptr
+  %.c165 = call i32 @LsaFreeReturnBuffer(ptr %v327)
+  %v328 = sext i32 %.c165 to i64
+  store i64 %v140, ptr %.s29
+  store i64 %v141, ptr %.s30
+  store ptr %v142, ptr %.s31
+  store i64 %v143, ptr %.s32
+  store i64 %v144, ptr %.s33
+  store i64 %v145, ptr %.s34
+  store ptr %v146, ptr %.s35
+  store i64 %v147, ptr %.s36
+  store i64 %v148, ptr %.s37
+  store i64 %v149, ptr %.s38
+  store ptr %v150, ptr %.s39
+  store i64 %v151, ptr %.s40
+  store i64 %v152, ptr %.s41
+  store i64 %v153, ptr %.s42
+  store ptr %v154, ptr %.s43
+  store i64 %v155, ptr %.s44
+  store i64 %v156, ptr %.s45
+  store i64 %v157, ptr %.s46
+  store i64 %v158, ptr %.s47
+  store i64 %v159, ptr %.s48
+  store i64 %v160, ptr %.s49
+  store i64 %v161, ptr %.s50
+  store i64 %v162, ptr %.s51
+  store ptr %v163, ptr %.s52
+  store i64 %v164, ptr %.s53
+  store i64 %v165, ptr %.s54
+  store i64 %v166, ptr %.s55
+  store i64 %v167, ptr %.s56
+  store i64 %v168, ptr %.s57
+  store ptr %v169, ptr %.s58
+  store i64 %v170, ptr %.s59
+  store i64 %v171, ptr %.s60
+  store i64 %v172, ptr %.s61
+  store ptr %v173, ptr %.s62
+  store i64 %v174, ptr %.s63
+  store i64 %v175, ptr %.s64
+  store i64 %v176, ptr %.s65
+  store i64 %v177, ptr %.s66
+  store i64 %v178, ptr %.s67
+  store i64 %v179, ptr %.s68
+  store i64 %v180, ptr %.s69
+  store i64 %v181, ptr %.s70
+  store ptr %v182, ptr %.s71
+  store i64 %v183, ptr %.s72
+  store i64 %v184, ptr %.s73
+  store i64 %v185, ptr %.s74
+  store i64 %v186, ptr %.s75
+  store ptr %v187, ptr %.s76
+  store i64 %v188, ptr %.s77
+  store i64 %v189, ptr %.s78
+  store ptr %v190, ptr %.s79
+  store i64 %v191, ptr %.s80
+  store i64 %v192, ptr %.s81
+  store i64 %v193, ptr %.s82
+  store i64 %v194, ptr %.s83
+  store ptr %v195, ptr %.s84
+  store i64 %v196, ptr %.s85
+  store i64 %v197, ptr %.s86
   br label %.join14
 .join14:
-  %v16 = load i64, ptr %.s15
-  %v17 = load i64, ptr %.s16
-  %v18 = load ptr, ptr %.s17
-  %v19 = load i64, ptr %.s18
-  %v20 = load ptr, ptr %.s19
-  %v21 = load i64, ptr %.s20
-  %v22 = load i64, ptr %.s21
-  %v23 = load i64, ptr %.s22
-  %v24 = load ptr, ptr %.s23
-  %.r40 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } undef, i64 %v16, 0
-  %.r41 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r40, i64 %v17, 1
-  %.r42 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r41, ptr %v18, 2
-  %.r43 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r42, i64 %v19, 3
-  %.r44 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r43, ptr %v20, 4
-  %.r45 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r44, i64 %v21, 5
-  %.r46 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r45, i64 %v22, 6
-  %.r47 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r46, i64 %v23, 7
-  %.r48 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r47, ptr %v24, 8
-  ret { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r48
+  %v16 = load i64, ptr %.s29
+  %v17 = load i64, ptr %.s30
+  %v18 = load ptr, ptr %.s31
+  %v19 = load i64, ptr %.s32
+  %v20 = load i64, ptr %.s33
+  %v21 = load i64, ptr %.s34
+  %v22 = load ptr, ptr %.s35
+  %v23 = load i64, ptr %.s36
+  %v24 = load i64, ptr %.s37
+  %v25 = load i64, ptr %.s38
+  %v26 = load ptr, ptr %.s39
+  %v27 = load i64, ptr %.s40
+  %v28 = load i64, ptr %.s41
+  %v29 = load i64, ptr %.s42
+  %v30 = load ptr, ptr %.s43
+  %v31 = load i64, ptr %.s44
+  %v32 = load i64, ptr %.s45
+  %v33 = load i64, ptr %.s46
+  %v34 = load i64, ptr %.s47
+  %v35 = load i64, ptr %.s48
+  %v36 = load i64, ptr %.s49
+  %v37 = load i64, ptr %.s50
+  %v38 = load i64, ptr %.s51
+  %v39 = load ptr, ptr %.s52
+  %v40 = load i64, ptr %.s53
+  %v41 = load i64, ptr %.s54
+  %v42 = load i64, ptr %.s55
+  %v43 = load i64, ptr %.s56
+  %v44 = load i64, ptr %.s57
+  %v45 = load ptr, ptr %.s58
+  %v46 = load i64, ptr %.s59
+  %v47 = load i64, ptr %.s60
+  %v48 = load i64, ptr %.s61
+  %v49 = load ptr, ptr %.s62
+  %v50 = load i64, ptr %.s63
+  %v51 = load i64, ptr %.s64
+  %v52 = load i64, ptr %.s65
+  %v53 = load i64, ptr %.s66
+  %v54 = load i64, ptr %.s67
+  %v55 = load i64, ptr %.s68
+  %v56 = load i64, ptr %.s69
+  %v57 = load i64, ptr %.s70
+  %v58 = load ptr, ptr %.s71
+  %v59 = load i64, ptr %.s72
+  %v60 = load i64, ptr %.s73
+  %v61 = load i64, ptr %.s74
+  %v62 = load i64, ptr %.s75
+  %v63 = load ptr, ptr %.s76
+  %v64 = load i64, ptr %.s77
+  %v65 = load i64, ptr %.s78
+  %v66 = load ptr, ptr %.s79
+  %v67 = load i64, ptr %.s80
+  %v68 = load i64, ptr %.s81
+  %v69 = load i64, ptr %.s82
+  %v70 = load i64, ptr %.s83
+  %v71 = load ptr, ptr %.s84
+  %v72 = load i64, ptr %.s85
+  %v73 = load i64, ptr %.s86
+  %.r166 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } undef, i64 %v16, 0
+  %.r167 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r166, i64 %v17, 1
+  %.r168 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r167, ptr %v18, 2
+  %.r169 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r168, i64 %v19, 3
+  %.r170 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r169, i64 %v20, 4
+  %.r171 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r170, i64 %v21, 5
+  %.r172 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r171, ptr %v22, 6
+  %.r173 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r172, i64 %v23, 7
+  %.r174 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r173, i64 %v24, 8
+  %.r175 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r174, i64 %v25, 9
+  %.r176 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r175, ptr %v26, 10
+  %.r177 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r176, i64 %v27, 11
+  %.r178 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r177, i64 %v28, 12
+  %.r179 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r178, i64 %v29, 13
+  %.r180 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r179, ptr %v30, 14
+  %.r181 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r180, i64 %v31, 15
+  %.r182 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r181, i64 %v32, 16
+  %.r183 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r182, i64 %v33, 17
+  %.r184 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r183, i64 %v34, 18
+  %.r185 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r184, i64 %v35, 19
+  %.r186 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r185, i64 %v36, 20
+  %.r187 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r186, i64 %v37, 21
+  %.r188 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r187, i64 %v38, 22
+  %.r189 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r188, ptr %v39, 23
+  %.r190 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r189, i64 %v40, 24
+  %.r191 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r190, i64 %v41, 25
+  %.r192 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r191, i64 %v42, 26
+  %.r193 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r192, i64 %v43, 27
+  %.r194 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r193, i64 %v44, 28
+  %.r195 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r194, ptr %v45, 29
+  %.r196 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r195, i64 %v46, 30
+  %.r197 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r196, i64 %v47, 31
+  %.r198 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r197, i64 %v48, 32
+  %.r199 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r198, ptr %v49, 33
+  %.r200 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r199, i64 %v50, 34
+  %.r201 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r200, i64 %v51, 35
+  %.r202 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r201, i64 %v52, 36
+  %.r203 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r202, i64 %v53, 37
+  %.r204 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r203, i64 %v54, 38
+  %.r205 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r204, i64 %v55, 39
+  %.r206 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r205, i64 %v56, 40
+  %.r207 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r206, i64 %v57, 41
+  %.r208 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r207, ptr %v58, 42
+  %.r209 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r208, i64 %v59, 43
+  %.r210 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r209, i64 %v60, 44
+  %.r211 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r210, i64 %v61, 45
+  %.r212 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r211, i64 %v62, 46
+  %.r213 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r212, ptr %v63, 47
+  %.r214 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r213, i64 %v64, 48
+  %.r215 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r214, i64 %v65, 49
+  %.r216 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r215, ptr %v66, 50
+  %.r217 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r216, i64 %v67, 51
+  %.r218 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r217, i64 %v68, 52
+  %.r219 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r218, i64 %v69, 53
+  %.r220 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r219, i64 %v70, 54
+  %.r221 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r220, ptr %v71, 55
+  %.r222 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r221, i64 %v72, 56
+  %.r223 = insertvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r222, i64 %v73, 57
+  ret { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64 } %.r223
 }
 
-define internal { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } @"windows/held.one~54db39e45a"(i64 %v0) #0 {
-entry:
-  %.s6 = alloca i64
-  %.s7 = alloca i64
-  %.s8 = alloca ptr
-  %.s9 = alloca i64
-  %.s10 = alloca ptr
-  %.s11 = alloca i64
-  %.s12 = alloca i64
-  %.s13 = alloca i64
-  %.s14 = alloca ptr
-  %v2 = or i64 0, 0
-  %v3 = icmp eq i64 %v0, %v2
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  store i64 1, ptr %.s6
-  store i64 0, ptr %.s7
-  store ptr @.str.0, ptr %.s8
-  store i64 0, ptr %.s9
-  store ptr @.str.0, ptr %.s10
-  store i64 0, ptr %.s11
-  store i64 0, ptr %.s12
-  store i64 0, ptr %.s13
-  store ptr @.str.0, ptr %.s14
-  br label %.join5
-.else4:
-  %v24 = inttoptr i64 %v0 to ptr
-  %.agg16 = call { i64, i64, i64, ptr, i64, ptr, i64, ptr } @"windows/ntsecapi.SECURITY_LOGON_SESSION_DATA_read~c53ab61678"(ptr %v24)
-  %v25 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 0
-  %v26 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 1
-  %v27 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 2
-  %v28 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 3
-  %v29 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 4
-  %v30 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 5
-  %v31 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 6
-  %v32 = extractvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.agg16, 7
-  store i64 0, ptr %.s6
-  store i64 %v31, ptr %.s7
-  store ptr %v32, ptr %.s8
-  store i64 %v29, ptr %.s9
-  store ptr %v30, ptr %.s10
-  store i64 %v25, ptr %.s11
-  store i64 %v26, ptr %.s12
-  store i64 %v27, ptr %.s13
-  store ptr %v28, ptr %.s14
-  br label %.join5
-.join5:
-  %v4 = load i64, ptr %.s6
-  %v5 = load i64, ptr %.s7
-  %v6 = load ptr, ptr %.s8
-  %v7 = load i64, ptr %.s9
-  %v8 = load ptr, ptr %.s10
-  %v9 = load i64, ptr %.s11
-  %v10 = load i64, ptr %.s12
-  %v11 = load i64, ptr %.s13
-  %v12 = load ptr, ptr %.s14
-  %.r18 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } undef, i64 %v4, 0
-  %.r19 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r18, i64 %v5, 1
-  %.r20 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r19, ptr %v6, 2
-  %.r21 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r20, i64 %v7, 3
-  %.r22 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r21, ptr %v8, 4
-  %.r23 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r22, i64 %v9, 5
-  %.r24 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r23, i64 %v10, 6
-  %.r25 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r24, i64 %v11, 7
-  %.r26 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r25, ptr %v12, 8
-  ret { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.r26
-}
-
-define internal range(i64 0, 2147483648) i64 @"windows/held.rows~0aed99fe3a"(i64 range(i64 -2147483648, 2147483648) %v0, i64 %v1, i64 range(i64 0, 4294967296) %v2) #0 {
+define internal range(i64 0, 2147483648) i64 @"windows/held.rows~9299549bd6"(i64 range(i64 -2147483648, 2147483648) %v0, i64 %v1, i64 range(i64 0, 4294967296) %v2) #0 {
 entry:
   %.s7 = alloca i1
   %.s11 = alloca i1
@@ -2620,7 +4359,7 @@ entry:
   %v21 = inttoptr i64 %v1 to ptr
   br i1 %v4, label %.then17, label %.else18
 .then17:
-  %v26 = call i64 @"windows/held.walk~5a81f1a158"(i64 %v2, ptr %v21)
+  %v26 = call i64 @"windows/held.walk~b4fe5679a0"(i64 %v2, ptr %v21)
   store i64 %v26, ptr %.s21
   br label %.join19
 .else18:
@@ -2637,75 +4376,14 @@ entry:
   ret i64 %v17
 }
 
-define internal i64 @"windows/held.sid~ef24e5acc3"(i64 %v0) #0 {
-entry:
-  %.st7 = alloca [4 x i8], align 4
-  %v2 = or i64 0, 0
-  %v3 = icmp eq i64 %v0, %v2
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  br label %.join5
-.else4:
-  %v7 = inttoptr i64 %v0 to ptr
-  store [4 x i8] zeroinitializer, ptr %.st7, align 4
-  %v8 = getelementptr i8, ptr %.st7, i64 0
-  call void @RtlMoveMemory(ptr %v8, ptr %v7, i64 4)
-  %.f8 = getelementptr i8, ptr %v8, i64 0
-  %.c9 = load i32, ptr %.f8, align 4
-  %v10 = zext i32 %.c9 to i64
-  %v12 = udiv i64 %v10, 256
-  %v14 = and i64 %v12, 255
-  %v16 = mul nuw nsw i64 4, %v14
-  %v18 = add nuw nsw i64 8, %v16
-  %v19 = call i64 @"windows/held.table~770de05536"(i64 %v0, i64 %v18)
-  br label %.join5
-.join5:
-  ret i64 0
-}
-
-define internal i64 @"windows/held.table~770de05536"(i64 %v0, i64 range(i64 8, 1029) %v1) #0 {
-entry:
-  %.s6 = alloca i1
-  %v3 = or i64 0, 0
-  %v4 = icmp eq i64 %v0, %v3
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  store i1 true, ptr %.s6
-  br label %.join5
-.else4:
-  %v10 = icmp samesign sge i64 %v1, 2147483000
-  store i1 %v10, ptr %.s6
-  br label %.join5
-.join5:
-  %v5 = load i1, ptr %.s6
-  br i1 %v5, label %.then8, label %.else9
-.then8:
-  br label %.join10
-.else9:
-  %v16 = call ptr @term.lang.allocate(i64 %v1, i64 1)
-  store i64 %v1, ptr %v16
-  %v18 = inttoptr i64 %v0 to ptr
-  %v19 = or i64 %v1, 0
-  %.c14 = getelementptr inbounds i8, ptr %v16, i64 8
-  call void @RtlMoveMemory(ptr %.c14, ptr %v18, i64 %v19)
-  %v21 = getelementptr i8, ptr %v16, i64 0
-  %v22 = load i64, ptr %v16
-  %v24 = call i1 @term.lang.release(ptr %v21, i64 %v22, i64 1)
-  br label %.join10
-.join10:
-  ret i64 0
-}
-
-define internal range(i64 0, 2147483648) i64 @"windows/held.walk~5a81f1a158"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
+define internal range(i64 0, 2147483648) i64 @"windows/held.walk~b4fe5679a0"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
   %.s8 = alloca i64
   %.st12 = alloca [8 x i8], align 4
-  %.cell17 = alloca i64
-  %.st18 = alloca [8 x i8], align 4
-  %.s36 = alloca i64
-  %.s54 = alloca i64
+  %.s44 = alloca i64
+  %.s62 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   br label %.head1
@@ -2730,76 +4408,136 @@ entry:
   %.f15 = getelementptr i8, ptr %v17, i64 0
   %.c16 = load i32, ptr %.f15, align 4
   %v20 = zext i32 %.c16 to i64
-  store i64 0, ptr %.cell17
-  %v21 = getelementptr i8, ptr %.cell17, i64 0
-  store [8 x i8] zeroinitializer, ptr %.st18, align 4
-  %.c19 = trunc i64 %v19 to i32
-  %.f20 = getelementptr i8, ptr %.st18, i64 4
-  store i32 %.c19, ptr %.f20, align 4
-  %.c21 = trunc i64 %v20 to i32
-  %.f22 = getelementptr i8, ptr %.st18, i64 0
-  store i32 %.c21, ptr %.f22, align 4
-  %v22 = getelementptr i8, ptr %.st18, i64 0
-  %.c23 = call i32 @LsaGetLogonSessionData(ptr %v22, ptr %v21)
-  %v23 = sext i32 %.c23 to i64
-  %v24 = load i64, ptr %v21
-  %.agg24 = call { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } @"windows/held.once~9257d7d5fb"(i64 %v23, i64 %v24)
-  %v27 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 0
-  %v28 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 1
-  %v29 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 2
-  %v30 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 3
-  %v31 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 4
-  %v32 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 5
-  %v33 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 6
-  %v34 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 7
-  %v35 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, ptr } %.agg24, 8
-  %v37 = icmp eq i64 %v27, 1
-  br i1 %v37, label %.then27, label %.else28
-.then27:
-  %v40 = getelementptr i8, ptr %v29, i64 0
-  %v41 = getelementptr i8, ptr %v40, i64 0
-  %v43 = call i1 @term.lang.text_drop(ptr %v41, i64 1)
-  %v44 = getelementptr i8, ptr %v31, i64 0
-  %v45 = getelementptr i8, ptr %v44, i64 0
-  %v47 = call i1 @term.lang.text_drop(ptr %v45, i64 1)
-  %v48 = getelementptr i8, ptr %v35, i64 0
-  %v49 = getelementptr i8, ptr %v48, i64 0
-  %v51 = call i1 @term.lang.text_drop(ptr %v49, i64 1)
-  store i64 %v6, ptr %.s36
-  br label %.join29
-.else28:
-  %v53 = call ptr @"or~a54609772d"(i64 %v30, ptr %v31)
-  %v55 = call ptr @"lang.cat~9233b7ff5e"(ptr %v53)
-  %v56 = call ptr @"or~a54609772d"(i64 %v34, ptr %v35)
-  %v57 = call ptr @"lang.cat~74ccb95d9a"(ptr %v55, ptr %v56)
-  %v59 = call ptr @"lang.cat~b87d0273c4"(ptr %v57)
-  %v60 = call ptr @"lang.render~51975752f6"(i64 %v32)
-  %v61 = call ptr @"lang.cat~4b4f58a693"(ptr %v59, ptr %v60)
-  %v63 = call ptr @"lang.cat~bd668e1e3e"(ptr %v61)
-  %v64 = call ptr @"lang.render~51975752f6"(i64 %v33)
-  %v65 = call ptr @"lang.cat~4b4f58a693"(ptr %v63, ptr %v64)
-  %v67 = call ptr @"lang.cat~d86d9e0b18"(ptr %v65)
-  %v68 = call ptr @"or~a54609772d"(i64 %v28, ptr %v29)
-  %v69 = call ptr @"lang.cat~74ccb95d9a"(ptr %v67, ptr %v68)
-  %v70 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v69)
-  %v72 = icmp samesign slt i64 %v6, 2147483647
-  %v76 = add nuw nsw i64 %v6, 1
-  %.sel53 = select i1 %v72, i64 %v76, i64 %v6
-  store i64 %.sel53, ptr %.s54
-  %v73 = load i64, ptr %.s54
-  store i64 %v73, ptr %.s36
-  br label %.join29
-.join29:
-  %v38 = load i64, ptr %.s36
+  %.agg17 = call { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } @gen_windows_ntsecapi_LsaGetLogonSessionData(i64 %v19, i64 %v20)
+  %v21 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 0
+  %v22 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 1
+  %v23 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 2
+  %v24 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 3
+  %v25 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 4
+  %v26 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 5
+  %v27 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 6
+  %v28 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 7
+  %v29 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 8
+  %v30 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 9
+  %v31 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 10
+  %v32 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 11
+  %v33 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 12
+  %v34 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 13
+  %v35 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 14
+  %v36 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 15
+  %v37 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 16
+  %v38 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 17
+  %v39 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 18
+  %v40 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 19
+  %v41 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 20
+  %v42 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 21
+  %v43 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 22
+  %v44 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 23
+  %v45 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 24
+  %v46 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 25
+  %v47 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 26
+  %v48 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 27
+  %v49 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 28
+  %v50 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 29
+  %v51 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 30
+  %v52 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 31
+  %v53 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 32
+  %v54 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 33
+  %v55 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 34
+  %v56 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 35
+  %v57 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 36
+  %v58 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 37
+  %v59 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 38
+  %v60 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 39
+  %v61 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 40
+  %v62 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 41
+  %v63 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 42
+  %v64 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 43
+  %v65 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 44
+  %v66 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 45
+  %v67 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 46
+  %v68 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 47
+  %v69 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 48
+  %v70 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 49
+  %v71 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 50
+  %v72 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 51
+  %v73 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 52
+  %v74 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 53
+  %v75 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 54
+  %v76 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 55
+  %v77 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 56
+  %v78 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 57
+  %v79 = extractvalue { i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, i64, ptr, i64, i64, i64, ptr, i64, i64, i64, i64, i64, i64, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, ptr, i64, i64, i64, i64, ptr, i64, i64, i64 } %.agg17, 58
+  %v80 = getelementptr i8, ptr %v27, i64 0
+  %v81 = getelementptr i8, ptr %v80, i64 0
+  %v83 = call i1 @term.lang.text_drop(ptr %v81, i64 1)
+  %v84 = getelementptr i8, ptr %v31, i64 0
+  %v85 = getelementptr i8, ptr %v84, i64 0
+  %v87 = call i1 @term.lang.text_drop(ptr %v85, i64 1)
+  %v88 = getelementptr i8, ptr %v35, i64 0
+  %v89 = getelementptr i8, ptr %v88, i64 0
+  %v91 = call i1 @term.lang.text_drop(ptr %v89, i64 1)
+  %v92 = getelementptr i8, ptr %v50, i64 0
+  %v93 = getelementptr i8, ptr %v92, i64 0
+  %v95 = call i1 @term.lang.text_drop(ptr %v93, i64 1)
+  %v96 = getelementptr i8, ptr %v54, i64 0
+  %v97 = getelementptr i8, ptr %v96, i64 0
+  %v99 = call i1 @term.lang.text_drop(ptr %v97, i64 1)
+  %v100 = getelementptr i8, ptr %v63, i64 0
+  %v101 = getelementptr i8, ptr %v100, i64 0
+  %v103 = call i1 @term.lang.text_drop(ptr %v101, i64 1)
+  %v104 = getelementptr i8, ptr %v68, i64 0
+  %v106 = call i1 @term.lang.text_drop(ptr %v104, i64 1)
+  %v107 = getelementptr i8, ptr %v71, i64 0
+  %v108 = getelementptr i8, ptr %v107, i64 0
+  %v110 = call i1 @term.lang.text_drop(ptr %v108, i64 1)
+  %v114 = icmp eq i64 %v21, 1
+  br i1 %v114, label %.then35, label %.else36
+.then35:
+  %v117 = getelementptr i8, ptr %v23, i64 0
+  %v118 = getelementptr i8, ptr %v117, i64 0
+  %v120 = call i1 @term.lang.text_drop(ptr %v118, i64 1)
+  %v121 = getelementptr i8, ptr %v44, i64 0
+  %v122 = getelementptr i8, ptr %v121, i64 0
+  %v124 = call i1 @term.lang.text_drop(ptr %v122, i64 1)
+  %v125 = getelementptr i8, ptr %v76, i64 0
+  %v126 = getelementptr i8, ptr %v125, i64 0
+  %v128 = call i1 @term.lang.text_drop(ptr %v126, i64 1)
+  store i64 %v6, ptr %.s44
+  br label %.join37
+.else36:
+  %v130 = call ptr @"or~a54609772d"(i64 %v43, ptr %v44)
+  %v132 = call ptr @"lang.cat~9233b7ff5e"(ptr %v130)
+  %v133 = call ptr @"or~a54609772d"(i64 %v75, ptr %v76)
+  %v134 = call ptr @"lang.cat~74ccb95d9a"(ptr %v132, ptr %v133)
+  %v136 = call ptr @"lang.cat~b87d0273c4"(ptr %v134)
+  %v137 = call ptr @"lang.render~51975752f6"(i64 %v58)
+  %v138 = call ptr @"lang.cat~4b4f58a693"(ptr %v136, ptr %v137)
+  %v140 = call ptr @"lang.cat~bd668e1e3e"(ptr %v138)
+  %v141 = call ptr @"lang.render~51975752f6"(i64 %v66)
+  %v142 = call ptr @"lang.cat~4b4f58a693"(ptr %v140, ptr %v141)
+  %v144 = call ptr @"lang.cat~d86d9e0b18"(ptr %v142)
+  %v145 = call ptr @"or~a54609772d"(i64 %v22, ptr %v23)
+  %v146 = call ptr @"lang.cat~74ccb95d9a"(ptr %v144, ptr %v145)
+  %v147 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v146)
+  %v149 = icmp samesign slt i64 %v6, 2147483647
+  %v153 = add nuw nsw i64 %v6, 1
+  %.sel61 = select i1 %v149, i64 %v153, i64 %v6
+  store i64 %.sel61, ptr %.s62
+  %v150 = load i64, ptr %.s62
+  store i64 %v150, ptr %.s44
+  br label %.join37
+.join37:
+  %v115 = load i64, ptr %.s44
   store i64 %v13, ptr %.s3
-  store i64 %v38, ptr %.s4
+  store i64 %v115, ptr %.s4
   br label %.head1
 .exit2:
   %v4 = load i64, ptr %.s8
   ret i64 %v4
 }
 
-define internal { i64, i64, i64 } @"windows/ntsecapi.LsaEnumerateLogonSessions~8c55186ac7"() #0 {
+define internal { i64, i64, i64 } @"windows/ntsecapi.LsaEnumerateLogonSessions~683e741c92"() #0 {
 entry:
   %.cell1 = alloca i32
   %.cell2 = alloca i64
@@ -2812,280 +4550,11 @@ entry:
   %.c4 = load i32, ptr %v0
   %v3 = zext i32 %.c4 to i64
   %v4 = load i64, ptr %v1
-  %v8 = call i64 @"windows/held.rows~0aed99fe3a"(i64 %v2, i64 %v4, i64 %v3)
+  %v8 = call i64 @"windows/held.rows~9299549bd6"(i64 %v2, i64 %v4, i64 %v3)
   %.r6 = insertvalue { i64, i64, i64 } undef, i64 %v2, 0
   %.r7 = insertvalue { i64, i64, i64 } %.r6, i64 %v3, 1
   %.r8 = insertvalue { i64, i64, i64 } %.r7, i64 %v8, 2
   ret { i64, i64, i64 } %.r8
-}
-
-define internal { i64, i64, i64, ptr, i64, ptr, i64, ptr } @"windows/ntsecapi.SECURITY_LOGON_SESSION_DATA_read~c53ab61678"(ptr %v0) #0 {
-entry:
-  %.st1 = alloca [272 x i8], align 8
-  store [272 x i8] zeroinitializer, ptr %.st1, align 8
-  %v1 = getelementptr i8, ptr %.st1, i64 0
-  call void @RtlMoveMemory(ptr %v1, ptr %v0, i64 272)
-  %.f2 = getelementptr i8, ptr %v1, i64 56
-  %v3 = load i64, ptr %.f2, align 8
-  %.f3 = getelementptr i8, ptr %v1, i64 48
-  %.c4 = load i16, ptr %.f3, align 8
-  %v4 = zext i16 %.c4 to i64
-  %.f5 = getelementptr i8, ptr %v1, i64 112
-  %v6 = load i64, ptr %.f5, align 8
-  %.f6 = getelementptr i8, ptr %v1, i64 104
-  %.c7 = load i16, ptr %.f6, align 8
-  %v7 = zext i16 %.c7 to i64
-  %.f8 = getelementptr i8, ptr %v1, i64 208
-  %v9 = load i64, ptr %.f8, align 8
-  %.f9 = getelementptr i8, ptr %v1, i64 200
-  %.c10 = load i16, ptr %.f9, align 8
-  %v10 = zext i16 %.c10 to i64
-  %.f11 = getelementptr i8, ptr %v1, i64 224
-  %v12 = load i64, ptr %.f11, align 8
-  %.f12 = getelementptr i8, ptr %v1, i64 216
-  %.c13 = load i16, ptr %.f12, align 8
-  %v13 = zext i16 %.c13 to i64
-  %.f14 = getelementptr i8, ptr %v1, i64 40
-  %v20 = load i64, ptr %.f14, align 8
-  %.f15 = getelementptr i8, ptr %v1, i64 32
-  %.c16 = load i16, ptr %.f15, align 8
-  %v21 = zext i16 %.c16 to i64
-  %.f17 = getelementptr i8, ptr %v1, i64 176
-  %v25 = load i64, ptr %.f17, align 8
-  %.f18 = getelementptr i8, ptr %v1, i64 168
-  %.c19 = load i16, ptr %.f18, align 8
-  %v26 = zext i16 %.c19 to i64
-  %.f20 = getelementptr i8, ptr %v1, i64 96
-  %v28 = load i64, ptr %.f20, align 8
-  %.f21 = getelementptr i8, ptr %v1, i64 88
-  %.c22 = load i16, ptr %.f21, align 8
-  %v29 = zext i16 %.c22 to i64
-  %.f23 = getelementptr i8, ptr %v1, i64 64
-  %.c24 = load i32, ptr %.f23, align 8
-  %v32 = zext i32 %.c24 to i64
-  %.f25 = getelementptr i8, ptr %v1, i64 192
-  %v36 = load i64, ptr %.f25, align 8
-  %.f26 = getelementptr i8, ptr %v1, i64 184
-  %.c27 = load i16, ptr %.f26, align 8
-  %v37 = zext i16 %.c27 to i64
-  %.f28 = getelementptr i8, ptr %v1, i64 68
-  %.c29 = load i32, ptr %.f28, align 4
-  %v39 = zext i32 %.c29 to i64
-  %.f30 = getelementptr i8, ptr %v1, i64 72
-  %v40 = load i64, ptr %.f30, align 8
-  %.f31 = getelementptr i8, ptr %v1, i64 128
-  %v42 = load i64, ptr %.f31, align 8
-  %.f32 = getelementptr i8, ptr %v1, i64 120
-  %.c33 = load i16, ptr %.f32, align 8
-  %v43 = zext i16 %.c33 to i64
-  %.f34 = getelementptr i8, ptr %v1, i64 24
-  %v46 = load i64, ptr %.f34, align 8
-  %.f35 = getelementptr i8, ptr %v1, i64 16
-  %.c36 = load i16, ptr %.f35, align 8
-  %v47 = zext i16 %.c36 to i64
-  %.agg37 = call { i64, ptr, i64, ptr, i64, ptr } @"windows/ntsecapi.SECURITY_LOGON_SESSION_DATA_tell~0560c0576b"(i64 %v46, i64 %v47, i64 %v20, i64 %v21, i64 %v3, i64 %v4, i64 %v40, i64 %v28, i64 %v29, i64 %v6, i64 %v7, i64 %v42, i64 %v43, i64 %v25, i64 %v26, i64 %v36, i64 %v37, i64 %v9, i64 %v10, i64 %v12, i64 %v13)
-  %v49 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 0
-  %v50 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 1
-  %v51 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 2
-  %v52 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 3
-  %v53 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 4
-  %v54 = extractvalue { i64, ptr, i64, ptr, i64, ptr } %.agg37, 5
-  %.r39 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } undef, i64 %v32, 0
-  %.r40 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r39, i64 %v39, 1
-  %.r41 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r40, i64 %v49, 2
-  %.r42 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r41, ptr %v50, 3
-  %.r43 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r42, i64 %v51, 4
-  %.r44 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r43, ptr %v52, 5
-  %.r45 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r44, i64 %v53, 6
-  %.r46 = insertvalue { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r45, ptr %v54, 7
-  ret { i64, i64, i64, ptr, i64, ptr, i64, ptr } %.r46
-}
-
-define internal { i64, ptr, i64, ptr, i64, ptr } @"windows/ntsecapi.SECURITY_LOGON_SESSION_DATA_tell~0560c0576b"(i64 %v0, i64 range(i64 0, 65536) %v1, i64 %v2, i64 range(i64 0, 65536) %v3, i64 %v4, i64 range(i64 0, 65536) %v5, i64 %v6, i64 %v7, i64 range(i64 0, 65536) %v8, i64 %v9, i64 range(i64 0, 65536) %v10, i64 %v11, i64 range(i64 0, 65536) %v12, i64 %v13, i64 range(i64 0, 65536) %v14, i64 %v15, i64 range(i64 0, 65536) %v16, i64 %v17, i64 range(i64 0, 65536) %v18, i64 %v19, i64 range(i64 0, 65536) %v20) #0 {
-entry:
-  %.agg1 = call { i64, ptr } @gen_windows_held_units(i64 %v0, i64 %v1)
-  %v21 = extractvalue { i64, ptr } %.agg1, 0
-  %v22 = extractvalue { i64, ptr } %.agg1, 1
-  %.agg3 = call { i64, ptr } @gen_windows_held_units(i64 %v2, i64 %v3)
-  %v23 = extractvalue { i64, ptr } %.agg3, 0
-  %v24 = extractvalue { i64, ptr } %.agg3, 1
-  %.agg5 = call { i64, ptr } @gen_windows_held_units(i64 %v4, i64 %v5)
-  %v25 = extractvalue { i64, ptr } %.agg5, 0
-  %v26 = extractvalue { i64, ptr } %.agg5, 1
-  %v27 = call i64 @"windows/held.sid~ef24e5acc3"(i64 %v6)
-  %.agg8 = call { i64, ptr } @gen_windows_held_units(i64 %v7, i64 %v8)
-  %v28 = extractvalue { i64, ptr } %.agg8, 0
-  %v29 = extractvalue { i64, ptr } %.agg8, 1
-  %v30 = getelementptr i8, ptr %v29, i64 0
-  %v31 = getelementptr i8, ptr %v30, i64 0
-  %v33 = call i1 @term.lang.text_drop(ptr %v31, i64 1)
-  %.agg12 = call { i64, ptr } @gen_windows_held_units(i64 %v9, i64 %v10)
-  %v34 = extractvalue { i64, ptr } %.agg12, 0
-  %v35 = extractvalue { i64, ptr } %.agg12, 1
-  %v36 = getelementptr i8, ptr %v35, i64 0
-  %v37 = getelementptr i8, ptr %v36, i64 0
-  %v39 = call i1 @term.lang.text_drop(ptr %v37, i64 1)
-  %.agg16 = call { i64, ptr } @gen_windows_held_units(i64 %v11, i64 %v12)
-  %v40 = extractvalue { i64, ptr } %.agg16, 0
-  %v41 = extractvalue { i64, ptr } %.agg16, 1
-  %v42 = getelementptr i8, ptr %v41, i64 0
-  %v43 = getelementptr i8, ptr %v42, i64 0
-  %v45 = call i1 @term.lang.text_drop(ptr %v43, i64 1)
-  %.agg20 = call { i64, ptr } @gen_windows_held_units(i64 %v13, i64 %v14)
-  %v46 = extractvalue { i64, ptr } %.agg20, 0
-  %v47 = extractvalue { i64, ptr } %.agg20, 1
-  %v48 = getelementptr i8, ptr %v47, i64 0
-  %v49 = getelementptr i8, ptr %v48, i64 0
-  %v51 = call i1 @term.lang.text_drop(ptr %v49, i64 1)
-  %.agg24 = call { i64, ptr } @gen_windows_held_units(i64 %v15, i64 %v16)
-  %v52 = extractvalue { i64, ptr } %.agg24, 0
-  %v53 = extractvalue { i64, ptr } %.agg24, 1
-  %v54 = getelementptr i8, ptr %v53, i64 0
-  %v55 = getelementptr i8, ptr %v54, i64 0
-  %v57 = call i1 @term.lang.text_drop(ptr %v55, i64 1)
-  %.agg28 = call { i64, ptr } @gen_windows_held_units(i64 %v17, i64 %v18)
-  %v58 = extractvalue { i64, ptr } %.agg28, 0
-  %v59 = extractvalue { i64, ptr } %.agg28, 1
-  %v60 = getelementptr i8, ptr %v59, i64 0
-  %v61 = getelementptr i8, ptr %v60, i64 0
-  %v63 = call i1 @term.lang.text_drop(ptr %v61, i64 1)
-  %.agg32 = call { i64, ptr } @gen_windows_held_units(i64 %v19, i64 %v20)
-  %v64 = extractvalue { i64, ptr } %.agg32, 0
-  %v65 = extractvalue { i64, ptr } %.agg32, 1
-  %v66 = getelementptr i8, ptr %v65, i64 0
-  %v67 = getelementptr i8, ptr %v66, i64 0
-  %v69 = call i1 @term.lang.text_drop(ptr %v67, i64 1)
-  %.r36 = insertvalue { i64, ptr, i64, ptr, i64, ptr } undef, i64 %v21, 0
-  %.r37 = insertvalue { i64, ptr, i64, ptr, i64, ptr } %.r36, ptr %v22, 1
-  %.r38 = insertvalue { i64, ptr, i64, ptr, i64, ptr } %.r37, i64 %v23, 2
-  %.r39 = insertvalue { i64, ptr, i64, ptr, i64, ptr } %.r38, ptr %v24, 3
-  %.r40 = insertvalue { i64, ptr, i64, ptr, i64, ptr } %.r39, i64 %v25, 4
-  %.r41 = insertvalue { i64, ptr, i64, ptr, i64, ptr } %.r40, ptr %v26, 5
-  ret { i64, ptr, i64, ptr, i64, ptr } %.r41
-}
-
-define internal range(i64 -2147483648, 2147483648) i64 @"windows/stringapiset.WideCharToMultiByte~d05682b35b"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
-entry:
-  %v4 = getelementptr i8, ptr null, i64 0
-  %.c2 = trunc i64 65001 to i32
-  %.c3 = trunc i64 0 to i32
-  %.c4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c5 = trunc i64 %v1 to i32
-  %.c6 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.c7 = load i64, ptr %v2, align 8
-  %.c8 = trunc i64 %.c7 to i32
-  %.c9 = call i32 @WideCharToMultiByte(i32 %.c2, i32 %.c3, ptr %.c4, i32 %.c5, ptr %.c6, i32 %.c8, ptr %v4, ptr %v3)
-  %v7 = sext i32 %.c9 to i64
-  %v8 = getelementptr i8, ptr %v0, i64 0
-  %v9 = load i64, ptr %v0
-  %v11 = call i1 @term.lang.release(ptr %v8, i64 %v9, i64 1)
-  ret i64 %v7
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.narrow~8a8adfcc65"(i64 range(i64 0, 32768) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.cell4 = alloca i32
-  %.s11 = alloca i1
-  %.s17 = alloca i64
-  %.s38 = alloca i64
-  %.s53 = alloca ptr
-  %.s54 = alloca ptr
-  %v3 = mul nuw nsw i64 3, %v0
-  %v5 = add nuw nsw i64 %v3, 1
-  %v7 = call ptr @term.lang.allocate(i64 %v5, i64 1)
-  store i64 %v5, ptr %v7
-  store i32 0, ptr %.cell4
-  %v9 = getelementptr i8, ptr %.cell4, i64 0
-  %v10 = call i64 @"windows/stringapiset.WideCharToMultiByte~d05682b35b"(ptr %v1, i64 %v0, ptr %v7, ptr %v9)
-  %v13 = icmp sge i64 %v10, 0
-  br i1 %v13, label %.then7, label %.else8
-.then7:
-  %v16 = load i64, ptr %v7
-  %v17 = icmp samesign sle i64 %v10, %v16
-  store i1 %v17, ptr %.s11
-  br label %.join9
-.else8:
-  store i1 false, ptr %.s11
-  br label %.join9
-.join9:
-  %v14 = load i1, ptr %.s11
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  %v23 = sub nuw nsw i64 %v10, 0
-  %v25 = call ptr @term.lang.allocate_raw(i64 %v23, i64 1)
-  store i64 %v23, ptr %v25
-  store i64 0, ptr %.s17
-  br label %.tab18
-.tab18:
-  %v27 = load i64, ptr %.s17
-  %.c22 = icmp slt i64 %v27, %v23
-  br i1 %.c22, label %.tabbody19, label %.tabdone21
-.tabbody19:
-  %v29 = add nuw nsw i64 0, %v27
-  %.d24 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e25 = getelementptr inbounds i8, ptr %.d24, i64 %v29
-  %.b26 = load i8, ptr %.e25
-  %v30 = zext i8 %.b26 to i64
-  %.d27 = getelementptr inbounds i8, ptr %v25, i64 8
-  %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v27
-  %.z29 = trunc i64 %v30 to i8
-  store i8 %.z29, ptr %.e28
-  br label %.tabnext20
-.tabnext20:
-  %.k30 = add nuw nsw i64 %v27, 1
-  store i64 %.k30, ptr %.s17
-  br label %.tab18
-.tabdone21:
-  %v31 = call i1 @term.lang.v_accepts(ptr %v25)
-  %v32 = getelementptr i8, ptr %v25, i64 0
-  %v33 = load i64, ptr %v25
-  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 1)
-  br i1 %v31, label %.then33, label %.else34
-.then33:
-  %v39 = sub nuw nsw i64 %v10, 0
-  %v41 = call ptr @term.lang.allocate_raw(i64 %v39, i64 1)
-  store i64 %v39, ptr %v41
-  store i64 0, ptr %.s38
-  br label %.tab39
-.tab39:
-  %v43 = load i64, ptr %.s38
-  %.c43 = icmp slt i64 %v43, %v39
-  br i1 %.c43, label %.tabbody40, label %.tabdone42
-.tabbody40:
-  %v45 = add nuw nsw i64 0, %v43
-  %.d45 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e46 = getelementptr inbounds i8, ptr %.d45, i64 %v45
-  %.b47 = load i8, ptr %.e46
-  %v46 = zext i8 %.b47 to i64
-  %.d48 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e49 = getelementptr inbounds i8, ptr %.d48, i64 %v43
-  %.z50 = trunc i64 %v46 to i8
-  store i8 %.z50, ptr %.e49
-  br label %.tabnext41
-.tabnext41:
-  %.k51 = add nuw nsw i64 %v43, 1
-  store i64 %.k51, ptr %.s38
-  br label %.tab39
-.tabdone42:
-  %v47 = getelementptr i8, ptr %v41, i64 0
-  store ptr %v47, ptr %.s53
-  br label %.join35
-.else34:
-  store ptr @.str.0, ptr %.s53
-  br label %.join35
-.join35:
-  %v36 = load ptr, ptr %.s53
-  store ptr %v36, ptr %.s54
-  br label %.join14
-.else13:
-  store ptr @.str.0, ptr %.s54
-  br label %.join14
-.join14:
-  %v20 = load ptr, ptr %.s54
-  %v50 = getelementptr i8, ptr %v7, i64 0
-  %v51 = load i64, ptr %v7
-  %v53 = call i1 @term.lang.release(ptr %v50, i64 %v51, i64 1)
-  ret ptr %v20
 }
 
 attributes #0 = { nounwind "no-builtins" }

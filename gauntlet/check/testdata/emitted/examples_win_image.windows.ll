@@ -42,29 +42,11 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [9 x i8] } { i64 8, [9 x i8] c"begun by\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c": \00" }, align 8
 
-define internal range(i64 0, 4294967296) i64 @"four~0cef212b1e"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %v4 = call i64 @"two~adbd3cb78d"(ptr %v0, i64 61, i64 60, i64 61)
-  %v8 = call i64 @"two~adbd3cb78d"(ptr %v0, i64 63, i64 62, i64 63)
-  %v10 = mul nuw nsw i64 65536, %v8
-  %v11 = add nuw nsw i64 %v4, %v10
-  ret i64 %v11
-}
-
-define internal range(i64 0, 4294967296) i64 @"four~541e8460c3"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 17, 42) %v1, i64 range(i64 16, 41) %v2, i64 range(i64 17, 42) %v3, i64 range(i64 19, 44) %v4, i64 range(i64 18, 43) %v5, i64 range(i64 19, 44) %v6) #0 {
-entry:
-  %v7 = call i64 @"two~b7f7ee7fce"(ptr %v0, i64 %v1, i64 %v2, i64 %v1)
-  %v8 = call i64 @"two~b7f7ee7fce"(ptr %v0, i64 %v4, i64 %v5, i64 %v4)
-  %v10 = mul nuw nsw i64 65536, %v8
-  %v11 = add nuw nsw i64 %v7, %v10
-  ret i64 %v11
-}
-
 define internal range(i64 0, 1) i64 @gen_headers(i64 %v0) #0 {
 entry:
   %.cell2 = alloca i64
-  %.s13 = alloca i1
   %.s17 = alloca i1
+  %.s21 = alloca i1
   %v3 = call ptr @term.lang.allocate(i64 1024, i64 1)
   store i64 1024, ptr %v3
   %v5 = call ptr @GetCurrentProcess()
@@ -76,58 +58,62 @@ entry:
   %v9 = sext i32 %.c5 to i64
   %v10 = load i64, ptr %v6
   %v12 = call i64 @gen_told_2(ptr @.str.0, i64 %v10)
-  %v13 = call i64 @"four~0cef212b1e"(ptr %v3)
-  %v17 = call i64 @"two~adbd3cb78d"(ptr %v3, i64 1, i64 0, i64 1)
-  %v19 = icmp eq i64 %v17, 23117
-  br i1 %v19, label %.then10, label %.else11
-.then10:
-  store i1 false, ptr %.s13
-  br label %.join12
-.else11:
-  store i1 true, ptr %.s13
-  br label %.join12
-.join12:
-  %v20 = load i1, ptr %.s13
-  br i1 %v20, label %.then14, label %.else15
+  %v14 = call i64 @gen_two(ptr %v3, i64 60)
+  %v16 = add nuw nsw i64 60, 2
+  %v17 = call i64 @gen_two(ptr %v3, i64 %v16)
+  %v19 = mul nuw nsw i64 65536, %v17
+  %v20 = add nuw nsw i64 %v14, %v19
+  %v22 = call i64 @gen_two(ptr %v3, i64 0)
+  %v24 = icmp eq i64 %v22, 23117
+  br i1 %v24, label %.then14, label %.else15
 .then14:
-  store i1 true, ptr %.s17
+  store i1 false, ptr %.s17
   br label %.join16
 .else15:
-  %v30 = icmp samesign sgt i64 %v13, 900
-  store i1 %v30, ptr %.s17
+  store i1 true, ptr %.s17
   br label %.join16
 .join16:
   %v25 = load i1, ptr %.s17
-  br i1 %v25, label %.then19, label %.else20
-.then19:
-  %v33 = call i64 @"win/print.print_str~36b6cb91e4"()
-  br label %.join21
-.else20:
-  %v37 = add nuw nsw i64 %v13, 4
-  %v38 = call i64 @"two~e67ab1a3b2"(i64 %v37, ptr %v3)
-  %v40 = call i64 @gen_told(ptr @.str.1, i64 %v38)
-  %v42 = add nuw nsw i64 %v13, 6
-  %v43 = call i64 @"two~e67ab1a3b2"(i64 %v42, ptr %v3)
-  %v45 = call i64 @gen_told(ptr @.str.2, i64 %v43)
-  %v47 = add nuw nsw i64 %v13, 8
-  %v48 = call i64 @"two~e67ab1a3b2"(i64 %v47, ptr %v3)
-  %v50 = add nuw nsw i64 %v47, 2
-  %v51 = call i64 @"two~e67ab1a3b2"(i64 %v50, ptr %v3)
-  %v53 = mul nuw nsw i64 65536, %v51
-  %v54 = add nuw nsw i64 %v48, %v53
-  %v56 = call i64 @gen_told(ptr @.str.3, i64 %v54)
-  %v58 = add nuw nsw i64 %v13, 40
-  %v59 = call i64 @"two~e67ab1a3b2"(i64 %v58, ptr %v3)
-  %v61 = add nuw nsw i64 %v58, 2
-  %v62 = call i64 @"two~e67ab1a3b2"(i64 %v61, ptr %v3)
-  %v64 = mul nuw nsw i64 65536, %v62
-  %v65 = add nuw nsw i64 %v59, %v64
-  %v67 = call i64 @gen_told(ptr @.str.4, i64 %v65)
-  br label %.join21
-.join21:
-  %v68 = getelementptr i8, ptr %v3, i64 0
-  %v69 = load i64, ptr %v3
-  %v71 = call i1 @term.lang.release(ptr %v68, i64 %v69, i64 1)
+  br i1 %v25, label %.then18, label %.else19
+.then18:
+  store i1 true, ptr %.s21
+  br label %.join20
+.else19:
+  %v35 = icmp samesign sgt i64 %v20, 900
+  store i1 %v35, ptr %.s21
+  br label %.join20
+.join20:
+  %v30 = load i1, ptr %.s21
+  br i1 %v30, label %.then23, label %.else24
+.then23:
+  %v38 = call i64 @"win/print.print_str~36b6cb91e4"()
+  br label %.join25
+.else24:
+  %v42 = add nuw nsw i64 %v20, 4
+  %v43 = call i64 @gen_two(ptr %v3, i64 %v42)
+  %v45 = call i64 @gen_told(ptr @.str.1, i64 %v43)
+  %v47 = add nuw nsw i64 %v20, 6
+  %v48 = call i64 @gen_two(ptr %v3, i64 %v47)
+  %v50 = call i64 @gen_told(ptr @.str.2, i64 %v48)
+  %v52 = add nuw nsw i64 %v20, 8
+  %v53 = call i64 @gen_two(ptr %v3, i64 %v52)
+  %v55 = add nuw nsw i64 %v52, 2
+  %v56 = call i64 @gen_two(ptr %v3, i64 %v55)
+  %v58 = mul nuw nsw i64 65536, %v56
+  %v59 = add nuw nsw i64 %v53, %v58
+  %v61 = call i64 @gen_told(ptr @.str.3, i64 %v59)
+  %v63 = add nuw nsw i64 %v20, 40
+  %v64 = call i64 @gen_two(ptr %v3, i64 %v63)
+  %v66 = add nuw nsw i64 %v63, 2
+  %v67 = call i64 @gen_two(ptr %v3, i64 %v66)
+  %v69 = mul nuw nsw i64 65536, %v67
+  %v70 = add nuw nsw i64 %v64, %v69
+  %v72 = call i64 @gen_told(ptr @.str.4, i64 %v70)
+  br label %.join25
+.join25:
+  %v73 = getelementptr i8, ptr %v3, i64 0
+  %v74 = load i64, ptr %v3
+  %v76 = call i1 @term.lang.release(ptr %v73, i64 %v74, i64 1)
   ret i64 0
 }
 
@@ -190,9 +176,9 @@ entry:
   %.cell505 = alloca i64
   %.cell514 = alloca i32
   %.cell520 = alloca i32
-  %.s532 = alloca i64
-  %.s533 = alloca i64
-  %.s544 = alloca i64
+  %.s540 = alloca i64
+  %.s541 = alloca i64
+  %.s560 = alloca i64
   %.c1 = trunc i64 8 to i32
   %.c2 = trunc i64 0 to i32
   %v4 = call ptr @CreateToolhelp32Snapshot(i32 %.c1, i32 %.c2)
@@ -945,41 +931,57 @@ entry:
   %v146 = icmp eq i64 %v139, 0
   br i1 %v146, label %.then527, label %.else528
 .then527:
-  %v156 = call i64 @"four~541e8460c3"(ptr %v131, i64 33, i64 32, i64 33, i64 35, i64 34, i64 35)
-  %v163 = call i64 @"four~541e8460c3"(ptr %v131, i64 41, i64 40, i64 41, i64 43, i64 42, i64 43)
-  store i64 %v156, ptr %.s532
-  store i64 %v163, ptr %.s533
+  %v151 = call i64 @gen_two(ptr %v131, i64 32)
+  %v153 = add nuw nsw i64 32, 2
+  %v154 = call i64 @gen_two(ptr %v131, i64 %v153)
+  %v156 = mul nuw nsw i64 65536, %v154
+  %v157 = add nuw nsw i64 %v151, %v156
+  %v159 = call i64 @gen_two(ptr %v131, i64 40)
+  %v161 = add nuw nsw i64 40, 2
+  %v162 = call i64 @gen_two(ptr %v131, i64 %v161)
+  %v164 = mul nuw nsw i64 65536, %v162
+  %v165 = add nuw nsw i64 %v159, %v164
+  store i64 %v157, ptr %.s540
+  store i64 %v165, ptr %.s541
   br label %.join529
 .else528:
-  %v166 = icmp eq i64 %v143, 0
-  br i1 %v166, label %.then535, label %.else536
-.then535:
-  %v174 = call i64 @"four~541e8460c3"(ptr %v135, i64 17, i64 16, i64 17, i64 19, i64 18, i64 19)
-  %v181 = call i64 @"four~541e8460c3"(ptr %v135, i64 21, i64 20, i64 21, i64 23, i64 22, i64 23)
-  store i64 %v174, ptr %.s532
-  store i64 %v181, ptr %.s533
+  %v168 = icmp eq i64 %v143, 0
+  br i1 %v168, label %.then543, label %.else544
+.then543:
+  %v171 = call i64 @gen_two(ptr %v135, i64 16)
+  %v173 = add nuw nsw i64 16, 2
+  %v174 = call i64 @gen_two(ptr %v135, i64 %v173)
+  %v176 = mul nuw nsw i64 65536, %v174
+  %v177 = add nuw nsw i64 %v171, %v176
+  %v179 = call i64 @gen_two(ptr %v135, i64 20)
+  %v181 = add nuw nsw i64 20, 2
+  %v182 = call i64 @gen_two(ptr %v135, i64 %v181)
+  %v184 = mul nuw nsw i64 65536, %v182
+  %v185 = add nuw nsw i64 %v179, %v184
+  store i64 %v177, ptr %.s540
+  store i64 %v185, ptr %.s541
   br label %.join529
-.else536:
-  store i64 0, ptr %.s532
-  store i64 0, ptr %.s533
+.else544:
+  store i64 0, ptr %.s540
+  store i64 0, ptr %.s541
   br label %.join529
 .join529:
-  %v147 = load i64, ptr %.s532
-  %v148 = load i64, ptr %.s533
-  %v185 = getelementptr i8, ptr %v131, i64 0
-  %v186 = load i64, ptr %v131
-  %v188 = call i1 @term.lang.release(ptr %v185, i64 %v186, i64 1)
-  %v189 = getelementptr i8, ptr %v135, i64 0
-  %v190 = load i64, ptr %v135
+  %v147 = load i64, ptr %.s540
+  %v148 = load i64, ptr %.s541
+  %v189 = getelementptr i8, ptr %v131, i64 0
+  %v190 = load i64, ptr %v131
   %v192 = call i1 @term.lang.release(ptr %v189, i64 %v190, i64 1)
-  %.c541 = call i32 @GetCurrentProcessId()
-  %v193 = zext i32 %.c541 to i64
-  %v194 = icmp eq i64 %v147, %v193
-  %.sel543 = select i1 %v194, i64 1, i64 0
-  store i64 %.sel543, ptr %.s544
-  %v195 = load i64, ptr %.s544
-  %v203 = call i64 @gen_told(ptr @.str.7, i64 %v195)
-  %v205 = call i64 @gen_told(ptr @.str.8, i64 %v148)
+  %v193 = getelementptr i8, ptr %v135, i64 0
+  %v194 = load i64, ptr %v135
+  %v196 = call i1 @term.lang.release(ptr %v193, i64 %v194, i64 1)
+  %.c557 = call i32 @GetCurrentProcessId()
+  %v197 = zext i32 %.c557 to i64
+  %v198 = icmp eq i64 %v147, %v197
+  %.sel559 = select i1 %v198, i64 1, i64 0
+  store i64 %.sel559, ptr %.s560
+  %v199 = load i64, ptr %.s560
+  %v207 = call i64 @gen_told(ptr @.str.7, i64 %v199)
+  %v209 = call i64 @gen_told(ptr @.str.8, i64 %v148)
   ret void
 }
 
@@ -998,6 +1000,29 @@ entry:
   %v4 = call ptr @"lang.render_u~298963b539"(i64 %v1)
   %v5 = call ptr @"lang.cat~4b4f58a693"(ptr %v3, ptr %v4)
   %v6 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v5)
+  ret i64 0
+}
+
+define internal range(i64 0, 65536) i64 @gen_two(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1025) %v1) #0 {
+entry:
+  %v3 = add nuw nsw i64 %v1, 1
+  %v4 = load i64, ptr %v0
+  %v5 = icmp samesign slt i64 %v3, %v4
+  br i1 %v5, label %.then3, label %.else4
+.then3:
+  %.d5 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e6 = getelementptr inbounds i8, ptr %.d5, i64 %v1
+  %.b7 = load i8, ptr %.e6
+  %v8 = zext i8 %.b7 to i64
+  %v10 = add nuw nsw i64 %v1, 1
+  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e10 = getelementptr inbounds i8, ptr %.d9, i64 %v10
+  %.b11 = load i8, ptr %.e10
+  %v11 = zext i8 %.b11 to i64
+  %v13 = mul nuw nsw i64 256, %v11
+  %v14 = add nuw nsw i64 %v8, %v13
+  ret i64 %v14
+.else4:
   ret i64 0
 }
 
@@ -2589,65 +2614,6 @@ entry:
 .exit16:
   %v22 = load i1, ptr %.s25
   ret i1 %v22
-}
-
-define internal range(i64 0, 65536) i64 @"two~adbd3cb78d"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 64) %v1, i64 range(i64 0, 63) %v2, i64 range(i64 1, 64) %v3) #0 {
-entry:
-  %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e2 = getelementptr inbounds i8, ptr %.d1, i64 %v2
-  %.b3 = load i8, ptr %.e2
-  %v6 = zext i8 %.b3 to i64
-  %.d4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e5 = getelementptr inbounds i8, ptr %.d4, i64 %v1
-  %.b6 = load i8, ptr %.e5
-  %v7 = zext i8 %.b6 to i64
-  %v9 = mul nuw nsw i64 256, %v7
-  %v10 = add nuw nsw i64 %v6, %v9
-  ret i64 %v10
-}
-
-define internal range(i64 0, 65536) i64 @"two~b7f7ee7fce"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 17, 44) %v1, i64 range(i64 16, 43) %v2, i64 range(i64 17, 44) %v3) #0 {
-entry:
-  %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e2 = getelementptr inbounds i8, ptr %.d1, i64 %v2
-  %.b3 = load i8, ptr %.e2
-  %v5 = zext i8 %.b3 to i64
-  %.d4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e5 = getelementptr inbounds i8, ptr %.d4, i64 %v1
-  %.b6 = load i8, ptr %.e5
-  %v6 = zext i8 %.b6 to i64
-  %v8 = mul nuw nsw i64 256, %v6
-  %v9 = add nuw nsw i64 %v5, %v8
-  ret i64 %v9
-}
-
-define internal range(i64 0, 65536) i64 @"two~e67ab1a3b2"(i64 range(i64 4, 943) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.s15 = alloca i64
-  %v3 = add nuw nsw i64 %v0, 1
-  %v4 = load i64, ptr %v1
-  %v5 = icmp samesign slt i64 %v3, %v4
-  br i1 %v5, label %.then3, label %.else4
-.then3:
-  %.d6 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e7 = getelementptr inbounds i8, ptr %.d6, i64 %v0
-  %.b8 = load i8, ptr %.e7
-  %v9 = zext i8 %.b8 to i64
-  %v11 = add nuw nsw i64 %v0, 1
-  %.d10 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v11
-  %.b12 = load i8, ptr %.e11
-  %v12 = zext i8 %.b12 to i64
-  %v14 = mul nuw nsw i64 256, %v12
-  %v15 = add nuw nsw i64 %v9, %v14
-  store i64 %v15, ptr %.s15
-  br label %.join5
-.else4:
-  store i64 0, ptr %.s15
-  br label %.join5
-.join5:
-  %v6 = load i64, ptr %.s15
-  ret i64 %v6
 }
 
 define internal i64 @"win/print.print_str~36b6cb91e4"() #0 {

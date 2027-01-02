@@ -64,6 +64,41 @@ func GenBytesCopy(v0 []byte) []byte {
 	return v4
 }
 
+func GenBytesMaxu(v0 int) int {
+	if (v0 == 4) {
+		return 4294967295
+	}
+	if (v0 == 5) {
+		return 1099511627775
+	}
+	if (v0 == 6) {
+		return 281474976710655
+	}
+	if (v0 == 7) {
+		return 72057594037927935
+	}
+	return (-1)
+}
+
+func GenBytesPut(v0 []byte, v1 int, v2 int, v3 int) []byte {
+	v12 := (v3 & int(GenBytesMaxu(v2)))
+	var v15 int = 0
+	v16 := v0
+	var row0 []byte
+	if v2 > 0 {
+		row0 = v16[v1 : v1+v2]
+	}
+	row0 = row0[:v2]
+	for ; ; v15 = (v15 + 1) {
+		if (v15 < v2) {
+			row0[v15] = byte(((v12 >> (8 * v15)) & 255))
+			continue
+		}
+		break
+	}
+	return v16
+}
+
 func GenCheck(v0 []string, v1 int, v2 int) int {
 	v8h, v9, _, _ := GenOsReadFile(v0[1])
 	v8 := int(v8h)
@@ -77,18 +112,8 @@ func GenCheck(v0 []string, v1 int, v2 int) int {
 			v46 := (GenBytesCopy(v9))
 			v50 := len(v46)
 			v53 := append([]byte{}, v46[:v50]...)
-			v66 := (v20 & 4294967295)
-			var v69 int = 0
-			v70 := v53
-			for ; ; v69 = (v69 + 1) {
-				if (v69 < 4) {
-					v70[(v1 + v69)] = byte(((v66 >> (8 * v69)) & 255))
-					continue
-				}
-				break
-			}
-			v88 := (os.WriteFile(v0[2], v70, os.FileMode(438)))
-			if (v88 == nil) {
+			v74 := (os.WriteFile(v0[2], (GenBytesPut(v53, v1, 4, v20)), os.FileMode(438)))
+			if (v74 == nil) {
 			} else {
 				fmt.Println(("pe: cannot write " + v0[2]))
 			}
@@ -199,14 +224,14 @@ func GenMain() int {
 		return 0
 	}
 	v17 := make([]byte, 4096)
-	v20, v21 := os.Open(v2[1])
-	var v23 int
-	var v24 bool
-	var v25 []byte
-	if (v21 == nil) {
-		v29h, v30 := v20.ReadAt(v17, int64(0))
+	v21, v22 := os.Open(v2[1])
+	var v24 int
+	var v25 bool
+	var v26 []byte
+	if (v22 == nil) {
+		v29h, v30 := v21.ReadAt(v17, int64(0))
 		v29 := int(v29h)
-		v20.Close()
+		v21.Close()
 		var v33 error
 		if (v30 == nil) {
 			v34 := (io.EOF)
@@ -216,81 +241,93 @@ func GenMain() int {
 		}
 		v35 := (io.EOF)
 		v36 := (errors.Is(v33, v35))
-		v23, v24, v25 = v29, v36, v17
+		v24, v25, v26 = v29, v36, v17
 	} else {
-		v23, v24, v25 = 0, false, v17
+		v24, v25, v26 = 0, false, v17
 	}
-	if v24 {
-		if ((v23 < 64) || (!((int(v25[0]) + (int(v25[1]) << 8)) == 23117))) {
-			fmt.Println("pe: not an MZ file")
-			return 0
-		}
-		v92 := (((int(v25[60]) + (int(v25[61]) << 8)) + (int(v25[62]) << 16)) + (int(v25[63]) << 24))
-		if (((v92 + 24) > v23) || (!((((int(v25[(0 + v92)]) + (int(v25[(0 + (v92 + 1))]) << 8)) + (int(v25[(0 + (v92 + 2))]) << 16)) + (int(v25[(0 + (v92 + 3))]) << 24)) == 17744))) {
-			fmt.Println("pe: no PE header")
-			return 0
-		}
-		v146 := (v92 + 6)
-		v157 := (int(v25[v146]) + (int(v25[(v146 + 1)]) << 8))
-		v159 := (v92 + 20)
-		v170 := (int(v25[v159]) + (int(v25[(v159 + 1)]) << 8))
-		v172 := (v92 + 24)
-		v173 := (v172 + v170)
-		v175 := (v92 + 4)
-		fmt.Println(("machine " + (GenHex(uint64((int(v25[v175]) + (int(v25[(v175 + 1)]) << 8))), 4))))
-		fmt.Println(("sections " + (GenHex(uint64(v157), 4))))
-		v202 := (v92 + 8)
-		fmt.Println(("timestamp " + (GenHex(uint64((((int(v25[v202]) + (int(v25[(v202 + 1)]) << 8)) + (int(v25[(v202 + 2)]) << 16)) + (int(v25[(v202 + 3)]) << 24))), 8))))
-		v238 := (v92 + 22)
-		fmt.Println(("characteristics " + (GenHex(uint64((int(v25[v238]) + (int(v25[(v238 + 1)]) << 8))), 4))))
-		if ((v170 < 72) || ((v173 + (40 * v157)) > (v23 - 0))) {
-			fmt.Println("pe: truncated headers")
-			return 0
-		}
-		v285 := (int(v25[v172]) + (int(v25[(v172 + 1)]) << 8))
-		fmt.Println(("magic " + (GenHex(uint64(v285), 4))))
-		v294 := (v172 + 16)
-		fmt.Println(("entry " + (GenHex(uint64((((int(v25[v294]) + (int(v25[(v294 + 1)]) << 8)) + (int(v25[(v294 + 2)]) << 16)) + (int(v25[(v294 + 3)]) << 24))), 8))))
-		if (v285 == 523) {
-			v333 := (v172 + 24)
-			fmt.Println(("imagebase " + (GenHex(((uint64(((((((int(v25[v333]) + (int(v25[(v333 + 1)]) << 8)) + (int(v25[(v333 + 2)]) << 16)) + (int(v25[(v333 + 3)]) << 24)) + (int(v25[(v333 + 4)]) << 32)) + (int(v25[(v333 + 5)]) << 40)) + (int(v25[(v333 + 6)]) << 48))) + ((uint64(int(v25[(v333 + 7)])) << 56)))), 16))))
-		} else {
-			v403 := (v172 + 28)
-			fmt.Println(("imagebase " + (GenHex(uint64((((int(v25[v403]) + (int(v25[(v403 + 1)]) << 8)) + (int(v25[(v403 + 2)]) << 16)) + (int(v25[(v403 + 3)]) << 24))), 16))))
-		}
-		var v439 int = 0
-		for ; ; v439 = (v439 + 1) {
-			if (v439 < v157) {
-				v445 := (v173 + (40 * v439))
-				v449 := (v445 + 8)
-				v454 := ([]byte(nil))
-				var v456 int = 0
-				var v455 string
-				for ; ; v456 = (v456 + 1) {
-					if ((v456 < (v449 - v445)) && (!(int(v25[(v445 + v456)]) == 0))) {
-						v454 = utf8.AppendRune(v454, rune(int(v25[(v445 + v456)])))
-						continue
-					}
-					v482 := (unsafe.String(unsafe.SliceData(v454), len(v454)))
-					v455 = v482
-					break
+	var v41 int
+	if v25 {
+		v41 = 0
+	} else {
+		v41 = 1
+	}
+	var v46 int
+	if (v41 == 0) {
+		v46 = 0
+	} else {
+		v46 = 1
+	}
+	if (v46 == 1) {
+		fmt.Println("pe: cannot read that file")
+		return 0
+	}
+	if ((v24 < 64) || (!((int(v26[0]) + (int(v26[1]) << 8)) == 23117))) {
+		fmt.Println("pe: not an MZ file")
+		return 0
+	}
+	v110 := (((int(v26[60]) + (int(v26[61]) << 8)) + (int(v26[62]) << 16)) + (int(v26[63]) << 24))
+	if (((v110 + 24) > v24) || (!((((int(v26[(0 + v110)]) + (int(v26[(0 + (v110 + 1))]) << 8)) + (int(v26[(0 + (v110 + 2))]) << 16)) + (int(v26[(0 + (v110 + 3))]) << 24)) == 17744))) {
+		fmt.Println("pe: no PE header")
+		return 0
+	}
+	v164 := (v110 + 6)
+	v175 := (int(v26[v164]) + (int(v26[(v164 + 1)]) << 8))
+	v177 := (v110 + 20)
+	v188 := (int(v26[v177]) + (int(v26[(v177 + 1)]) << 8))
+	v190 := (v110 + 24)
+	v191 := (v190 + v188)
+	v193 := (v110 + 4)
+	fmt.Println(("machine " + (GenHex(uint64((int(v26[v193]) + (int(v26[(v193 + 1)]) << 8))), 4))))
+	fmt.Println(("sections " + (GenHex(uint64(v175), 4))))
+	v220 := (v110 + 8)
+	fmt.Println(("timestamp " + (GenHex(uint64((((int(v26[v220]) + (int(v26[(v220 + 1)]) << 8)) + (int(v26[(v220 + 2)]) << 16)) + (int(v26[(v220 + 3)]) << 24))), 8))))
+	v256 := (v110 + 22)
+	fmt.Println(("characteristics " + (GenHex(uint64((int(v26[v256]) + (int(v26[(v256 + 1)]) << 8))), 4))))
+	if ((v188 < 72) || ((v191 + (40 * v175)) > (v24 - 0))) {
+		fmt.Println("pe: truncated headers")
+		return 0
+	}
+	v303 := (int(v26[v190]) + (int(v26[(v190 + 1)]) << 8))
+	fmt.Println(("magic " + (GenHex(uint64(v303), 4))))
+	v312 := (v190 + 16)
+	fmt.Println(("entry " + (GenHex(uint64((((int(v26[v312]) + (int(v26[(v312 + 1)]) << 8)) + (int(v26[(v312 + 2)]) << 16)) + (int(v26[(v312 + 3)]) << 24))), 8))))
+	if (v303 == 523) {
+		v351 := (v190 + 24)
+		fmt.Println(("imagebase " + (GenHex(((uint64(((((((int(v26[v351]) + (int(v26[(v351 + 1)]) << 8)) + (int(v26[(v351 + 2)]) << 16)) + (int(v26[(v351 + 3)]) << 24)) + (int(v26[(v351 + 4)]) << 32)) + (int(v26[(v351 + 5)]) << 40)) + (int(v26[(v351 + 6)]) << 48))) + ((uint64(int(v26[(v351 + 7)])) << 56)))), 16))))
+	} else {
+		v421 := (v190 + 28)
+		fmt.Println(("imagebase " + (GenHex(uint64((((int(v26[v421]) + (int(v26[(v421 + 1)]) << 8)) + (int(v26[(v421 + 2)]) << 16)) + (int(v26[(v421 + 3)]) << 24))), 16))))
+	}
+	var v457 int = 0
+	for ; ; v457 = (v457 + 1) {
+		if (v457 < v175) {
+			v463 := (v191 + (40 * v457))
+			v467 := (v463 + 8)
+			v472 := ([]byte(nil))
+			var v474 int = 0
+			var v473 string
+			for ; ; v474 = (v474 + 1) {
+				if ((v474 < (v467 - v463)) && (!(int(v26[(v463 + v474)]) == 0))) {
+					v472 = utf8.AppendRune(v472, rune(int(v26[(v463 + v474)])))
+					continue
 				}
-				v488 := (v445 + 8)
-				v523 := (v445 + 12)
-				v558 := (v445 + 16)
-				v593 := (v445 + 20)
-				v628 := (v445 + 36)
-				fmt.Println(((((((((((("section " + v455) + " ") + (GenHex(uint64((((int(v25[v488]) + (int(v25[(v488 + 1)]) << 8)) + (int(v25[(v488 + 2)]) << 16)) + (int(v25[(v488 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v25[v523]) + (int(v25[(v523 + 1)]) << 8)) + (int(v25[(v523 + 2)]) << 16)) + (int(v25[(v523 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v25[v558]) + (int(v25[(v558 + 1)]) << 8)) + (int(v25[(v558 + 2)]) << 16)) + (int(v25[(v558 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v25[v593]) + (int(v25[(v593 + 1)]) << 8)) + (int(v25[(v593 + 2)]) << 16)) + (int(v25[(v593 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v25[v628]) + (int(v25[(v628 + 1)]) << 8)) + (int(v25[(v628 + 2)]) << 16)) + (int(v25[(v628 + 3)]) << 24))), 8))))
-				continue
+				v500 := (unsafe.String(unsafe.SliceData(v472), len(v472)))
+				v473 = v500
+				break
 			}
-			break
+			v506 := (v463 + 8)
+			v541 := (v463 + 12)
+			v576 := (v463 + 16)
+			v611 := (v463 + 20)
+			v646 := (v463 + 36)
+			fmt.Println(((((((((((("section " + v473) + " ") + (GenHex(uint64((((int(v26[v506]) + (int(v26[(v506 + 1)]) << 8)) + (int(v26[(v506 + 2)]) << 16)) + (int(v26[(v506 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v541]) + (int(v26[(v541 + 1)]) << 8)) + (int(v26[(v541 + 2)]) << 16)) + (int(v26[(v541 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v576]) + (int(v26[(v576 + 1)]) << 8)) + (int(v26[(v576 + 2)]) << 16)) + (int(v26[(v576 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v611]) + (int(v26[(v611 + 1)]) << 8)) + (int(v26[(v611 + 2)]) << 16)) + (int(v26[(v611 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v646]) + (int(v26[(v646 + 1)]) << 8)) + (int(v26[(v646 + 2)]) << 16)) + (int(v26[(v646 + 3)]) << 24))), 8))))
+			continue
 		}
-		v669 := (v172 + 64)
-		v697 := int(GenCheck(v2, (v172 + 64), (((int(v25[v669]) + (int(v25[(v669 + 1)]) << 8)) + (int(v25[(v669 + 2)]) << 16)) + (int(v25[(v669 + 3)]) << 24))))
-		return v697
+		break
 	}
-	fmt.Println("pe: cannot read that file")
-	return 0
+	v687 := (v190 + 64)
+	v715 := int(GenCheck(v2, (v190 + 64), (((int(v26[v687]) + (int(v26[(v687 + 1)]) << 8)) + (int(v26[(v687 + 2)]) << 16)) + (int(v26[(v687 + 3)]) << 24))))
+	return v715
 }
 
 func GenOsReadFile(v0 string) (int, []byte, int, error) {

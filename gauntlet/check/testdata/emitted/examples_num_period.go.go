@@ -48,67 +48,23 @@ func GenMain() {
 }
 
 func GenOrder(v0 int, v1 int, v2 int) int {
-	var v8 int = 0
-	var v9 int = v2
-	for ; ; v8 = (v8 + 1) {
-		if (v9 <= 0) {
+	v6, v7h := GenResidueFactors(v2)
+	v7 := int(v7h)
+	var v13 int = 0
+	var v14 int = v2
+	for ; ; v13 = (v13 + 1) {
+		if (v13 >= v7) {
 			break
 		}
-		v9 = (v9 >> 1)
-		continue
-	}
-	v24 := make([]int, v8)
-	var v28 int = 0
-	var v29 int = v2
-	v30 := v24
-	for ; ; v28 = (v28 + 1) {
-		if ((v29 <= 1) || (v28 >= len(v30))) {
-			break
-		}
-		v47 := int(GenResidueAPrime(v29))
-		v30[v28] = v47
-		v29 = (v29 / v47)
-		continue
-	}
-	var v55 int = 0
-	var v56 int = v2
-	var v54 bool
-	for ; ; v55 = (v55 + 1) {
-		if (v55 >= v28) {
-			v54 = (v56 == 1)
-			break
-		}
-		if ((v30[v55] < 2) || (v30[v55] > v56)) {
-			v54 = false
-			break
-		}
-		v81 := v30[v55]
-		if (!(v56 == ((v56 / v81) * v81))) {
-			v54 = false
-			break
-		}
-		v56 = (v56 / v30[v55])
-		continue
-	}
-	if v54 {
-	} else {
-		panic("residue.factors: the product of what was found is another number")
-	}
-	var v98 int = 0
-	var v99 int = v2
-	for ; ; v98 = (v98 + 1) {
-		if (v98 >= v28) {
-			break
-		}
-		v110 := v30[v98]
-		v113 := ((v110 >= 2) && (int(GenResiduePower(v0, (v99 / v110), v1)) == 1))
-		if v113 {
-			v99 = (v99 / v110)
+		v25 := v6[v13]
+		v28 := ((v25 >= 2) && (int(GenResiduePower(v0, (v14 / v25), v1)) == 1))
+		if v28 {
+			v14 = (v14 / v25)
 			continue
 		}
 		continue
 	}
-	return v99
+	return v14
 }
 
 func GenPeriod(v0 int) int {
@@ -141,6 +97,64 @@ func GenPeriod(v0 int) int {
 }
 
 func GenPhi(v0 int) int {
+	v1, v2h := GenResidueFactors(v0)
+	v2 := int(v2h)
+	var v8 int = 0
+	var v9 int = v0
+	for ; ; v8 = (v8 + 1) {
+		if (v8 >= v2) {
+			break
+		}
+		v20 := v1[v8]
+		var v23 int = 0
+		var v22 bool
+		for ; ; v23 = (v23 + 1) {
+			if (v23 >= v8) {
+				v22 = false
+				break
+			}
+			if (v1[v23] == v20) {
+				v22 = true
+				break
+			}
+			continue
+		}
+		if (v22 || (v20 < 2)) {
+			continue
+		}
+		v9 = ((v9 / v20) * (v20 - 1))
+		continue
+	}
+	return v9
+}
+
+func GenResidueAPrime(v0 int) int {
+	var v2 int = v0
+	for {
+		if (v2 < 4) {
+			break
+		}
+		if (GenResiduePrime(v2)) {
+			break
+		}
+		v15 := int(GenResiduePart(v2))
+		v2 = v15
+		continue
+	}
+	return v2
+}
+
+func GenResidueFactors(v0 int) ([]int, int) {
+	v1, v2h := GenResidueFoundOf(v0)
+	v2 := int(v2h)
+	if (GenResidueMakes(v1, v2, v0)) {
+	} else {
+		panic("residue.factors: the product of what was found is another number")
+	}
+	return v1, v2
+}
+
+func GenResidueFoundOf(v0 int) ([]int, int) {
 	var v3 int = 0
 	var v4 int = v0
 	for ; ; v3 = (v3 + 1) {
@@ -163,73 +177,31 @@ func GenPhi(v0 int) int {
 		v24 = (v24 / v42)
 		continue
 	}
-	var v50 int = 0
-	var v51 int = v0
-	var v49 bool
-	for ; ; v50 = (v50 + 1) {
-		if (v50 >= v23) {
-			v49 = (v51 == 1)
-			break
-		}
-		if ((v25[v50] < 2) || (v25[v50] > v51)) {
-			v49 = false
-			break
-		}
-		v76 := v25[v50]
-		if (!(v51 == ((v51 / v76) * v76))) {
-			v49 = false
-			break
-		}
-		v51 = (v51 / v25[v50])
-		continue
-	}
-	if v49 {
-	} else {
-		panic("residue.factors: the product of what was found is another number")
-	}
-	var v93 int = 0
-	var v94 int = v0
-	for ; ; v93 = (v93 + 1) {
-		if (v93 >= v23) {
-			break
-		}
-		v105 := v25[v93]
-		var v108 int = 0
-		var v107 bool
-		for ; ; v108 = (v108 + 1) {
-			if (v108 >= v93) {
-				v107 = false
-				break
-			}
-			if (v25[v108] == v105) {
-				v107 = true
-				break
-			}
-			continue
-		}
-		if (v107 || (v105 < 2)) {
-			continue
-		}
-		v94 = ((v94 / v105) * (v105 - 1))
-		continue
-	}
-	return v94
+	return v25, v23
 }
 
-func GenResidueAPrime(v0 int) int {
-	var v2 int = v0
-	for {
-		if (v2 < 4) {
+func GenResidueMakes(v0 []int, v1 int, v2 int) bool {
+	var v10 int = 0
+	var v11 int = v2
+	var v9 bool
+	for ; ; v10 = (v10 + 1) {
+		if (v10 >= v1) {
+			v9 = (v11 == 1)
 			break
 		}
-		if (GenResiduePrime(v2)) {
+		if ((v0[v10] < 2) || (v0[v10] > v11)) {
+			v9 = false
 			break
 		}
-		v15 := int(GenResiduePart(v2))
-		v2 = v15
+		v36 := v0[v10]
+		if (!(v11 == ((v11 / v36) * v36))) {
+			v9 = false
+			break
+		}
+		v11 = (v11 / v0[v10])
 		continue
 	}
-	return v2
+	return v9
 }
 
 func GenResiduePart(v0 int) int {

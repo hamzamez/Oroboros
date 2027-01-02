@@ -57,6 +57,22 @@ func oroGentext(s string) string {
 }
 
 
+func GenHeapSwap_U005BintU00200U00204398046511103999U005D(v0 []int, v1 int, v2 int, v3 int) []int {
+	_ = v3
+	v8 := v0[v1]
+	v0[v1] = v0[v2]
+	v0[v2] = v8
+	return v0
+}
+
+func GenHeapSwap_U005BintU00200U0020999U005D(v0 []uint16, v1 int, v2 int, v3 int) []uint16 {
+	_ = v3
+	v8 := int(v0[v1])
+	v0[v1] = uint16(int(v0[v2]))
+	v0[v2] = uint16(v8)
+	return v0
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -121,6 +137,20 @@ func GenSchedName(v0 []byte, v1 int, v2 int) string {
 	}
 	v22 := (unsafe.String(unsafe.SliceData(v3), len(v3)))
 	return v22
+}
+
+func GenSchedNamed2(v0 []byte, v1 int, v2 int, v3 []int, v4 []int, v5 int) int {
+	var v21 int = 0
+	for ; ; v21 = (v21 + 1) {
+		if ((v21 >= v5) || (v21 >= 1000)) {
+			panic("sched: a job waits for one that no line before it names")
+		}
+		if ((v4[v21] == (v2 - v1)) && (GenSchedSame(v0, v3[v21], v1, (v2 - v1)))) {
+			break
+		}
+		continue
+	}
+	return v21
 }
 
 func GenSchedNextLine(v0 []byte, v1 int) int {
@@ -260,19 +290,10 @@ func GenSchedPlan(v0 []byte) string {
 			if (v132 >= 4000) {
 				panic("sched: too many jobs wait for others")
 			}
-			var v154 int = 0
-			for ; ; v154 = (v154 + 1) {
-				if ((v154 >= v76) || (v154 >= 1000)) {
-					panic("sched: a job waits for one that no line before it names")
-				}
-				if ((v79[v154] == (v138 - v137)) && (GenSchedSame(v0, v78[v154], v137, (v138 - v137)))) {
-					break
-				}
-				continue
-			}
+			v152 := int(GenSchedNamed2(v0, v137, v138, v78, v79, v76))
 			v136[v132] = uint16(v76)
-			v135[v132] = int16(int(v134[v154]))
-			v134[v154] = int16(v132)
+			v135[v132] = int16(int(v134[v152]))
+			v134[v152] = int16(v132)
 			v131 = v138
 			continue
 		}
@@ -280,437 +301,413 @@ func GenSchedPlan(v0 []byte) string {
 		v75, v76, v77, v84, v85, v86 = int(GenSchedNextLine(v0, v119)), (v76 + 1), v132, v134, v135, v136
 		continue
 	}
-	v200 := make([]int, 1000)
-	v201 := make([]uint16, v76)
-	var v204 int = 0
-	v205 := v201
-	for ; ; v204 = (v204 + 1) {
-		if (v204 >= v76) {
+	v171 := make([]int, 1000)
+	v172 := make([]uint16, v76)
+	var v175 int = 0
+	v176 := v172
+	for ; ; v175 = (v175 + 1) {
+		if (v175 >= v76) {
 			break
 		}
-		v205[v204] = uint16(v204)
+		v176[v175] = uint16(v175)
 		continue
 	}
-	v214 := make([]uint16, v76)
-	var v217 int = 0
-	v218 := v214
-	for ; ; v217 = (v217 + 1) {
-		if (v217 >= v76) {
+	v185 := make([]uint16, v76)
+	var v188 int = 0
+	v189 := v185
+	for ; ; v188 = (v188 + 1) {
+		if (v188 >= v76) {
 			break
 		}
-		v218[v217] = uint16(v217)
+		v189[v188] = uint16(v188)
 		continue
 	}
-	var v230 int = 1
-	v231 := v205
-	v232 := v218
+	var v201 int = 1
+	v202 := v176
+	v203 := v189
 	for {
-		if (v230 >= v76) {
+		if (v201 >= v76) {
 			break
 		}
-		var v246 int = 0
-		v247 := v232
+		var v217 int = 0
+		v218 := v203
 		for {
-			if (v246 >= v76) {
+			if (v217 >= v76) {
 				break
 			}
-			var v258 int
-			if (v230 < (v76 - v246)) {
-				v258 = (v246 + v230)
+			var v229 int
+			if (v201 < (v76 - v217)) {
+				v229 = (v217 + v201)
 			} else {
-				v258 = v76
+				v229 = v76
 			}
-			var v266 int
-			if (v230 < (v76 - v258)) {
-				v266 = (v258 + v230)
+			var v237 int
+			if (v201 < (v76 - v229)) {
+				v237 = (v229 + v201)
 			} else {
-				v266 = v76
+				v237 = v76
 			}
-			var v273 int = v246
-			var v274 int = v258
-			v275 := v247
+			var v244 int = v217
+			var v245 int = v229
+			v246 := v218
 			for {
-				var v281 bool
-				if (v273 < v258) {
-					var v285 bool
-					if (v274 < v266) {
-						v288 := int(v231[v274])
-						v289 := int(v231[v273])
-						v292 := (int(v80[v288]) - int(v80[v289]))
-						var v295 int
-						if (v292 == 0) {
-							v295 = (v288 - v289)
+				var v252 bool
+				if (v244 < v229) {
+					var v256 bool
+					if (v245 < v237) {
+						v259 := int(v202[v245])
+						v260 := int(v202[v244])
+						v263 := (int(v80[v259]) - int(v80[v260]))
+						var v266 int
+						if (v263 == 0) {
+							v266 = (v259 - v260)
 						} else {
-							v295 = v292
+							v266 = v263
 						}
-						v285 = (v295 < 0)
+						v256 = (v266 < 0)
 					} else {
-						v285 = false
+						v256 = false
 					}
-					v281 = v285
+					v252 = v256
 				} else {
-					v281 = false
+					v252 = false
 				}
-				if v281 {
-					v275[(v273 + (v274 - v258))] = uint16(int(v231[v274]))
-					v274 = (v274 + 1)
+				if v252 {
+					v246[(v244 + (v245 - v229))] = uint16(int(v202[v245]))
+					v245 = (v245 + 1)
 					continue
 				}
-				if (v273 < v258) {
-					v275[(v273 + (v274 - v258))] = uint16(int(v231[v273]))
-					v273 = (v273 + 1)
+				if (v244 < v229) {
+					v246[(v244 + (v245 - v229))] = uint16(int(v202[v244]))
+					v244 = (v244 + 1)
 					continue
 				}
-				if (v274 < v266) {
-					v275[v274] = uint16(int(v231[v274]))
-					v274 = (v274 + 1)
+				if (v245 < v237) {
+					v246[v245] = uint16(int(v202[v245]))
+					v245 = (v245 + 1)
 					continue
 				}
 				break
 			}
-			v246, v247 = v266, v275
+			v217, v218 = v237, v246
 			continue
 		}
-		var v339 int
-		if (v230 < (v76 - v230)) {
-			v339 = (2 * v230)
+		var v310 int
+		if (v201 < (v76 - v201)) {
+			v310 = (2 * v201)
 		} else {
-			v339 = v76
+			v310 = v76
 		}
-		v230, v231, v232 = v339, v247, v231
+		v201, v202, v203 = v310, v218, v202
 		continue
 	}
-	v348 := make([]uint16, 1000)
-	var v351 int = 0
-	v352 := v348
-	for ; ; v351 = (v351 + 1) {
-		if (v351 >= 1000) {
+	v319 := make([]uint16, 1000)
+	var v322 int = 0
+	v323 := v319
+	for ; ; v322 = (v322 + 1) {
+		if (v322 >= 1000) {
 			break
 		}
-		v352[v351] = uint16(0)
+		v323[v322] = uint16(0)
 		continue
 	}
-	v361 := make([]int, v56)
+	v332 := make([]int, v56)
+	var v335 int = 0
+	v336 := v332
+	for ; ; v335 = (v335 + 1) {
+		if (v335 >= v56) {
+			break
+		}
+		v336[v335] = 0
+		continue
+	}
+	v352 := ([]byte(nil))
+	var v356 int = 0
+	var v357 int = 0
+	var v358 int = v76
+	var v359 int = -1
+	v361 := v83
+	v362 := v171
+	v363 := v323
 	var v364 int = 0
-	v365 := v361
-	for ; ; v364 = (v364 + 1) {
-		if (v364 >= v56) {
-			break
-		}
-		v365[v364] = 0
-		continue
-	}
-	v381 := ([]byte(nil))
-	var v385 int = 0
-	var v386 int = 0
-	var v387 int = v76
-	var v388 int = -1
-	v390 := v83
-	v391 := v200
-	v392 := v352
-	var v393 int = 0
-	v394 := v365
-	var v395 int = 0
-	var v382 string
+	v365 := v336
+	var v366 int = 0
+	var v353 string
 	for {
-		if ((v388 >= 0) && (v388 < 4000)) {
-			v413 := int(v86[v388])
-			var v430 []int
-			var v431 []uint16
-			var v432 int
-			if ((v413 >= 1000) || ((v390[v413] <= 0) || (v393 >= 1000))) {
+		if ((v359 >= 0) && (v359 < 4000)) {
+			v384 := int(v86[v359])
+			var v401 []int
+			var v402 []uint16
+			var v403 int
+			if ((v384 >= 1000) || ((v361[v384] <= 0) || (v364 >= 1000))) {
 				panic("sched: a job is ready twice")
 			} else {
-				v390[v413] = (v390[v413] - 1)
-				if (v390[v413] == 0) {
-					v392[v393] = uint16(v413)
-					var v448 int = v393
-					v449 := v392
+				v361[v384] = (v361[v384] - 1)
+				if (v361[v384] == 0) {
+					v363[v364] = uint16(v384)
+					var v419 int = v364
+					v420 := v363
 					for {
-						var v455 bool
-						if (v448 > 0) {
-							v457 := int(v449[v448])
-							v462 := int(v449[((v448 - 1) >> 1)])
-							v465 := (int(v81[v457]) - int(v81[v462]))
-							var v468 int
-							if (v465 == 0) {
-								v472 := (int(v80[v457]) - int(v80[v462]))
-								var v475 int
-								if (v472 == 0) {
-									v475 = (v457 - v462)
+						var v426 bool
+						if (v419 > 0) {
+							v428 := int(v420[v419])
+							v433 := int(v420[((v419 - 1) >> 1)])
+							v436 := (int(v81[v428]) - int(v81[v433]))
+							var v439 int
+							if (v436 == 0) {
+								v443 := (int(v80[v428]) - int(v80[v433]))
+								var v446 int
+								if (v443 == 0) {
+									v446 = (v428 - v433)
 								} else {
-									v475 = v472
+									v446 = v443
 								}
-								v468 = v475
+								v439 = v446
 							} else {
-								v468 = v465
+								v439 = v436
 							}
-							v455 = (v468 < 0)
+							v426 = (v439 < 0)
 						} else {
-							v455 = false
+							v426 = false
 						}
-						if v455 {
-							v488 := ((v448 - 1) >> 1)
-							v490 := int(v449[v488])
-							v449[v488] = uint16(int(v449[v448]))
-							v449[v448] = uint16(v490)
-							v448 = ((v448 - 1) >> 1)
+						if v426 {
+							v419, v420 = ((v419 - 1) >> 1), (GenHeapSwap_U005BintU00200U0020999U005D(v420, ((v419 - 1) >> 1), v419, (v364 + 1)))
 							continue
 						}
 						break
 					}
-					v430, v431, v432 = v390, v449, (v393 + 1)
+					v401, v402, v403 = v361, v420, (v364 + 1)
 				} else {
-					v430, v431, v432 = v390, v392, v393
+					v401, v402, v403 = v361, v363, v364
 				}
 			}
-			v388, v390, v392, v393 = int(v85[v388]), v430, v431, v432
+			v359, v361, v363, v364 = int(v85[v359]), v401, v402, v403
 			continue
 		}
-		if (v387 <= 0) {
-			v508 := (unsafe.String(unsafe.SliceData(v381), len(v381)))
-			v382 = v508
+		if (v358 <= 0) {
+			v480 := (unsafe.String(unsafe.SliceData(v352), len(v352)))
+			v353 = v480
 			break
 		}
-		v512 := ((v395 > 0) && ((v394[0] / 1000) <= v385))
-		if v512 {
-			v523 := v394[0]
-			v525 := (v395 - 1)
-			v527 := v394[0]
-			v394[0] = v394[v525]
-			v394[v525] = v527
-			v533 := (v395 - 1)
-			var v536 []int
-			if (v533 > 0) {
-				var v540 int = 0
-				v541 := v394
+		v484 := ((v366 > 0) && ((v365[0] / 1000) <= v356))
+		if v484 {
+			v495 := v365[0]
+			v499 := (GenHeapSwap_U005BintU00200U00204398046511103999U005D(v365, 0, (v366 - 1), v366))
+			v504 := (v366 - 1)
+			var v507 []int
+			if (v504 > 0) {
+				var v511 int = 0
+				v512 := v499
 				for {
-					if (((2 * v540) + 1) < v533) {
-						v555 := ((2 * v540) + 1)
-						var v571 int
-						if (((v555 + 1) < v533) && (v541[(v555 + 1)] < v541[v555])) {
-							v571 = (v555 + 1)
+					if (((2 * v511) + 1) < v504) {
+						v526 := ((2 * v511) + 1)
+						var v542 int
+						if (((v526 + 1) < v504) && (v512[(v526 + 1)] < v512[v526])) {
+							v542 = (v526 + 1)
 						} else {
-							v571 = v555
+							v542 = v526
 						}
-						if (v541[v571] < v541[v540]) {
-							v580 := v541[v540]
-							v541[v540] = v541[v571]
-							v541[v571] = v580
-							v540 = v571
+						if (v512[v542] < v512[v511]) {
+							v511, v512 = v542, (GenHeapSwap_U005BintU00200U00204398046511103999U005D(v512, v511, v542, v504))
 							continue
 						}
 						break
 					}
 					break
 				}
-				v536 = v541
+				v507 = v512
 			} else {
-				v536 = v394
+				v507 = v499
 			}
-			v387, v388, v394, v395 = (v387 - 1), int(v84[(v523 % 1000)]), v536, v533
+			v358, v359, v365, v366 = (v358 - 1), int(v84[(v495 % 1000)]), v507, v504
 			continue
 		}
-		if ((v386 < len(v231)) && (int(v80[int(v231[v386])]) <= v385)) {
-			v605 := int(v231[v386])
-			var v622 []int
-			var v623 []uint16
-			var v624 int
-			if ((v605 >= 1000) || ((v390[v605] <= 0) || (v393 >= 1000))) {
+		if ((v357 < len(v202)) && (int(v80[int(v202[v357])]) <= v356)) {
+			v576 := int(v202[v357])
+			var v593 []int
+			var v594 []uint16
+			var v595 int
+			if ((v576 >= 1000) || ((v361[v576] <= 0) || (v364 >= 1000))) {
 				panic("sched: a job is ready twice")
 			} else {
-				v390[v605] = (v390[v605] - 1)
-				if (v390[v605] == 0) {
-					v392[v393] = uint16(v605)
-					var v640 int = v393
-					v641 := v392
+				v361[v576] = (v361[v576] - 1)
+				if (v361[v576] == 0) {
+					v363[v364] = uint16(v576)
+					var v611 int = v364
+					v612 := v363
 					for {
-						var v647 bool
-						if (v640 > 0) {
-							v649 := int(v641[v640])
-							v654 := int(v641[((v640 - 1) >> 1)])
-							v657 := (int(v81[v649]) - int(v81[v654]))
-							var v660 int
-							if (v657 == 0) {
-								v664 := (int(v80[v649]) - int(v80[v654]))
-								var v667 int
-								if (v664 == 0) {
-									v667 = (v649 - v654)
+						var v618 bool
+						if (v611 > 0) {
+							v620 := int(v612[v611])
+							v625 := int(v612[((v611 - 1) >> 1)])
+							v628 := (int(v81[v620]) - int(v81[v625]))
+							var v631 int
+							if (v628 == 0) {
+								v635 := (int(v80[v620]) - int(v80[v625]))
+								var v638 int
+								if (v635 == 0) {
+									v638 = (v620 - v625)
 								} else {
-									v667 = v664
+									v638 = v635
 								}
-								v660 = v667
+								v631 = v638
 							} else {
-								v660 = v657
+								v631 = v628
 							}
-							v647 = (v660 < 0)
+							v618 = (v631 < 0)
 						} else {
-							v647 = false
+							v618 = false
 						}
-						if v647 {
-							v680 := ((v640 - 1) >> 1)
-							v682 := int(v641[v680])
-							v641[v680] = uint16(int(v641[v640]))
-							v641[v640] = uint16(v682)
-							v640 = ((v640 - 1) >> 1)
+						if v618 {
+							v611, v612 = ((v611 - 1) >> 1), (GenHeapSwap_U005BintU00200U0020999U005D(v612, ((v611 - 1) >> 1), v611, (v364 + 1)))
 							continue
 						}
 						break
 					}
-					v622, v623, v624 = v390, v641, (v393 + 1)
+					v593, v594, v595 = v361, v612, (v364 + 1)
 				} else {
-					v622, v623, v624 = v390, v392, v393
+					v593, v594, v595 = v361, v363, v364
 				}
 			}
-			v386, v390, v392, v393 = (v386 + 1), v622, v623, v624
+			v357, v361, v363, v364 = (v357 + 1), v593, v594, v595
 			continue
 		}
-		if ((v393 > 0) && (v395 < v56)) {
-			v709 := int(v392[0])
-			v711 := (v393 - 1)
-			v713 := int(v392[0])
-			v392[0] = uint16(int(v392[v711]))
-			v392[v711] = uint16(v713)
-			v719 := (v393 - 1)
-			var v722 []uint16
-			if (v719 > 0) {
-				var v726 int = 0
-				v727 := v392
+		if ((v364 > 0) && (v366 < v56)) {
+			v681 := int(v363[0])
+			v685 := (GenHeapSwap_U005BintU00200U0020999U005D(v363, 0, (v364 - 1), v364))
+			v690 := (v364 - 1)
+			var v693 []uint16
+			if (v690 > 0) {
+				var v697 int = 0
+				v698 := v685
 				for {
-					if (((2 * v726) + 1) < v719) {
-						v741 := ((2 * v726) + 1)
-						var v745 bool
-						if ((v741 + 1) < v719) {
-							v750 := int(v727[(v741 + 1)])
-							v751 := int(v727[v741])
-							v754 := (int(v81[v750]) - int(v81[v751]))
-							var v757 int
-							if (v754 == 0) {
-								v761 := (int(v80[v750]) - int(v80[v751]))
-								var v764 int
-								if (v761 == 0) {
-									v764 = (v750 - v751)
+					if (((2 * v697) + 1) < v690) {
+						v712 := ((2 * v697) + 1)
+						var v716 bool
+						if ((v712 + 1) < v690) {
+							v721 := int(v698[(v712 + 1)])
+							v722 := int(v698[v712])
+							v725 := (int(v81[v721]) - int(v81[v722]))
+							var v728 int
+							if (v725 == 0) {
+								v732 := (int(v80[v721]) - int(v80[v722]))
+								var v735 int
+								if (v732 == 0) {
+									v735 = (v721 - v722)
 								} else {
-									v764 = v761
+									v735 = v732
 								}
-								v757 = v764
+								v728 = v735
 							} else {
-								v757 = v754
+								v728 = v725
 							}
-							v745 = (v757 < 0)
+							v716 = (v728 < 0)
 						} else {
-							v745 = false
+							v716 = false
 						}
-						var v774 int
-						if v745 {
-							v774 = (v741 + 1)
+						var v745 int
+						if v716 {
+							v745 = (v712 + 1)
 						} else {
-							v774 = v741
+							v745 = v712
 						}
-						v779 := int(v727[v774])
-						v780 := int(v727[v726])
-						v783 := (int(v81[v779]) - int(v81[v780]))
-						var v786 int
-						if (v783 == 0) {
-							v790 := (int(v80[v779]) - int(v80[v780]))
-							var v793 int
-							if (v790 == 0) {
-								v793 = (v779 - v780)
+						v750 := int(v698[v745])
+						v751 := int(v698[v697])
+						v754 := (int(v81[v750]) - int(v81[v751]))
+						var v757 int
+						if (v754 == 0) {
+							v761 := (int(v80[v750]) - int(v80[v751]))
+							var v764 int
+							if (v761 == 0) {
+								v764 = (v750 - v751)
 							} else {
-								v793 = v790
+								v764 = v761
 							}
-							v786 = v793
+							v757 = v764
 						} else {
-							v786 = v783
+							v757 = v754
 						}
-						if (v786 < 0) {
-							v801 := int(v727[v726])
-							v727[v726] = uint16(int(v727[v774]))
-							v727[v774] = uint16(v801)
-							v726 = v774
+						if (v757 < 0) {
+							v697, v698 = v745, (GenHeapSwap_U005BintU00200U0020999U005D(v698, v697, v745, v690))
 							continue
 						}
 						break
 					}
 					break
 				}
-				v722 = v727
+				v693 = v698
 			} else {
-				v722 = v392
+				v693 = v685
 			}
-			v810 := (v385 + int(v82[v709]))
-			var v813 []int
-			if (v385 >= int(v80[v709])) {
-				v391[v709] = (v385 - int(v80[v709]))
-				v813 = v391
+			v781 := (v356 + int(v82[v681]))
+			var v784 []int
+			if (v356 >= int(v80[v681])) {
+				v362[v681] = (v356 - int(v80[v681]))
+				v784 = v362
 			} else {
-				v813 = v391
+				v784 = v362
 			}
-			var v823 []int
-			var v824 int
-			if (v810 < 4398046511104) {
-				v394[v395] = ((v810 * 1000) + v709)
-				var v832 int = v395
-				v833 := v394
+			var v794 []int
+			var v795 int
+			if (v781 < 4398046511104) {
+				v365[v366] = ((v781 * 1000) + v681)
+				var v803 int = v366
+				v804 := v365
 				for {
-					if ((v832 > 0) && (v833[v832] < v833[((v832 - 1) >> 1)])) {
-						v855 := ((v832 - 1) >> 1)
-						v857 := v833[v855]
-						v833[v855] = v833[v832]
-						v833[v832] = v857
-						v832 = ((v832 - 1) >> 1)
+					if ((v803 > 0) && (v804[v803] < v804[((v803 - 1) >> 1)])) {
+						v803, v804 = ((v803 - 1) >> 1), (GenHeapSwap_U005BintU00200U00204398046511103999U005D(v804, ((v803 - 1) >> 1), v803, (v366 + 1)))
 						continue
 					}
 					break
 				}
-				v823, v824 = v833, (v395 + 1)
+				v794, v795 = v804, (v366 + 1)
 			} else {
 				panic("sched: the jobs end too late to count")
 			}
-			v381 = append(v381, (GenSchedName(v0, v78[v709], v79[v709]))...)
-			v381 = append(v381, " "...)
-			v381 = append(v381, (strconv.Itoa(v385))...)
-			v381 = append(v381, " to "...)
-			v381 = append(v381, (strconv.Itoa(v810))...)
-			v381 = append(v381, "\n"...)
-			v391, v392, v393, v394, v395 = v813, v722, v719, v823, v824
+			v352 = append(v352, (GenSchedName(v0, v78[v681], v79[v681]))...)
+			v352 = append(v352, " "...)
+			v352 = append(v352, (strconv.Itoa(v356))...)
+			v352 = append(v352, " to "...)
+			v352 = append(v352, (strconv.Itoa(v781))...)
+			v352 = append(v352, "\n"...)
+			v362, v363, v364, v365, v366 = v784, v693, v690, v794, v795
 			continue
 		}
-		var v886 int
-		if (v395 > 0) {
-			v886 = (v394[0] / 1000)
+		var v858 int
+		if (v366 > 0) {
+			v858 = (v365[0] / 1000)
 		} else {
-			v886 = 4398046511104
+			v858 = 4398046511104
 		}
-		var v905 int
-		if ((v386 < len(v231)) && (int(v80[int(v231[v386])]) < v886)) {
-			v905 = int(v80[int(v231[v386])])
+		var v877 int
+		if ((v357 < len(v202)) && (int(v80[int(v202[v357])]) < v858)) {
+			v877 = int(v80[int(v202[v357])])
 		} else {
-			v905 = v886
+			v877 = v858
 		}
-		if (v905 < 4398046511104) {
-			v385 = v905
+		if (v877 < 4398046511104) {
+			v356 = v877
 			continue
 		}
 		panic("sched: a job that cannot start")
 	}
-	var v921 int = 0
-	var v922 int = 0
-	var v923 int = 0
-	for ; ; v921 = (v921 + 1) {
-		if ((v921 < v76) && (v921 < 1000)) {
-			var v943 int
-			if (v391[v921] > v923) {
-				v943 = v391[v921]
+	var v893 int = 0
+	var v894 int = 0
+	var v895 int = 0
+	for ; ; v893 = (v893 + 1) {
+		if ((v893 < v76) && (v893 < 1000)) {
+			var v915 int
+			if (v362[v893] > v895) {
+				v915 = v362[v893]
 			} else {
-				v943 = v923
+				v915 = v895
 			}
-			v922, v923 = (v922 + v391[v921]), v943
+			v894, v895 = (v894 + v362[v893]), v915
 			continue
 		}
 		break
 	}
-	return (((((((v382 + "all done at ") + (strconv.Itoa(v385))) + ", waited ") + (strconv.Itoa(v922))) + " in all and ") + (strconv.Itoa(v923))) + " at most\n")
+	return (((((((v353 + "all done at ") + (strconv.Itoa(v356))) + ", waited ") + (strconv.Itoa(v894))) + " in all and ") + (strconv.Itoa(v895))) + " at most\n")
 }
 
 func GenSchedSame(v0 []byte, v1 int, v2 int, v3 int) bool {

@@ -229,9 +229,9 @@ func GenAsked(v0 string, v1 int, v2 []string) int {
 	return 0
 }
 
-func GenAsked2(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []string, v6 []string) int {
+func GenAsked3(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []string, v6 []string) int {
 	if (len(v6) == 2) {
-		GenShowAll2(v1, v2, v3, v4, v5)
+		GenShowAll4(v1, v2, v3, v4, v5)
 	} else {
 		if ((len(v6) >= 4) && (((v6[2] == "add")) && (v1 < 1000000))) {
 			v47 := (GenWords(v6, 3))
@@ -300,7 +300,7 @@ func GenAsked2(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []stri
 				} else {
 					v152, v153, v154, v155 = v1, 0, "", v47
 				}
-				e149 = (GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D2(v152, v153, v154, v155))
+				e149 = (GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D4(v152, v153, v154, v155))
 				v149[v150] = e149
 			}
 			v175 := []string{v101, ((v108 + ":") + (("[" + (GenNextJsonJoined(v149))) + "]"))}
@@ -373,11 +373,11 @@ func GenAsked2(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []stri
 					v300 := (os.Stderr)
 					fmt.Fprintln(v300, "a task is said by its number")
 				} else {
-					v307h, v308h, v309, v310, v311, v312 := GenMoved3(v1, v2, v3, v4, v5, v293, v294)
+					v307h, v308h, v309, v310, v311, v312 := GenMoved6(v1, v2, v3, v4, v5, v293, v294)
 					v307 := int(v307h)
 					v308 := int(v308h)
 					if (v307 == 0) {
-						GenKeep(v0, v308, v309, v310, v311, v312)
+						GenKeep2(v0, v308, v309, v310, v311, v312)
 					} else {
 						v333 := (os.Stderr)
 						fmt.Fprintln(v333, ("there is no task " + (strconv.Itoa(v293))))
@@ -394,11 +394,11 @@ func GenAsked2(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []stri
 						v364 := (os.Stderr)
 						fmt.Fprintln(v364, "a task is said by its number")
 					} else {
-						v371h, v372h, v373, v374, v375, v376 := GenMoved4(v1, v2, v3, v4, v5, v356, v358)
+						v371h, v372h, v373, v374, v375, v376 := GenMoved5(v1, v2, v3, v4, v5, v356, v358)
 						v371 := int(v371h)
 						v372 := int(v372h)
 						if (v371 == 0) {
-							GenKeep(v0, v372, v373, v374, v375, v376)
+							GenKeep2(v0, v372, v373, v374, v375, v376)
 						} else {
 							v397 := (os.Stderr)
 							fmt.Fprintln(v397, ("there is no task " + (strconv.Itoa(v356))))
@@ -627,6 +627,208 @@ func GenFilesWrite(v0 string, v1 []byte) (int, int, error) {
 	return 1, 5, nil
 }
 
+func GenGrammarParse(v0 int, v1 []byte) (int, int, []uint32) {
+	_ = v0
+	v12 := ((4 * len(v1)) + 64)
+	v14 := make([]int16, 1024)
+	v16 := make([]int32, 1024)
+	v18 := make([]uint32, 1024)
+	v21 := make([]uint32, (2 * v12))
+	var v30 int = 0
+	var v31 int = 0
+	var v32 int = 0
+	var v33 int = 0
+	var v34 int = 0
+	v35 := v14
+	v36 := v16
+	v37 := v18
+	v38 := v21
+	var v27 int
+	loop1:
+	for {
+		if (v34 == 1) {
+			var v52 int = v32
+			for {
+				if ((v52 > 0) && (int(v36[(v52 - 1)]) < 0)) {
+					v52 = (v52 - 1)
+					continue
+				}
+				break
+			}
+			if (v52 <= 0) {
+				v27 = 0
+				break
+			}
+			v30, v31, v32, v33, v34 = int(v35[(v52 - 1)]), int(v36[(v52 - 1)]), (v52 - 1), int(v37[(v52 - 1)]), 0
+			continue
+		}
+		if ((v30 < 0) || (v30 >= 156)) {
+			v27 = 0
+			break
+		}
+		if ((v32 >= 1024) || (v33 >= v12)) {
+			v27 = 0
+			break
+		}
+		v111 := oroGentbl8ee2f48a3df0c71e___byte[:]
+		v112 := oroGentbl159833c1e3ec99a0___byte[:]
+		v113 := oroGentbl7071e52cb18147dc___byte[:]
+		v114 := oroGentbl86e22dcfa69bacfa___int8[:]
+		v115 := int(v111[v30])
+		v116 := int(v112[v30])
+		v117 := int(v113[v30])
+		v118 := int(v114[v30])
+		switch v115 {
+		case 0:
+			if ((v31 < len(v1)) && (int(v1[v31]) == v116)) {
+				v30, v31, v34 = (v30 + 1), (v31 + 1), 0
+				continue
+			}
+			v34 = 1
+			continue
+		case 1:
+			var v146 bool
+			if (v31 < len(v1)) {
+				v153 := oroGentbl64dd196004ebd694___byte[:]
+				v146 = (int(v153[((v117 * 256) + int(v1[v31]))]) == 1)
+			} else {
+				v146 = false
+			}
+			if v146 {
+				v30, v31, v34 = (v30 + 1), (v31 + 1), 0
+				continue
+			}
+			v34 = 1
+			continue
+		case 2:
+			var v173 int = v31
+			for ; ; v173 = (v173 + 1) {
+				var v176 bool
+				if (v173 < len(v1)) {
+					v183 := oroGentbl64dd196004ebd694___byte[:]
+					v176 = (int(v183[((v117 * 256) + int(v1[v173]))]) == 1)
+				} else {
+					v176 = false
+				}
+				if v176 {
+					continue
+				}
+				break
+			}
+			v30, v31, v34 = (v30 + 1), v173, 0
+			continue
+		case 3:
+			if (v31 < len(v1)) {
+				v30, v31, v34 = (v30 + 1), (v31 + 1), 0
+				continue
+			}
+			v34 = 1
+			continue
+		case 4:
+			var v219 int
+			if (v30 < 156) {
+				v221 := oroGentbl5aed3d3300e4a04b___byte[:]
+				v219 = int(v221[v30])
+			} else {
+				v219 = 0
+			}
+			var v227 bool
+			if (v219 > 0) {
+				var v231 bool
+				if (v31 >= len(v1)) {
+					v231 = true
+				} else {
+					v243 := oroGentbl9737f95801e73a1d___byte[:]
+					v231 = (int(v243[(((v219 - 1) * 256) + int(v1[v31]))]) == 0)
+				}
+				v227 = v231
+			} else {
+				v227 = false
+			}
+			if v227 {
+				v30, v34 = (v30 + v118), 0
+				continue
+			}
+			v35[v32] = int16((v30 + v118))
+			v36[v32] = int32(v31)
+			v37[v32] = uint32(v33)
+			v30, v32, v34 = (v30 + 1), (v32 + 1), 0
+			continue
+		case 5:
+			var v268 int
+			if (v32 > 0) {
+				v268 = (v32 - 1)
+			} else {
+				v268 = 0
+			}
+			v30, v32, v34 = (v30 + v118), v268, 0
+			continue
+		case 10:
+			var v281 int
+			if (v32 > 0) {
+				v281 = (v32 - 1)
+			} else {
+				v281 = 0
+			}
+			v32, v34 = v281, 1
+			continue
+		case 11:
+			v34 = 1
+			continue
+		case 6:
+			v35[v32] = int16((v30 + 1))
+			v36[v32] = int32((-1 - v116))
+			v37[v32] = uint32(v33)
+			v304 := oroGentbl14eede8227f3f1c6___byte[:]
+			v30, v32, v34 = int(v304[v116]), (v32 + 1), 0
+			continue
+		case 7:
+			if (v32 > 0) {
+				v30, v32, v34 = int(v35[(v32 - 1)]), (v32 - 1), 0
+				continue
+			}
+			v27 = 0
+			break loop1
+		case 8:
+			v38[(2 * v33)] = uint32((2 * v116))
+			v38[((2 * v33) + 1)] = uint32(v31)
+			v30, v33, v34 = (v30 + 1), (v33 + 1), 0
+			continue
+		case 9:
+			v38[(2 * v33)] = uint32(((2 * v116) + 1))
+			v38[((2 * v33) + 1)] = uint32(v31)
+			v30, v33, v34 = (v30 + 1), (v33 + 1), 0
+			continue
+		case 12:
+			var v370 int
+			if (v31 == len(v1)) {
+				v370 = 1
+			} else {
+				v370 = 0
+			}
+			v27 = v370
+			break loop1
+		case 13:
+			if ((v31 < len(v1)) && (int(v1[v31]) == v116)) {
+				v30, v31, v34 = (v30 + 1), (v31 + 1), 0
+				continue
+			}
+			v34 = 1
+			continue
+		default:
+			var v412 int
+			if ((v32 > 0) && ((-1 - int(v36[(v32 - 1)])) > v116)) {
+				v412 = (v30 + 1)
+			} else {
+				v412 = (v30 + 2)
+			}
+			v30, v34 = v412, 0
+			continue
+		}
+	}
+	return v27, v33, v38
+}
+
 func GenIntNatural(v0 []byte, v1 int, v2 int) (int, int) {
 	if (v1 >= v2) {
 		return 1, 0
@@ -738,9 +940,9 @@ func GenIntReadIn2(v0 []byte, v1 int, v2 int) (int, int) {
 	return 0, v44
 }
 
-func GenKeep(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []string) int {
+func GenKeep2(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []string) int {
 	v19 := (v0 + ".new")
-	v24h, v25h, v26 := GenFilesWrite(v19, ([]byte(((GenNextJsonText_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v2, v3, v4, v5)) + "\n"))))
+	v24h, v25h, v26 := GenFilesWrite(v19, ([]byte(((GenNextJsonText_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D2(v1, v2, v3, v4, v5)) + "\n"))))
 	v24 := int(v24h)
 	v25 := int(v25h)
 	if (v24 == 1) {
@@ -754,7 +956,7 @@ func GenKeep(v0 string, v1 int, v2 []uint32, v3 []byte, v4 []string, v5 []string
 			v43 := (os.Stderr)
 			fmt.Fprintln(v43, (GenFilesSaid(v37, v38)))
 		} else {
-			GenShowAll2(v1, v2, v3, v4, v5)
+			GenShowAll4(v1, v2, v3, v4, v5)
 		}
 	}
 	return 0
@@ -789,7 +991,7 @@ func GenMain() {
 					v51 := int(v51h)
 					v52 := int(v52h)
 					if (v51 == 0) {
-						GenAsked2(v2[1], v52, v53, v54, v55, v56, v2)
+						GenAsked3(v2[1], v52, v53, v54, v55, v56, v2)
 					} else {
 						v80 := (os.Stderr)
 						fmt.Fprintln(v80, (v2[1] + " is no list of tasks, and is left as it is"))
@@ -804,7 +1006,7 @@ func GenMain() {
 	return 
 }
 
-func GenMoved3(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int, v6 string) (int, int, []uint32, []byte, []string, []string) {
+func GenMoved5(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int, v6 string) (int, int, []uint32, []byte, []string, []string) {
 	var v21 int = 0
 	var v20 int
 	for ; ; v21 = (v21 + 1) {
@@ -845,7 +1047,7 @@ func GenMoved3(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int,
 			}
 			var v76 int
 			if (v68 == v20) {
-				v76 = 2
+				v76 = 1
 			} else {
 				v76 = int(v2[v68])
 			}
@@ -889,7 +1091,7 @@ func GenMoved3(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int,
 	return 1, 0, nil, nil, nil, nil
 }
 
-func GenMoved4(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int, v6 string) (int, int, []uint32, []byte, []string, []string) {
+func GenMoved6(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int, v6 string) (int, int, []uint32, []byte, []string, []string) {
 	var v21 int = 0
 	var v20 int
 	for ; ; v21 = (v21 + 1) {
@@ -930,7 +1132,7 @@ func GenMoved4(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string, v5 int,
 			}
 			var v76 int
 			if (v68 == v20) {
-				v76 = 1
+				v76 = 2
 			} else {
 				v76 = int(v2[v68])
 			}
@@ -1341,6 +1543,23 @@ func GenNextJsonPart4(v0 int, v1 int) string {
 	return "\uFFFD"
 }
 
+func GenNextJsonPlaces(v0 []uint32, v1 []uint32, v2 []uint32, v3 []uint32, v4 int) []uint32 {
+	v17 := int(GenNextJsonCount(v0, v1, v2, v3, v4))
+	v18 := make([]uint32, v17)
+	var v23 int = 0
+	var v24 int = (v4 + 1)
+	v25 := v18
+	for ; ; v23 = (v23 + 1) {
+		if ((v23 >= v17) || (v24 >= len(v0))) {
+			break
+		}
+		v25[v23] = uint32(v24)
+		v24 = int(GenNextJsonAfter(v0, v1, v2, v3, v24))
+		continue
+	}
+	return v25
+}
+
 func GenNextJsonQuoted3(v0 string) string {
 	v1 := ([]byte(v0))
 	v5 := ([]byte(nil))
@@ -1372,314 +1591,17 @@ func GenNextJsonRead_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU00
 	if (len(v1) >= 16777216) {
 		return 1, 0, nil, nil, nil, nil
 	}
-	v19 := ((4 * len(v1)) + 64)
-	v21 := make([]int16, 1024)
-	v23 := make([]int32, 1024)
-	v25 := make([]uint32, 1024)
-	v28 := make([]uint32, (2 * v19))
-	var v37 int = 0
-	var v38 int = 0
-	var v39 int = 0
-	var v40 int = 0
-	var v41 int = 0
-	v42 := v21
-	v43 := v23
-	v44 := v25
-	v45 := v28
-	var v34 int
-	loop1:
-	for {
-		if (v41 == 1) {
-			var v59 int = v39
-			for {
-				if ((v59 > 0) && (int(v43[(v59 - 1)]) < 0)) {
-					v59 = (v59 - 1)
-					continue
-				}
-				break
-			}
-			if (v59 <= 0) {
-				v34 = 0
-				break
-			}
-			v37, v38, v39, v40, v41 = int(v42[(v59 - 1)]), int(v43[(v59 - 1)]), (v59 - 1), int(v44[(v59 - 1)]), 0
-			continue
-		}
-		if ((v37 < 0) || (v37 >= 156)) {
-			v34 = 0
-			break
-		}
-		if ((v39 >= 1024) || (v40 >= v19)) {
-			v34 = 0
-			break
-		}
-		v118 := oroGentbl8ee2f48a3df0c71e___byte[:]
-		v119 := oroGentbl159833c1e3ec99a0___byte[:]
-		v120 := oroGentbl7071e52cb18147dc___byte[:]
-		v121 := oroGentbl86e22dcfa69bacfa___int8[:]
-		v122 := int(v118[v37])
-		v123 := int(v119[v37])
-		v124 := int(v120[v37])
-		v125 := int(v121[v37])
-		switch v122 {
-		case 0:
-			if ((v38 < len(v1)) && (int(v1[v38]) == v123)) {
-				v37, v38, v41 = (v37 + 1), (v38 + 1), 0
-				continue
-			}
-			v41 = 1
-			continue
-		case 1:
-			var v153 bool
-			if (v38 < len(v1)) {
-				v160 := oroGentbl64dd196004ebd694___byte[:]
-				v153 = (int(v160[((v124 * 256) + int(v1[v38]))]) == 1)
-			} else {
-				v153 = false
-			}
-			if v153 {
-				v37, v38, v41 = (v37 + 1), (v38 + 1), 0
-				continue
-			}
-			v41 = 1
-			continue
-		case 2:
-			var v180 int = v38
-			for ; ; v180 = (v180 + 1) {
-				var v183 bool
-				if (v180 < len(v1)) {
-					v190 := oroGentbl64dd196004ebd694___byte[:]
-					v183 = (int(v190[((v124 * 256) + int(v1[v180]))]) == 1)
-				} else {
-					v183 = false
-				}
-				if v183 {
-					continue
-				}
-				break
-			}
-			v37, v38, v41 = (v37 + 1), v180, 0
-			continue
-		case 3:
-			if (v38 < len(v1)) {
-				v37, v38, v41 = (v37 + 1), (v38 + 1), 0
-				continue
-			}
-			v41 = 1
-			continue
-		case 4:
-			var v226 int
-			if (v37 < 156) {
-				v228 := oroGentbl5aed3d3300e4a04b___byte[:]
-				v226 = int(v228[v37])
-			} else {
-				v226 = 0
-			}
-			var v234 bool
-			if (v226 > 0) {
-				var v238 bool
-				if (v38 >= len(v1)) {
-					v238 = true
-				} else {
-					v250 := oroGentbl9737f95801e73a1d___byte[:]
-					v238 = (int(v250[(((v226 - 1) * 256) + int(v1[v38]))]) == 0)
-				}
-				v234 = v238
-			} else {
-				v234 = false
-			}
-			if v234 {
-				v37, v41 = (v37 + v125), 0
-				continue
-			}
-			v42[v39] = int16((v37 + v125))
-			v43[v39] = int32(v38)
-			v44[v39] = uint32(v40)
-			v37, v39, v41 = (v37 + 1), (v39 + 1), 0
-			continue
-		case 5:
-			var v275 int
-			if (v39 > 0) {
-				v275 = (v39 - 1)
-			} else {
-				v275 = 0
-			}
-			v37, v39, v41 = (v37 + v125), v275, 0
-			continue
-		case 10:
-			var v288 int
-			if (v39 > 0) {
-				v288 = (v39 - 1)
-			} else {
-				v288 = 0
-			}
-			v39, v41 = v288, 1
-			continue
-		case 11:
-			v41 = 1
-			continue
-		case 6:
-			v42[v39] = int16((v37 + 1))
-			v43[v39] = int32((-1 - v123))
-			v44[v39] = uint32(v40)
-			v311 := oroGentbl14eede8227f3f1c6___byte[:]
-			v37, v39, v41 = int(v311[v123]), (v39 + 1), 0
-			continue
-		case 7:
-			if (v39 > 0) {
-				v37, v39, v41 = int(v42[(v39 - 1)]), (v39 - 1), 0
-				continue
-			}
-			v34 = 0
-			break loop1
-		case 8:
-			v45[(2 * v40)] = uint32((2 * v123))
-			v45[((2 * v40) + 1)] = uint32(v38)
-			v37, v40, v41 = (v37 + 1), (v40 + 1), 0
-			continue
-		case 9:
-			v45[(2 * v40)] = uint32(((2 * v123) + 1))
-			v45[((2 * v40) + 1)] = uint32(v38)
-			v37, v40, v41 = (v37 + 1), (v40 + 1), 0
-			continue
-		case 12:
-			var v377 int
-			if (v38 == len(v1)) {
-				v377 = 1
-			} else {
-				v377 = 0
-			}
-			v34 = v377
-			break loop1
-		case 13:
-			if ((v38 < len(v1)) && (int(v1[v38]) == v123)) {
-				v37, v38, v41 = (v37 + 1), (v38 + 1), 0
-				continue
-			}
-			v41 = 1
-			continue
-		default:
-			var v419 int
-			if ((v39 > 0) && ((-1 - int(v43[(v39 - 1)])) > v123)) {
-				v419 = (v37 + 1)
-			} else {
-				v419 = (v37 + 2)
-			}
-			v37, v41 = v419, 0
-			continue
-		}
-	}
-	if (v34 == 0) {
+	v15h, v16h, v17 := GenGrammarParse(12, v1)
+	v15 := int(v15h)
+	v16 := int(v16h)
+	if (v15 == 0) {
 		return 1, 0, nil, nil, nil, nil
 	}
-	var v440 int = 0
-	var v441 int = 0
-	for ; ; v440 = (v440 + 1) {
-		if ((((2 * v440) + 1) >= len(v45)) || (v440 >= v40)) {
-			break
-		}
-		var v469 bool
-		if ((int(v45[(2 * v440)]) & 1) == 0) {
-			v475 := (int(v45[(2 * v440)]) >> 1)
-			v469 = (((3 <= v475) && (v475 <= 8)) || (v475 == 11))
-		} else {
-			v469 = false
-		}
-		if v469 {
-			v441 = (v441 + 1)
-			continue
-		}
-		continue
-	}
-	v500 := make([]uint32, v441)
-	v501 := make([]uint32, v441)
-	v502 := make([]uint32, v441)
-	v503 := make([]uint32, v441)
-	var v509 int = 0
-	v510 := v500
-	v511 := v501
-	v512 := v502
-	v513 := v503
-	for ; ; v509 = (v509 + 1) {
-		if (v509 >= v441) {
-			break
-		}
-		v510[v509] = uint32(0)
-		v511[v509] = uint32(0)
-		v512[v509] = uint32(0)
-		v513[v509] = uint32(0)
-		continue
-	}
-	v531 := make([]uint32, (v441 + 1))
-	var v539 int = 0
-	var v540 int = 0
-	var v541 int = 0
-	v542 := v510
-	v543 := v511
-	v544 := v512
-	v545 := v513
-	v546 := v531
-	for ; ; v539 = (v539 + 1) {
-		if ((((2 * v539) + 1) >= len(v45)) || (v539 >= v40)) {
-			break
-		}
-		v572 := (int(v45[(2 * v539)]) >> 1)
-		v577 := int(v45[((2 * v539) + 1)])
-		var v580 int
-		if (v577 < 0) {
-			v580 = 0
-		} else {
-			v580 = v577
-		}
-		if ((!(((3 <= v572) && (v572 <= 8)) || (v572 == 11))) || ((v540 > v441) || (v541 > v441))) {
-			continue
-		}
-		if ((int(v45[(2 * v539)]) & 1) == 0) {
-			var v631 []uint32
-			var v632 []uint32
-			var v633 []uint32
-			var v634 []uint32
-			if (v540 < v441) {
-				var v639 int
-				if (v572 < 0) {
-					v639 = 0
-				} else {
-					v639 = v572
-				}
-				v542[v540] = uint32(0)
-				v543[v540] = uint32(v580)
-				v544[v540] = uint32(v639)
-				v545[v540] = uint32(v580)
-				v631, v632, v633, v634 = v542, v543, v544, v545
-			} else {
-				v631, v632, v633, v634 = v542, v543, v544, v545
-			}
-			v546[v541] = uint32(v540)
-			v540, v541, v542, v543, v544, v545 = (v540 + 1), (v541 + 1), v631, v632, v633, v634
-			continue
-		}
-		if (v541 == 0) {
-			continue
-		}
-		v666 := int(v546[(v541 - 1)])
-		v670 := (v541 - 1)
-		if ((0 <= v666) && (v666 < v441)) {
-			v681 := int(v543[v666])
-			v682 := int(v544[v666])
-			v542[v666] = uint32(v540)
-			v543[v666] = uint32(v681)
-			v544[v666] = uint32(v682)
-			v545[v666] = uint32(v580)
-			v541 = v670
-			continue
-		}
-		v541 = v670
-		continue
-	}
-	if (GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v542, v543, v544, v545, 0)) {
-		v694h, v695, v696, v697, v698 := GenNextJsonValue_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v542, v543, v544, v545, 0)
-		v694 := int(v694h)
-		return 0, v694, v695, v696, v697, v698
+	v33, v34, v35, v36 := GenNextJsonThings(v16, v17)
+	if (GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v33, v34, v35, v36, 0)) {
+		v52h, v53, v54, v55, v56 := GenNextJsonValue_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v33, v34, v35, v36, 0)
+		v52 := int(v52h)
+		return 0, v52, v53, v54, v55, v56
 	}
 	return 1, 0, nil, nil, nil, nil
 }
@@ -1865,7 +1787,7 @@ func GenNextJsonText_U005BStateU005D(v0 int) string {
 	return (((("{" + v148) + ":") + v195) + "}")
 }
 
-func GenNextJsonText_U005BStateU005D2(v0 int, v1 string) string {
+func GenNextJsonText_U005BStateU005D4(v0 int, v1 string) string {
 	if (v0 == 0) {
 		v9 := ([]byte(nil))
 		v9 = append(v9, "\""...)
@@ -1938,12 +1860,12 @@ func GenNextJsonText_U005BStateU005D2(v0 int, v1 string) string {
 	return (((("{" + v109) + ":") + (GenNextJsonQuoted3(v1))) + "}")
 }
 
-func GenNextJsonText_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0 []uint32, v1 []byte, v2 []string, v3 []string) string {
+func GenNextJsonText_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D2(v0 []uint32, v1 []byte, v2 []string, v3 []string) string {
 	var n17 int = len(v0)
 	v17 := make([]string, n17)
 	for v18 := 0; v18 < n17; v18++ {
 		var e17 string
-		e17 = (GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D2(int(v0[v18]), int(v1[v18]), v2[v18], v3[v18]))
+		e17 = (GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D4(int(v0[v18]), int(v1[v18]), v2[v18], v3[v18]))
 		v17[v18] = e17
 	}
 	return (("[" + (GenNextJsonJoined(v17))) + "]")
@@ -2018,7 +1940,7 @@ func GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020
 	return (("{" + v106) + "}")
 }
 
-func GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D2(v0 int, v1 int, v2 string, v3 string) string {
+func GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D4(v0 int, v1 int, v2 string, v3 string) string {
 	v8 := ([]byte(nil))
 	v8 = append(v8, "\""...)
 	var v11 int = 0
@@ -2070,7 +1992,7 @@ func GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020
 		v61 = (v60 + 1)
 		continue
 	}
-	v104 := []string{v52, ((v59 + ":") + (GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D2(v1, v2, v3)))}
+	v104 := []string{v52, ((v59 + ":") + (GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D4(v1, v2, v3)))}
 	var v106 int = 0
 	var v107 string = ""
 	for {
@@ -2087,7 +2009,7 @@ func GenNextJsonText_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020
 	return (("{" + v107) + "}")
 }
 
-func GenNextJsonText_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string) string {
+func GenNextJsonText_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D2(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string) string {
 	v21 := ([]byte(nil))
 	v21 = append(v21, "\""...)
 	var v24 int = 0
@@ -2137,7 +2059,7 @@ func GenNextJsonText_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU00
 		v72 = (v71 + 1)
 		continue
 	}
-	v115 := []string{v63, ((v70 + ":") + (GenNextJsonText_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v1, v2, v3, v4)))}
+	v115 := []string{v63, ((v70 + ":") + (GenNextJsonText_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D2(v1, v2, v3, v4)))}
 	var v117 int = 0
 	var v118 string = ""
 	for {
@@ -2223,7 +2145,7 @@ func GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU002
 	return (("{" + v105) + "}")
 }
 
-func GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D2(v0 int, v1 string, v2 string) string {
+func GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D4(v0 int, v1 string, v2 string) string {
 	v7 := ([]byte(nil))
 	v7 = append(v7, "\""...)
 	var v10 int = 0
@@ -2249,7 +2171,7 @@ func GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU002
 		v11 = (v10 + 1)
 		continue
 	}
-	v51 := ((v9 + ":") + (GenNextJsonText_U005BStateU005D2(v0, v1)))
+	v51 := ((v9 + ":") + (GenNextJsonText_U005BStateU005D4(v0, v1)))
 	v56 := ([]byte(nil))
 	v56 = append(v56, "\""...)
 	var v59 int = 0
@@ -2292,6 +2214,114 @@ func GenNextJsonText_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU002
 	return (("{" + v106) + "}")
 }
 
+func GenNextJsonThings(v0 int, v1 []uint32) ([]uint32, []uint32, []uint32, []uint32) {
+	var v10 int = 0
+	var v11 int = 0
+	for ; ; v10 = (v10 + 1) {
+		if ((((2 * v10) + 1) >= len(v1)) || (v10 >= v0)) {
+			break
+		}
+		var v39 bool
+		if ((int(v1[(2 * v10)]) & 1) == 0) {
+			v45 := (int(v1[(2 * v10)]) >> 1)
+			v39 = (((3 <= v45) && (v45 <= 8)) || (v45 == 11))
+		} else {
+			v39 = false
+		}
+		if v39 {
+			v11 = (v11 + 1)
+			continue
+		}
+		continue
+	}
+	v70 := make([]uint32, v11)
+	v71 := make([]uint32, v11)
+	v72 := make([]uint32, v11)
+	v73 := make([]uint32, v11)
+	var v79 int = 0
+	v80 := v70
+	v81 := v71
+	v82 := v72
+	v83 := v73
+	for ; ; v79 = (v79 + 1) {
+		if (v79 >= v11) {
+			break
+		}
+		v80[v79] = uint32(0)
+		v81[v79] = uint32(0)
+		v82[v79] = uint32(0)
+		v83[v79] = uint32(0)
+		continue
+	}
+	v101 := make([]uint32, (v11 + 1))
+	var v109 int = 0
+	var v110 int = 0
+	var v111 int = 0
+	v112 := v80
+	v113 := v81
+	v114 := v82
+	v115 := v83
+	v116 := v101
+	for ; ; v109 = (v109 + 1) {
+		if ((((2 * v109) + 1) >= len(v1)) || (v109 >= v0)) {
+			break
+		}
+		v142 := (int(v1[(2 * v109)]) >> 1)
+		v147 := int(v1[((2 * v109) + 1)])
+		var v150 int
+		if (v147 < 0) {
+			v150 = 0
+		} else {
+			v150 = v147
+		}
+		if ((!(((3 <= v142) && (v142 <= 8)) || (v142 == 11))) || ((v110 > v11) || (v111 > v11))) {
+			continue
+		}
+		if ((int(v1[(2 * v109)]) & 1) == 0) {
+			var v201 []uint32
+			var v202 []uint32
+			var v203 []uint32
+			var v204 []uint32
+			if (v110 < v11) {
+				var v209 int
+				if (v142 < 0) {
+					v209 = 0
+				} else {
+					v209 = v142
+				}
+				v112[v110] = uint32(0)
+				v113[v110] = uint32(v150)
+				v114[v110] = uint32(v209)
+				v115[v110] = uint32(v150)
+				v201, v202, v203, v204 = v112, v113, v114, v115
+			} else {
+				v201, v202, v203, v204 = v112, v113, v114, v115
+			}
+			v116[v111] = uint32(v110)
+			v110, v111, v112, v113, v114, v115 = (v110 + 1), (v111 + 1), v201, v202, v203, v204
+			continue
+		}
+		if (v111 == 0) {
+			continue
+		}
+		v236 := int(v116[(v111 - 1)])
+		v240 := (v111 - 1)
+		if ((0 <= v236) && (v236 < v11)) {
+			v251 := int(v113[v236])
+			v252 := int(v114[v236])
+			v112[v236] = uint32(v110)
+			v113[v236] = uint32(v251)
+			v114[v236] = uint32(v252)
+			v115[v236] = uint32(v150)
+			v111 = v240
+			continue
+		}
+		v111 = v240
+		continue
+	}
+	return v112, v113, v114, v115
+}
+
 func GenNextJsonValue_U005BStateU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, string) {
 	if (GenNextJsonIs(v1, v2, v3, v4, v5, 8)) {
 		v23 := (GenNextJsonWord(v0, v1, v2, v3, v4, v5))
@@ -2326,43 +2356,31 @@ func GenNextJsonValue_U005BStateU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []
 }
 
 func GenNextJsonValue_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) ([]uint32, []byte, []string, []string) {
-	v21 := int(GenNextJsonCount(v1, v2, v3, v4, v5))
-	v22 := make([]uint32, v21)
-	var v27 int = 0
-	var v28 int = (v5 + 1)
-	v29 := v22
-	for ; ; v27 = (v27 + 1) {
-		if ((v27 >= v21) || (v28 >= len(v1))) {
+	v21 := (GenNextJsonPlaces(v1, v2, v3, v4, v5))
+	v37 := len(v21)
+	v38 := make([]uint32, v37)
+	v39 := make([]byte, v37)
+	v40 := make([]string, v37)
+	v41 := make([]string, v37)
+	var v47 int = 0
+	v48 := v38
+	v49 := v39
+	v50 := v40
+	v51 := v41
+	for ; ; v47 = (v47 + 1) {
+		if (v47 >= v37) {
 			break
 		}
-		v29[v27] = uint32(v28)
-		v28 = int(GenNextJsonAfter(v1, v2, v3, v4, v28))
+		v58h, v59h, v60, v61 := GenNextJsonValue_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, int(v21[v47]))
+		v58 := int(v58h)
+		v59 := int(v59h)
+		v48[v47] = uint32(v58)
+		v49[v47] = byte(v59)
+		v50[v47] = v60
+		v51[v47] = v61
 		continue
 	}
-	v50 := len(v29)
-	v51 := make([]uint32, v50)
-	v52 := make([]byte, v50)
-	v53 := make([]string, v50)
-	v54 := make([]string, v50)
-	var v60 int = 0
-	v61 := v51
-	v62 := v52
-	v63 := v53
-	v64 := v54
-	for ; ; v60 = (v60 + 1) {
-		if (v60 >= v50) {
-			break
-		}
-		v71h, v72h, v73, v74 := GenNextJsonValue_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, int(v29[v60]))
-		v71 := int(v71h)
-		v72 := int(v72h)
-		v61[v60] = uint32(v71)
-		v62[v60] = byte(v72)
-		v63[v60] = v73
-		v64[v60] = v74
-		continue
-	}
-	return v61, v62, v63, v64
+	return v48, v49, v50, v51
 }
 
 func GenNextJsonValue_U005BintU00201U00201000000U005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) int {
@@ -2535,7 +2553,7 @@ func GenPathWindows(v0 string) bool {
 	return v30
 }
 
-func GenShowAll2(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string) int {
+func GenShowAll4(v0 int, v1 []uint32, v2 []byte, v3 []string, v4 []string) int {
 	_ = v0
 	var v18 int = 0
 	for ; ; v18 = (v18 + 1) {

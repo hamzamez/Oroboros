@@ -102,16 +102,16 @@ func GenKeep(v0 hash.Hash, v1 int, v2 string) (int, error) {
 		v8.PutUint64(v7, uint64(v1))
 		v10, v11 := v3.AppendBinary(v7)
 		if (v11 == nil) {
-			v14 := (os.WriteFile(v2, v10, os.FileMode(420)))
-			if (v14 == nil) {
+			v15 := (os.WriteFile(v2, v10, os.FileMode(420)))
+			if (v15 == nil) {
 				return 0, nil
 			}
-			return 1, v14
+			return 1, v15
 		}
 		return 1, v11
 	}
-	v22 := (errors.New("this digest does not give its state"))
-	return 1, v22
+	v23 := (errors.New("this digest does not give its state"))
+	return 1, v23
 }
 
 func GenMain() {

@@ -48,54 +48,29 @@ func GenChained(v0 cipher.Block, v1 []byte) int {
 		if ((len(v6) % int(v9.BlockSize())) == 0) {
 			v18 := make([]byte, len(v6))
 			v9.CryptBlocks(v18, v6)
-			v21 := int(v9.BlockSize())
-			var v25 int
-			if (len(v18) > 0) {
-				v25 = int(v18[(len(v18) - 1)])
-			} else {
-				v25 = 0
-			}
-			var v48 int
-			if ((v25 < 1) || ((v25 > v21) || (v25 > len(v18)))) {
-				v48 = -1
-			} else {
-				var v56 int = (len(v18) - v25)
-				var v55 int
-				for ; ; v56 = (v56 + 1) {
-					if (v56 >= len(v18)) {
-						v55 = (len(v18) - v25)
-						break
-					}
-					if (int(v18[v56]) == v25) {
-						continue
-					}
-					v55 = -1
-					break
-				}
-				v48 = v55
-			}
-			if (v48 < 0) {
-				v78 := (errors.New("the padding is wrong: another key, or the file was changed"))
-				v79 := (os.Stderr)
-				fmt.Fprintln(v79, "oldenc:", v78)
+			v22 := int(GenUnpadded(v18, int(v9.BlockSize())))
+			if (v22 < 0) {
+				v29 := (errors.New("the padding is wrong: another key, or the file was changed"))
+				v30 := (os.Stderr)
+				fmt.Fprintln(v30, "oldenc:", v29)
 				return 1
 			}
-			v86 := (os.Stdout)
-			_, v89 := v86.Write(v18[0:v48])
-			if (v89 == nil) {
+			v37 := (os.Stdout)
+			_, v41 := v37.Write(v18[0:v22])
+			if (v41 == nil) {
 				return 0
 			}
-			v94 := (os.Stderr)
-			fmt.Fprintln(v94, "oldenc:", v89)
+			v46 := (os.Stderr)
+			fmt.Fprintln(v46, "oldenc:", v41)
 			return 1
 		}
-		v102 := (errors.New("the input is not whole blocks"))
-		v103 := (os.Stderr)
-		fmt.Fprintln(v103, "oldenc:", v102)
+		v54 := (errors.New("the input is not whole blocks"))
+		v55 := (os.Stderr)
+		fmt.Fprintln(v55, "oldenc:", v54)
 		return 1
 	}
-	v110 := (os.Stderr)
-	fmt.Fprintln(v110, "oldenc:", v7)
+	v62 := (os.Stderr)
+	fmt.Fprintln(v62, "oldenc:", v7)
 	return 1
 }
 
@@ -224,5 +199,31 @@ func GenUndo(v0 string, v1 []string) int {
 	v87 := (os.Stderr)
 	fmt.Fprintln(v87, "oldenc:", v18)
 	return 2
+}
+
+func GenUnpadded(v0 []byte, v1 int) int {
+	var v7 int
+	if (len(v0) > 0) {
+		v7 = int(v0[(len(v0) - 1)])
+	} else {
+		v7 = 0
+	}
+	if ((v7 < 1) || ((v7 > v1) || (v7 > len(v0)))) {
+		return -1
+	}
+	var v37 int = (len(v0) - v7)
+	var v36 int
+	for ; ; v37 = (v37 + 1) {
+		if (v37 >= len(v0)) {
+			v36 = (len(v0) - v7)
+			break
+		}
+		if (int(v0[v37]) == v7) {
+			continue
+		}
+		v36 = -1
+		break
+	}
+	return v36
 }
 

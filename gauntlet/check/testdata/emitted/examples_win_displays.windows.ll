@@ -25,47 +25,41 @@ declare void @llvm.trap()
 @.str.4 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c" at \00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c",\00" }, align 8
 
-define internal range(i64 0, 4294967296) i64 @"at~646b6af7d8"(i64 range(i64 0, 6113) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @gen_at(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 65537) %v1) #0 {
 entry:
-  %.s27 = alloca i64
-  %v3 = add nuw nsw i64 %v0, 3
-  %v4 = load i64, ptr %v1
-  %v5 = icmp samesign slt i64 %v3, %v4
-  br i1 %v5, label %.then3, label %.else4
+  %v8 = add nuw nsw i64 %v1, 3
+  %v9 = load i64, ptr %v0
+  %v10 = icmp samesign slt i64 %v8, %v9
+  br i1 %v10, label %.then3, label %.else4
 .then3:
-  %.d6 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e7 = getelementptr inbounds i8, ptr %.d6, i64 %v0
-  %.b8 = load i8, ptr %.e7
-  %v9 = zext i8 %.b8 to i64
-  %v11 = add nuw nsw i64 %v0, 1
-  %.d10 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v11
-  %.b12 = load i8, ptr %.e11
-  %v12 = zext i8 %.b12 to i64
-  %v14 = mul nuw nsw i64 256, %v12
-  %v15 = add nuw nsw i64 %v9, %v14
-  %v17 = add nuw nsw i64 %v0, 2
-  %.d16 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e17 = getelementptr inbounds i8, ptr %.d16, i64 %v17
-  %.b18 = load i8, ptr %.e17
-  %v18 = zext i8 %.b18 to i64
-  %v20 = mul nuw nsw i64 65536, %v18
-  %v21 = add nuw nsw i64 %v15, %v20
-  %v23 = add nuw nsw i64 %v0, 3
-  %.d22 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e23 = getelementptr inbounds i8, ptr %.d22, i64 %v23
-  %.b24 = load i8, ptr %.e23
-  %v24 = zext i8 %.b24 to i64
-  %v26 = mul nuw nsw i64 16777216, %v24
-  %v27 = add nuw nsw i64 %v21, %v26
-  store i64 %v27, ptr %.s27
-  br label %.join5
+  %.d5 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e6 = getelementptr inbounds i8, ptr %.d5, i64 %v1
+  %.b7 = load i8, ptr %.e6
+  %v13 = zext i8 %.b7 to i64
+  %v15 = add nuw nsw i64 %v1, 1
+  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e10 = getelementptr inbounds i8, ptr %.d9, i64 %v15
+  %.b11 = load i8, ptr %.e10
+  %v16 = zext i8 %.b11 to i64
+  %v18 = mul nuw nsw i64 256, %v16
+  %v19 = add nuw nsw i64 %v13, %v18
+  %v21 = add nuw nsw i64 %v1, 2
+  %.d15 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e16 = getelementptr inbounds i8, ptr %.d15, i64 %v21
+  %.b17 = load i8, ptr %.e16
+  %v22 = zext i8 %.b17 to i64
+  %v24 = mul nuw nsw i64 65536, %v22
+  %v25 = add nuw nsw i64 %v19, %v24
+  %v27 = add nuw nsw i64 %v1, 3
+  %.d21 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e22 = getelementptr inbounds i8, ptr %.d21, i64 %v27
+  %.b23 = load i8, ptr %.e22
+  %v28 = zext i8 %.b23 to i64
+  %v30 = mul nuw nsw i64 16777216, %v28
+  %v31 = add nuw nsw i64 %v25, %v30
+  ret i64 %v31
 .else4:
-  store i64 0, ptr %.s27
-  br label %.join5
-.join5:
-  %v6 = load i64, ptr %.s27
-  ret i64 %v6
+  ret i64 0
 }
 
 define void @gen_main() #0 {
@@ -177,25 +171,25 @@ entry:
   br label %.exit49
 .else58:
   %v72 = mul nuw nsw i64 64, %v60
-  %v73 = call i64 @"at~646b6af7d8"(i64 %v72, ptr %v40)
+  %v73 = call i64 @gen_at(ptr %v40, i64 %v72)
   %v75 = icmp eq i64 %v73, 1
   br i1 %v75, label %.then62, label %.else63
 .then62:
   %v78 = mul nuw nsw i64 64, %v60
   %v80 = add nuw nsw i64 %v78, 16
-  %v81 = call i64 @"at~646b6af7d8"(i64 %v80, ptr %v40)
+  %v81 = call i64 @gen_at(ptr %v40, i64 %v80)
   %v82 = call ptr @"lang.render~51975752f6"(i64 %v81)
   %v84 = call ptr @"lang.cat~45fc7205a5"(ptr %v82)
   %v86 = call ptr @"lang.cat~073e44a804"(ptr %v84)
   %v88 = mul nuw nsw i64 64, %v60
   %v90 = add nuw nsw i64 %v88, 20
-  %v91 = call i64 @"at~646b6af7d8"(i64 %v90, ptr %v40)
+  %v91 = call i64 @gen_at(ptr %v40, i64 %v90)
   %v92 = call ptr @"lang.render~51975752f6"(i64 %v91)
   %v93 = call ptr @"lang.cat~4b4f58a693"(ptr %v86, ptr %v92)
   %v95 = call ptr @"lang.cat~8745c16984"(ptr %v93)
   %v97 = mul nuw nsw i64 64, %v60
   %v99 = add nuw nsw i64 %v97, 28
-  %v100 = call i64 @"at~646b6af7d8"(i64 %v99, ptr %v40)
+  %v100 = call i64 @gen_at(ptr %v40, i64 %v99)
   %v102 = icmp samesign sge i64 %v100, 2147483648
   %v106 = sub nsw i64 %v100, 4294967296
   %.sel82 = select i1 %v102, i64 %v106, i64 %v100
@@ -206,7 +200,7 @@ entry:
   %v111 = call ptr @"lang.cat~892bae2c2e"(ptr %v109)
   %v113 = mul nuw nsw i64 64, %v60
   %v115 = add nuw nsw i64 %v113, 32
-  %v116 = call i64 @"at~646b6af7d8"(i64 %v115, ptr %v40)
+  %v116 = call i64 @gen_at(ptr %v40, i64 %v115)
   %v118 = icmp samesign sge i64 %v116, 2147483648
   %v122 = sub nsw i64 %v116, 4294967296
   %.sel92 = select i1 %v118, i64 %v122, i64 %v116

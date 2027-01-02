@@ -192,118 +192,110 @@ export async function genMain() {
 									}
 									continue;
 								}
-								let v225 = 0;
-								let v226 = 0;
-								for (;; v225 = (v225 + 1)) {
-									if ((v225 >= v186.length)) {
-										break;
-									}
-									v226 = ((v186[v225] === 1) ? (v226 + 1) : v226);
-									continue;
-								}
-								if ((v226 > 2147483638)) {
+								const v223 = (genOccursEachCount(v186, 1));
+								if ((v223 > 2147483638)) {
 									throw new Error("split.cut: more pieces than a table holds on every target");
 								}
-								const v264 = (v226 + 1);
-								const v265 = new Array(v264).fill(0);
-								let v268 = 0;
-								let v269 = v265;
-								for (;; v268 = (v268 + 1)) {
-									if ((v268 >= v264)) {
+								const v236 = (v223 + 1);
+								const v237 = new Array(v236).fill(0);
+								let v240 = 0;
+								let v241 = v237;
+								for (;; v240 = (v240 + 1)) {
+									if ((v240 >= v236)) {
 										break;
 									}
-									v269[v268] = "";
+									v241[v240] = "";
 									continue;
 								}
-								let v283 = 0;
-								let v284 = 0;
-								let v285 = 0;
-								let v286 = v269;
+								let v255 = 0;
+								let v256 = 0;
+								let v257 = 0;
+								let v258 = v241;
 								for (;;) {
-									if ((v283 >= v156)) {
-										const n4 = (v156 - v284);
-										const v306 = new Uint8Array(n4);
-										for (let v307 = 0; v307 < n4; v307++) {
+									if ((v255 >= v156)) {
+										const n4 = (v156 - v256);
+										const v278 = new Uint8Array(n4);
+										for (let v279 = 0; v279 < n4; v279++) {
 											let e5;
-											e5 = v153[(v284 + v307)];
-											v306[v307] = e5;
+											e5 = v153[(v256 + v279)];
+											v278[v279] = e5;
 										}
-										let v311;
-										if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v306))) {
-											v311 = (oro_utf8.decode(v306));
+										let v283;
+										if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v278))) {
+											v283 = (oro_utf8.decode(v278));
 										} else {
 											throw new Error("a text cut inside a character");
 										}
-										v286[v285] = v311;
+										v258[v257] = v283;
 										break;
 									}
-									if (((v186[v283] === 1) && ((v283 <= (v156 - v157)) || false))) {
-										const n6 = (v283 - v284);
-										const v342 = new Uint8Array(n6);
-										for (let v343 = 0; v343 < n6; v343++) {
+									if (((v186[v255] === 1) && ((v255 <= (v156 - v157)) || false))) {
+										const n6 = (v255 - v256);
+										const v314 = new Uint8Array(n6);
+										for (let v315 = 0; v315 < n6; v315++) {
 											let e7;
-											e7 = v153[(v284 + v343)];
-											v342[v343] = e7;
+											e7 = v153[(v256 + v315)];
+											v314[v315] = e7;
 										}
-										let v347;
-										if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v342))) {
-											v347 = (oro_utf8.decode(v342));
+										let v319;
+										if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v314))) {
+											v319 = (oro_utf8.decode(v314));
 										} else {
 											throw new Error("a text cut inside a character");
 										}
-										v286[v285] = v347;
-										v284 = (v283 + v157);
-										v283 = (v283 + v157);
-										v285 = (v285 + 1);
+										v258[v257] = v319;
+										v256 = (v255 + v157);
+										v255 = (v255 + v157);
+										v257 = (v257 + 1);
 										continue;
 									}
-									v283 = (v283 + 1);
+									v255 = (v255 + 1);
 									continue;
 								}
-								v143 = v286[0];
+								v143 = v258[0];
 							}
 							v139 = v143;
 						}
-						const v361 = (new TextEncoder().encode(v139));
-						const v367 = ((v361.length >= 8) && (genNextHttpBegins(v361)));
-						let v373;
-						if (v367) {
-							v373 = 8;
+						const v333 = (new TextEncoder().encode(v139));
+						const v339 = ((v333.length >= 8) && (genNextHttpBegins(v333)));
+						let v345;
+						if (v339) {
+							v345 = 8;
 						} else {
-							let v381;
-							if ((v361.length >= 7)) {
-								const v383 = orotbl87a446f8596599c9_Uint8Array;
-								v381 = (genNextHttpBegins2(v361, v383));
+							let v353;
+							if ((v333.length >= 7)) {
+								const v355 = orotbl87a446f8596599c9_Uint8Array;
+								v353 = (genNextHttpBegins2(v333, v355));
 							} else {
-								v381 = false;
+								v353 = false;
 							}
-							v373 = (v381 ? 7 : 0);
+							v345 = (v353 ? 7 : 0);
 						}
-						let v393 = v373;
-						for (;; v393 = (v393 + 1)) {
-							if ((v393 >= v361.length)) {
+						let v365 = v345;
+						for (;; v365 = (v365 + 1)) {
+							if ((v365 >= v333.length)) {
 								break;
 							}
-							if (((v361[v393] === 47) || (v361[v393] === 63))) {
+							if (((v333[v365] === 47) || (v333[v365] === 63))) {
 								break;
 							}
 							continue;
 						}
-						const v420 = (genNextHttpNext(v361, v373, v393, 58));
-						const v422 = ((v420 < v393) ? (genNextHttpPortOf(v361, (v420 + 1), v393)) : (v367 ? 443 : 80));
-						if (((v373 > 0) && ((v422 > 0) && ((genNextHttpHostName(v361, v373, v420)) && ((genNextHttpWritten(v361, v393)) && (genNextHttpNoDots(v361, v393))))))) {
-							const v459 = (AbortSignal.timeout(5000));
-							const v460 = (({}));
-							v460.signal = v459;
-							v460.credentials = ("omit");
-							v460.cache = ("no-store");
-							const v466 = (window.fetch(v139, v460));
+						const v392 = (genNextHttpNext(v333, v345, v365, 58));
+						const v394 = ((v392 < v365) ? (genNextHttpPortOf(v333, (v392 + 1), v365)) : (v339 ? 443 : 80));
+						if (((v345 > 0) && ((v394 > 0) && ((genNextHttpHostName(v333, v345, v392)) && ((genNextHttpWritten(v333, v365)) && (genNextHttpNoDots(v333, v365))))))) {
+							const v431 = (AbortSignal.timeout(5000));
+							const v432 = (({}));
+							v432.signal = v431;
+							v432.credentials = ("omit");
+							v432.cache = ("no-store");
+							const v438 = (window.fetch(v139, v432));
 							const k8 = v118;
-							const v467 = (v468) => {
-								const v469 = (v468.arrayBuffer());
-								const v470 = (v471) => {
-									const v472 = (((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(v471));
-									if ((v472 === null)) {
+							const v439 = (v440) => {
+								const v441 = (v440.arrayBuffer());
+								const v442 = (v443) => {
+									const v444 = (((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(v443));
+									if ((v444 === null)) {
 										void v12;
 										v13.push(v98);
 										v13.push(2);
@@ -315,7 +307,7 @@ export async function genMain() {
 										void v12;
 										v12.bell();
 									} else {
-										if ((v472.length > 16777216)) {
+										if ((v444.length > 16777216)) {
 											void v12;
 											v13.push(v98);
 											v13.push(2);
@@ -327,89 +319,89 @@ export async function genMain() {
 											void v12;
 											v12.bell();
 										} else {
-											const n9 = v472.length;
-											const v518 = new Uint8Array(n9);
-											for (let v519 = 0; v519 < n9; v519++) {
+											const n9 = v444.length;
+											const v490 = new Uint8Array(n9);
+											for (let v491 = 0; v491 < n9; v491++) {
 												let e10;
-												e10 = v472[v519];
-												v518[v519] = e10;
+												e10 = v444[v491];
+												v490[v491] = e10;
 											}
-											const v521 = (v468.status);
-											const v522 = (genNextHttpHostHead(v468));
-											let v524;
-											let v525;
-											let v526;
-											let v527;
-											let v528;
-											let v529;
-											if ((genNextHttpRedirects(v521))) {
-												v524 = 1;
-												v525 = null;
-												v526 = null;
-												v527 = 0;
-												v528 = 0;
-												v529 = "a redirect that leads nowhere";
+											const v493 = (v440.status);
+											const v494 = (genNextHttpHostHead(v440));
+											let v496;
+											let v497;
+											let v498;
+											let v499;
+											let v500;
+											let v501;
+											if ((genNextHttpRedirects(v493))) {
+												v496 = 1;
+												v497 = null;
+												v498 = null;
+												v499 = 0;
+												v500 = 0;
+												v501 = "a redirect that leads nowhere";
 											} else {
-												if (((200 <= v521) && (v521 <= 599))) {
-													v524 = 0;
-													v525 = v518;
-													v526 = v522;
-													v527 = v521;
-													v528 = 0;
-													v529 = "";
+												if (((200 <= v493) && (v493 <= 599))) {
+													v496 = 0;
+													v497 = v490;
+													v498 = v494;
+													v499 = v493;
+													v500 = 0;
+													v501 = "";
 												} else {
-													v524 = 1;
-													v525 = null;
-													v526 = null;
-													v527 = 0;
-													v528 = 0;
-													v529 = (("the status " + (String(v521))) + ", which there is not");
+													v496 = 1;
+													v497 = null;
+													v498 = null;
+													v499 = 0;
+													v500 = 0;
+													v501 = (("the status " + (String(v493))) + ", which there is not");
 												}
 											}
-											let v567;
-											let v568;
-											let v569;
-											let v570;
-											let v571;
-											let v572;
-											let v573;
-											let v574;
-											if ((v524 === 0)) {
-												v567 = 0;
-												v568 = k8;
-												v569 = v525;
-												v570 = v526;
-												v571 = v527;
-												v572 = 0;
-												v573 = 0;
-												v574 = "";
+											let v539;
+											let v540;
+											let v541;
+											let v542;
+											let v543;
+											let v544;
+											let v545;
+											let v546;
+											if ((v496 === 0)) {
+												v539 = 0;
+												v540 = k8;
+												v541 = v497;
+												v542 = v498;
+												v543 = v499;
+												v544 = 0;
+												v545 = 0;
+												v546 = "";
 											} else {
-												v567 = 1;
-												v568 = 0;
-												v569 = null;
-												v570 = null;
-												v571 = 0;
-												v572 = k8;
-												v573 = v528;
-												v574 = v529;
+												v539 = 1;
+												v540 = 0;
+												v541 = null;
+												v542 = null;
+												v543 = 0;
+												v544 = k8;
+												v545 = v500;
+												v546 = v501;
 											}
 											void v12;
-											if ((v567 === 0)) {
+											if ((v539 === 0)) {
 												v13.push(v98);
 												v13.push(1);
-												v13.push(v568);
-												v13.push(v571);
-												v14.push(v569);
-												v14.push(v570);
+												v13.push(v540);
+												v13.push(v543);
+												v14.push(v541);
+												v14.push(v542);
 												v15.push("");
 											} else {
 												v13.push(v98);
 												v13.push(2);
-												v13.push(v572);
-												v13.push(v573);
+												v13.push(v544);
+												v13.push(v545);
 												v14.push(null);
 												v14.push(null);
-												v15.push(v574);
+												v15.push(v546);
 											}
 											void v12;
 											v12.bell();
@@ -417,59 +409,59 @@ export async function genMain() {
 									}
 									return;
 								};
-								const v608 = (v609) => {
-									const v610 = (v459.aborted);
-									const v612 = ((String(v609)).toWellFormed());
-									let v613;
-									let v614;
-									if (v610) {
-										v613 = 2;
-										v614 = "";
+								const v580 = (v581) => {
+									const v582 = (v431.aborted);
+									const v584 = ((String(v581)).toWellFormed());
+									let v585;
+									let v586;
+									if (v582) {
+										v585 = 2;
+										v586 = "";
 									} else {
-										v613 = 1;
-										v614 = v612;
+										v585 = 1;
+										v586 = v584;
 									}
 									void v12;
 									v13.push(v98);
 									v13.push(2);
 									v13.push(k8);
-									v13.push(v613);
+									v13.push(v585);
 									v14.push(null);
 									v14.push(null);
-									v15.push(v614);
+									v15.push(v586);
 									void v12;
 									v12.bell();
 									return;
 								};
-								v469.then(v470, v608);
+								v441.then(v442, v580);
 								return;
 							};
 							const k11 = v118;
-							const v637 = (v638) => {
-								const v639 = (v459.aborted);
-								const v641 = ((String(v638)).toWellFormed());
-								let v642;
-								let v643;
-								if (v639) {
-									v642 = 2;
-									v643 = "";
+							const v609 = (v610) => {
+								const v611 = (v431.aborted);
+								const v613 = ((String(v610)).toWellFormed());
+								let v614;
+								let v615;
+								if (v611) {
+									v614 = 2;
+									v615 = "";
 								} else {
-									v642 = 0;
-									v643 = v641;
+									v614 = 0;
+									v615 = v613;
 								}
 								void v12;
 								v13.push(v98);
 								v13.push(2);
 								v13.push(k11);
-								v13.push(v642);
+								v13.push(v614);
 								v14.push(null);
 								v14.push(null);
-								v15.push(v643);
+								v15.push(v615);
 								void v12;
 								v12.bell();
 								return;
 							};
-							v466.then(v467, v637);
+							v438.then(v439, v609);
 							v119 = (v119 + 1);
 							continue;
 						}
@@ -483,256 +475,240 @@ export async function genMain() {
 					v51 = ((v111.toWellFormed()) + "/");
 					continue;
 				}
-				const v676 = (v8[v100]);
-				const v679 = (v1[(v102 + 2)]);
-				const v682 = (v1[(v102 + 3)]);
-				const v685 = (v1[(v102 + 4)]);
-				const v688 = (v39[(v54 + 1)]);
-				const v693 = (v39[(v54 + 2)]);
-				const v695 = (v45 * 2 + 0);
-				(v41[v695]);
-				(v41[(v695 + 1)]);
-				const v702 = (v39[(v54 + 3)]);
-				const v705 = (v39[(v54 + 2)]);
-				const v708 = (v39[(v54 + 3)]);
-				const v709 = (v43[v45]);
-				if (((v688 + -1) === 0)) {
-					if ((v702 < 400)) {
+				const v648 = (v8[v100]);
+				const v651 = (v1[(v102 + 2)]);
+				const v654 = (v1[(v102 + 3)]);
+				const v657 = (v1[(v102 + 4)]);
+				const v660 = (v39[(v54 + 1)]);
+				const v665 = (v39[(v54 + 2)]);
+				const v667 = (v45 * 2 + 0);
+				(v41[v667]);
+				(v41[(v667 + 1)]);
+				const v674 = (v39[(v54 + 3)]);
+				const v677 = (v39[(v54 + 2)]);
+				const v680 = (v39[(v54 + 3)]);
+				const v681 = (v43[v45]);
+				if (((v660 + -1) === 0)) {
+					if ((v674 < 400)) {
 						v46 = v98;
 						v47 = 2;
-						v48 = v679;
-						v49 = (v682 + 1);
-						v50 = v685;
-						v51 = v676;
+						v48 = v651;
+						v49 = (v654 + 1);
+						v50 = v657;
+						v51 = v648;
 						continue;
 					}
-					(genMark(v693, (String(v702))));
+					(genMark(v665, (String(v674))));
 					v46 = v98;
 					v47 = 2;
-					v48 = v679;
-					v49 = (v682 + 1);
-					v50 = (v685 + 1);
-					v51 = v676;
+					v48 = v651;
+					v49 = (v654 + 1);
+					v50 = (v657 + 1);
+					v51 = v648;
 					continue;
 				}
-				const v756 = (document.links);
-				const v757 = (v756.item(v705));
-				let v759;
-				if ((v757 === null)) {
-					v759 = "";
+				const v728 = (document.links);
+				const v729 = (v728.item(v677));
+				let v731;
+				if ((v729 === null)) {
+					v731 = "";
 				} else {
-					const v761 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v757));
-					let v763;
-					if ((v761 === null)) {
-						v763 = "";
+					const v733 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v729));
+					let v735;
+					if ((v733 === null)) {
+						v735 = "";
 					} else {
-						const v765 = (v761.href);
-						const v773 = (new TextEncoder().encode((v765.toWellFormed())));
-						const v775 = (new TextEncoder().encode("#"));
-						const v776 = v773.length;
-						const v777 = v775.length;
-						if ((v776 > 1099511627776)) {
+						const v737 = (v733.href);
+						const v745 = (new TextEncoder().encode((v737.toWellFormed())));
+						const v747 = (new TextEncoder().encode("#"));
+						const v748 = v745.length;
+						const v749 = v747.length;
+						if ((v748 > 1099511627776)) {
 							throw new Error("split.cut: a text of more than a terabyte");
 						}
-						if ((v777 > 1099511627776)) {
+						if ((v749 > 1099511627776)) {
 							throw new Error("split.cut: a separator of more than a terabyte");
 						}
-						const v800 = new Uint8Array(v776);
-						let v804 = 0;
-						let v805 = 0;
-						let v806 = v800;
-						for (;; v804 = (v804 + 1)) {
-							if ((v804 >= v776)) {
+						const v772 = new Uint8Array(v748);
+						let v776 = 0;
+						let v777 = 0;
+						let v778 = v772;
+						for (;; v776 = (v776 + 1)) {
+							if ((v776 >= v748)) {
 								break;
 							}
-							if (((v804 >= v805) && ((v804 <= (v776 - v777)) && (genSplitHere(v773, v775, v804))))) {
-								v806[v804] = 1;
-								v805 = (v804 + v777);
+							if (((v776 >= v777) && ((v776 <= (v748 - v749)) && (genSplitHere(v745, v747, v776))))) {
+								v778[v776] = 1;
+								v777 = (v776 + v749);
 								continue;
 							}
 							continue;
 						}
-						let v845 = 0;
-						let v846 = 0;
-						for (;; v845 = (v845 + 1)) {
-							if ((v845 >= v806.length)) {
-								break;
-							}
-							v846 = ((v806[v845] === 1) ? (v846 + 1) : v846);
-							continue;
-						}
-						if ((v846 > 2147483638)) {
+						const v815 = (genOccursEachCount(v778, 1));
+						if ((v815 > 2147483638)) {
 							throw new Error("split.cut: more pieces than a table holds on every target");
 						}
-						const v884 = (v846 + 1);
-						const v885 = new Array(v884).fill(0);
-						let v888 = 0;
-						let v889 = v885;
-						for (;; v888 = (v888 + 1)) {
-							if ((v888 >= v884)) {
+						const v828 = (v815 + 1);
+						const v829 = new Array(v828).fill(0);
+						let v832 = 0;
+						let v833 = v829;
+						for (;; v832 = (v832 + 1)) {
+							if ((v832 >= v828)) {
 								break;
 							}
-							v889[v888] = "";
+							v833[v832] = "";
 							continue;
 						}
-						let v903 = 0;
-						let v904 = 0;
-						let v905 = 0;
-						let v906 = v889;
+						let v847 = 0;
+						let v848 = 0;
+						let v849 = 0;
+						let v850 = v833;
 						for (;;) {
-							if ((v903 >= v776)) {
-								const n12 = (v776 - v904);
-								const v926 = new Uint8Array(n12);
-								for (let v927 = 0; v927 < n12; v927++) {
+							if ((v847 >= v748)) {
+								const n12 = (v748 - v848);
+								const v870 = new Uint8Array(n12);
+								for (let v871 = 0; v871 < n12; v871++) {
 									let e13;
-									e13 = v773[(v904 + v927)];
-									v926[v927] = e13;
+									e13 = v745[(v848 + v871)];
+									v870[v871] = e13;
 								}
-								let v931;
-								if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v926))) {
-									v931 = (oro_utf8.decode(v926));
+								let v875;
+								if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v870))) {
+									v875 = (oro_utf8.decode(v870));
 								} else {
 									throw new Error("a text cut inside a character");
 								}
-								v906[v905] = v931;
+								v850[v849] = v875;
 								break;
 							}
-							if (((v806[v903] === 1) && ((v903 <= (v776 - v777)) || false))) {
-								const n14 = (v903 - v904);
-								const v962 = new Uint8Array(n14);
-								for (let v963 = 0; v963 < n14; v963++) {
+							if (((v778[v847] === 1) && ((v847 <= (v748 - v749)) || false))) {
+								const n14 = (v847 - v848);
+								const v906 = new Uint8Array(n14);
+								for (let v907 = 0; v907 < n14; v907++) {
 									let e15;
-									e15 = v773[(v904 + v963)];
-									v962[v963] = e15;
+									e15 = v745[(v848 + v907)];
+									v906[v907] = e15;
 								}
-								let v967;
-								if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v962))) {
-									v967 = (oro_utf8.decode(v962));
+								let v911;
+								if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v906))) {
+									v911 = (oro_utf8.decode(v906));
 								} else {
 									throw new Error("a text cut inside a character");
 								}
-								v906[v905] = v967;
-								v904 = (v903 + v777);
-								v903 = (v903 + v777);
-								v905 = (v905 + 1);
+								v850[v849] = v911;
+								v848 = (v847 + v749);
+								v847 = (v847 + v749);
+								v849 = (v849 + 1);
 								continue;
 							}
-							v903 = (v903 + 1);
+							v847 = (v847 + 1);
 							continue;
 						}
-						v763 = v906[0];
+						v735 = v850[0];
 					}
-					v759 = v763;
+					v731 = v735;
 				}
-				const v988 = (new TextEncoder().encode((v759 + "/")));
-				const v989 = (new TextEncoder().encode(v676));
-				const v990 = v988.length;
-				const v991 = v989.length;
-				if ((v990 > 1099511627776)) {
+				const v932 = (new TextEncoder().encode((v731 + "/")));
+				const v933 = (new TextEncoder().encode(v648));
+				const v934 = v932.length;
+				const v935 = v933.length;
+				if ((v934 > 1099511627776)) {
 					throw new Error("split.cut: a text of more than a terabyte");
 				}
-				if ((v991 > 1099511627776)) {
+				if ((v935 > 1099511627776)) {
 					throw new Error("split.cut: a separator of more than a terabyte");
 				}
-				const v1014 = new Uint8Array(v990);
-				let v1018 = 0;
-				let v1019 = 0;
-				let v1020 = v1014;
-				for (;; v1018 = (v1018 + 1)) {
-					if ((v1018 >= v990)) {
+				const v958 = new Uint8Array(v934);
+				let v962 = 0;
+				let v963 = 0;
+				let v964 = v958;
+				for (;; v962 = (v962 + 1)) {
+					if ((v962 >= v934)) {
 						break;
 					}
-					if (((v1018 >= v1019) && ((v1018 <= (v990 - v991)) && (genSplitHere(v988, v989, v1018))))) {
-						v1020[v1018] = 1;
-						v1019 = (v1018 + v991);
+					if (((v962 >= v963) && ((v962 <= (v934 - v935)) && (genSplitHere(v932, v933, v962))))) {
+						v964[v962] = 1;
+						v963 = (v962 + v935);
 						continue;
 					}
 					continue;
 				}
-				let v1059 = 0;
-				let v1060 = 0;
-				for (;; v1059 = (v1059 + 1)) {
-					if ((v1059 >= v1020.length)) {
-						break;
-					}
-					v1060 = ((v1020[v1059] === 1) ? (v1060 + 1) : v1060);
-					continue;
-				}
-				if ((v1060 > 2147483638)) {
+				const v1001 = (genOccursEachCount(v964, 1));
+				if ((v1001 > 2147483638)) {
 					throw new Error("split.cut: more pieces than a table holds on every target");
 				}
-				const v1098 = (v1060 + 1);
-				const v1099 = new Array(v1098).fill(0);
-				let v1102 = 0;
-				let v1103 = v1099;
-				for (;; v1102 = (v1102 + 1)) {
-					if ((v1102 >= v1098)) {
+				const v1014 = (v1001 + 1);
+				const v1015 = new Array(v1014).fill(0);
+				let v1018 = 0;
+				let v1019 = v1015;
+				for (;; v1018 = (v1018 + 1)) {
+					if ((v1018 >= v1014)) {
 						break;
 					}
-					v1103[v1102] = "";
+					v1019[v1018] = "";
 					continue;
 				}
-				let v1117 = 0;
-				let v1118 = 0;
-				let v1119 = 0;
-				let v1120 = v1103;
+				let v1033 = 0;
+				let v1034 = 0;
+				let v1035 = 0;
+				let v1036 = v1019;
 				for (;;) {
-					if ((v1117 >= v990)) {
-						const n16 = (v990 - v1118);
-						const v1140 = new Uint8Array(n16);
-						for (let v1141 = 0; v1141 < n16; v1141++) {
+					if ((v1033 >= v934)) {
+						const n16 = (v934 - v1034);
+						const v1056 = new Uint8Array(n16);
+						for (let v1057 = 0; v1057 < n16; v1057++) {
 							let e17;
-							e17 = v988[(v1118 + v1141)];
-							v1140[v1141] = e17;
+							e17 = v932[(v1034 + v1057)];
+							v1056[v1057] = e17;
 						}
-						let v1145;
-						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1140))) {
-							v1145 = (oro_utf8.decode(v1140));
+						let v1061;
+						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1056))) {
+							v1061 = (oro_utf8.decode(v1056));
 						} else {
 							throw new Error("a text cut inside a character");
 						}
-						v1120[v1119] = v1145;
+						v1036[v1035] = v1061;
 						break;
 					}
-					if (((v1020[v1117] === 1) && ((v1117 <= (v990 - v991)) && (v991 > 0)))) {
-						const n18 = (v1117 - v1118);
-						const v1179 = new Uint8Array(n18);
-						for (let v1180 = 0; v1180 < n18; v1180++) {
+					if (((v964[v1033] === 1) && ((v1033 <= (v934 - v935)) && (v935 > 0)))) {
+						const n18 = (v1033 - v1034);
+						const v1095 = new Uint8Array(n18);
+						for (let v1096 = 0; v1096 < n18; v1096++) {
 							let e19;
-							e19 = v988[(v1118 + v1180)];
-							v1179[v1180] = e19;
+							e19 = v932[(v1034 + v1096)];
+							v1095[v1096] = e19;
 						}
-						let v1184;
-						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1179))) {
-							v1184 = (oro_utf8.decode(v1179));
+						let v1100;
+						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1095))) {
+							v1100 = (oro_utf8.decode(v1095));
 						} else {
 							throw new Error("a text cut inside a character");
 						}
-						v1120[v1119] = v1184;
-						v1118 = (v1117 + v991);
-						v1117 = (v1117 + v991);
-						v1119 = (v1119 + 1);
+						v1036[v1035] = v1100;
+						v1034 = (v1033 + v935);
+						v1033 = (v1033 + v935);
+						v1035 = (v1035 + 1);
 						continue;
 					}
-					v1117 = (v1117 + 1);
+					v1033 = (v1033 + 1);
 					continue;
 				}
-				if (((v1120[0] === ""))) {
-					(genMark(v705, (genNextHttpSaid(v708, v709))));
+				if (((v1036[0] === ""))) {
+					(genMark(v677, (genNextHttpSaid(v680, v681))));
 					v46 = v98;
 					v47 = 2;
-					v48 = v679;
-					v49 = (v682 + 1);
-					v50 = (v685 + 1);
-					v51 = v676;
+					v48 = v651;
+					v49 = (v654 + 1);
+					v50 = (v657 + 1);
+					v51 = v648;
 					continue;
 				}
 				v46 = v98;
 				v47 = 2;
-				v48 = v679;
-				v49 = (v682 + 1);
-				v50 = v685;
-				v51 = v676;
+				v48 = v651;
+				v49 = (v654 + 1);
+				v50 = v657;
+				v51 = v648;
 				continue;
 			}
 			v45 = (v45 + 1);
@@ -740,21 +716,21 @@ export async function genMain() {
 			continue;
 		}
 		if ((v49 >= v48)) {
-			const v1234 = ((((String(v48)) + " asked, ") + (String(v50))) + " dead");
-			const v1236 = (document.getElementById("dead"));
-			if ((v1236 === null)) {
+			const v1150 = ((((String(v48)) + " asked, ") + (String(v50))) + " dead");
+			const v1152 = (document.getElementById("dead"));
+			if ((v1152 === null)) {
 			} else {
-				v1236.textContent = v1234;
+				v1152.textContent = v1150;
 			}
 			return;
 		}
-		const v1240 = (v46 & 67108863);
-		v8[v1240] = v51;
-		const v1243 = (v1240 * 5 + 0);
-		v1[(v1243 + 2)] = v48;
-		v1[(v1243 + 3)] = v49;
-		v1[(v1243 + 4)] = v50;
-		v1[(v1243 + 1)] = 3;
+		const v1156 = (v46 & 67108863);
+		v8[v1156] = v51;
+		const v1159 = (v1156 * 5 + 0);
+		v1[(v1159 + 2)] = v48;
+		v1[(v1159 + 3)] = v49;
+		v1[(v1159 + 4)] = v50;
+		v1[(v1159 + 1)] = 3;
 		v45 = (v45 + 1);
 		v47 = 0;
 		continue;
@@ -1053,6 +1029,18 @@ export function genNextHttpWritten(v0, v1) {
 			continue;
 		}
 		return false;
+	}
+}
+
+export function genOccursEachCount(v0, v1) {
+	let v8 = 0;
+	let v9 = 0;
+	for (;; v8 = (v8 + 1)) {
+		if ((v8 >= v0.length)) {
+			return v9;
+		}
+		v9 = ((v0[v8] === v1) ? (v9 + 1) : v9);
+		continue;
 	}
 }
 

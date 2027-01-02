@@ -436,51 +436,50 @@ entry:
   %v24 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v18)
   br i1 %v24, label %.then10, label %.else11
 .then10:
-  %v26 = call ptr @"windows/stringapiset.wide~a09e9fd819"(ptr %v18)
+  %v26 = call ptr @gen_windows_stringapiset_wide(ptr %v18)
   %.c14 = getelementptr inbounds i8, ptr %v26, i64 8
   %.c15 = trunc i64 0 to i32
   %.c16 = call i32 @LocaleNameToLCID(ptr %.c14, i32 %.c15)
-  %v28 = zext i32 %.c16 to i64
-  %v29 = getelementptr i8, ptr %v26, i64 0
-  %v30 = load i64, ptr %v26
-  %v32 = call i1 @term.lang.release(ptr %v29, i64 %v30, i64 1)
-  store i64 %v28, ptr %.s18
+  %v33 = zext i32 %.c16 to i64
+  %v34 = getelementptr i8, ptr %v26, i64 0
+  %v36 = call i1 @term.lang.text_drop(ptr %v34, i64 1)
+  store i64 %v33, ptr %.s18
   br label %.join12
 .else11:
   store i64 0, ptr %.s18
   br label %.join12
 .join12:
   %v25 = load i64, ptr %.s18
-  %v34 = load i64, ptr %v11
-  %v36 = icmp samesign slt i64 %v34, 3
-  br i1 %v36, label %.then20, label %.else21
+  %v38 = load i64, ptr %v11
+  %v40 = icmp samesign slt i64 %v38, 3
+  br i1 %v40, label %.then20, label %.else21
 .then20:
   store i1 true, ptr %.s23
   br label %.join22
 .else21:
-  %v42 = icmp eq i64 %v25, 0
-  store i1 %v42, ptr %.s23
+  %v46 = icmp eq i64 %v25, 0
+  store i1 %v46, ptr %.s23
   br label %.join22
 .join22:
-  %v37 = load i1, ptr %.s23
-  br i1 %v37, label %.then25, label %.else26
+  %v41 = load i1, ptr %.s23
+  br i1 %v41, label %.then25, label %.else26
 .then25:
-  %v44 = load i64, ptr %v11
-  %v46 = icmp samesign slt i64 %v44, 3
-  br i1 %v46, label %.then29, label %.else30
+  %v48 = load i64, ptr %v11
+  %v50 = icmp samesign slt i64 %v48, 3
+  br i1 %v50, label %.then29, label %.else30
 .then29:
   store ptr @.str.2, ptr %.s32
   br label %.join31
 .else30:
-  %v52 = call ptr @"lang.cat~485ee28f26"(ptr %v18)
-  store ptr %v52, ptr %.s32
+  %v56 = call ptr @"lang.cat~485ee28f26"(ptr %v18)
+  store ptr %v56, ptr %.s32
   br label %.join31
 .join31:
-  %v47 = load ptr, ptr %.s32
-  %v53 = getelementptr i8, ptr %v47, i64 0
-  %v54 = load i64, ptr %v53
-  %v56 = call i1 @gen_win_print_write(ptr %v53, i64 0, i64 %v54)
-  %v59 = call i1 @gen_win_print_write_2(i64 0, i64 1)
+  %v51 = load ptr, ptr %.s32
+  %v57 = getelementptr i8, ptr %v51, i64 0
+  %v58 = load i64, ptr %v57
+  %v60 = call i1 @gen_win_print_write(ptr %v57, i64 0, i64 %v58)
+  %v63 = call i1 @gen_win_print_write_2(i64 0, i64 1)
   %.c37 = trunc i64 2 to i32
   call void @ExitProcess(i32 %.c37)
   unreachable
@@ -491,180 +490,180 @@ entry:
   store i64 0, ptr %.s43
   br label %.head38
 .head38:
-  %v69 = load i64, ptr %.s40
-  %v70 = load i64, ptr %.s41
-  %v71 = load i64, ptr %.s42
-  %v72 = load i64, ptr %.s43
-  %v73 = load i64, ptr %v11
-  %v74 = icmp samesign sge i64 %v69, %v73
-  br i1 %v74, label %.then45, label %.else46
+  %v73 = load i64, ptr %.s40
+  %v74 = load i64, ptr %.s41
+  %v75 = load i64, ptr %.s42
+  %v76 = load i64, ptr %.s43
+  %v77 = load i64, ptr %v11
+  %v78 = icmp samesign sge i64 %v73, %v77
+  br i1 %v78, label %.then45, label %.else46
 .then45:
-  store i64 %v72, ptr %.s47
+  store i64 %v76, ptr %.s47
   br label %.exit39
 .else46:
   %.d48 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e49 = getelementptr inbounds ptr, ptr %.d48, i64 %v69
-  %v79 = load ptr, ptr %.e49
-  %.agg50 = call { i64, double } @"read~fc69b5c709"(ptr %v79, i64 %v25)
-  %v80 = extractvalue { i64, double } %.agg50, 0
-  %v81 = extractvalue { i64, double } %.agg50, 1
-  %v83 = icmp eq i64 %v80, 1
-  br i1 %v83, label %.then53, label %.else54
+  %.e49 = getelementptr inbounds ptr, ptr %.d48, i64 %v73
+  %v83 = load ptr, ptr %.e49
+  %.agg50 = call { i64, double } @"read~aa3d9ae1ca"(ptr %v83, i64 %v25)
+  %v84 = extractvalue { i64, double } %.agg50, 0
+  %v85 = extractvalue { i64, double } %.agg50, 1
+  %v87 = icmp eq i64 %v84, 1
+  br i1 %v87, label %.then53, label %.else54
 .then53:
   %.d55 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e56 = getelementptr inbounds ptr, ptr %.d55, i64 %v69
-  %v85 = load ptr, ptr %.e56
-  %v87 = call ptr @"lang.cat~21d2abae1b"(ptr %v85)
-  %v88 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v87)
-  %v90 = add nuw nsw i64 %v69, 1
-  %v92 = add nuw nsw i64 %v72, 1
-  store i64 %v90, ptr %.s40
-  store i64 %v70, ptr %.s41
-  store i64 %v71, ptr %.s42
-  store i64 %v92, ptr %.s43
+  %.e56 = getelementptr inbounds ptr, ptr %.d55, i64 %v73
+  %v89 = load ptr, ptr %.e56
+  %v91 = call ptr @"lang.cat~21d2abae1b"(ptr %v89)
+  %v92 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v91)
+  %v94 = add nuw nsw i64 %v73, 1
+  %v96 = add nuw nsw i64 %v76, 1
+  store i64 %v94, ptr %.s40
+  store i64 %v74, ptr %.s41
+  store i64 %v75, ptr %.s42
+  store i64 %v96, ptr %.s43
   br label %.head38
 .else54:
   store [18 x i8] zeroinitializer, ptr %.st61, align 2
-  %v94 = getelementptr i8, ptr %.st61, i64 0
-  %v96 = fadd double %v81, 0x0000000000000000
+  %v98 = getelementptr i8, ptr %.st61, i64 0
+  %v100 = fadd double %v85, 0x0000000000000000
   %.c63 = trunc i64 0 to i32
-  %.c64 = call i32 @VarUdateFromDate(double %v96, i32 %.c63, ptr %v94)
-  %v97 = sext i32 %.c64 to i64
-  %.f65 = getelementptr i8, ptr %v94, i64 6
+  %.c64 = call i32 @VarUdateFromDate(double %v100, i32 %.c63, ptr %v98)
+  %v101 = sext i32 %.c64 to i64
+  %.f65 = getelementptr i8, ptr %v98, i64 6
   %.c66 = load i16, ptr %.f65, align 2
-  %v98 = zext i16 %.c66 to i64
-  %.f67 = getelementptr i8, ptr %v94, i64 4
+  %v102 = zext i16 %.c66 to i64
+  %.f67 = getelementptr i8, ptr %v98, i64 4
   %.c68 = load i16, ptr %.f67, align 2
-  %v99 = zext i16 %.c68 to i64
-  %.f69 = getelementptr i8, ptr %v94, i64 8
+  %v103 = zext i16 %.c68 to i64
+  %.f69 = getelementptr i8, ptr %v98, i64 8
   %.c70 = load i16, ptr %.f69, align 2
-  %v100 = zext i16 %.c70 to i64
-  %.f71 = getelementptr i8, ptr %v94, i64 10
+  %v104 = zext i16 %.c70 to i64
+  %.f71 = getelementptr i8, ptr %v98, i64 10
   %.c72 = load i16, ptr %.f71, align 2
-  %v102 = zext i16 %.c72 to i64
-  %.f73 = getelementptr i8, ptr %v94, i64 2
+  %v106 = zext i16 %.c72 to i64
+  %.f73 = getelementptr i8, ptr %v98, i64 2
   %.c74 = load i16, ptr %.f73, align 2
-  %v103 = zext i16 %.c74 to i64
-  %.f75 = getelementptr i8, ptr %v94, i64 12
+  %v107 = zext i16 %.c74 to i64
+  %.f75 = getelementptr i8, ptr %v98, i64 12
   %.c76 = load i16, ptr %.f75, align 2
-  %v104 = zext i16 %.c76 to i64
-  %.f77 = getelementptr i8, ptr %v94, i64 0
+  %v108 = zext i16 %.c76 to i64
+  %.f77 = getelementptr i8, ptr %v98, i64 0
   %.c78 = load i16, ptr %.f77, align 2
-  %v105 = zext i16 %.c78 to i64
-  %.f79 = getelementptr i8, ptr %v94, i64 16
+  %v109 = zext i16 %.c78 to i64
+  %.f79 = getelementptr i8, ptr %v98, i64 16
   %.c80 = load i16, ptr %.f79, align 2
-  %v106 = zext i16 %.c80 to i64
-  %v108 = icmp slt i64 %v97, 0
-  br i1 %v108, label %.then82, label %.else83
+  %v110 = zext i16 %.c80 to i64
+  %v112 = icmp slt i64 %v101, 0
+  br i1 %v112, label %.then82, label %.else83
 .then82:
   %.d84 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e85 = getelementptr inbounds ptr, ptr %.d84, i64 %v69
-  %v110 = load ptr, ptr %.e85
-  %v112 = call ptr @"lang.cat~336ea51c98"(ptr %v110)
-  %v113 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v112)
-  %v115 = add nuw nsw i64 %v69, 1
-  %v117 = add nuw nsw i64 %v72, 1
-  store i64 %v115, ptr %.s40
-  store i64 %v70, ptr %.s41
-  store i64 %v71, ptr %.s42
-  store i64 %v117, ptr %.s43
+  %.e85 = getelementptr inbounds ptr, ptr %.d84, i64 %v73
+  %v114 = load ptr, ptr %.e85
+  %v116 = call ptr @"lang.cat~336ea51c98"(ptr %v114)
+  %v117 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v116)
+  %v119 = add nuw nsw i64 %v73, 1
+  %v121 = add nuw nsw i64 %v76, 1
+  store i64 %v119, ptr %.s40
+  store i64 %v74, ptr %.s41
+  store i64 %v75, ptr %.s42
+  store i64 %v121, ptr %.s43
   br label %.head38
 .else83:
-  %v119 = call i1 @gen_calendar_real(i64 %v105, i64 %v103, i64 %v98)
-  br i1 %v119, label %.then91, label %.else92
+  %v123 = call i1 @gen_calendar_real(i64 %v109, i64 %v107, i64 %v102)
+  br i1 %v123, label %.then91, label %.else92
 .then91:
-  %v122 = call i64 @gen_calendar_days(i64 %v105, i64 %v103, i64 %v98)
+  %v126 = call i64 @gen_calendar_days(i64 %v109, i64 %v107, i64 %v102)
   store i64 0, ptr %.s95
-  store i64 %v122, ptr %.s96
+  store i64 %v126, ptr %.s96
   br label %.join93
 .else92:
   store i64 1, ptr %.s95
   store i64 0, ptr %.s96
   br label %.join93
 .join93:
-  %v120 = load i64, ptr %.s95
-  %v121 = load i64, ptr %.s96
+  %v124 = load i64, ptr %.s95
+  %v125 = load i64, ptr %.s96
   %.d97 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e98 = getelementptr inbounds ptr, ptr %.d97, i64 %v69
-  %v126 = load ptr, ptr %.e98
-  %v128 = call ptr @"lang.cat~39a3a106f1"(ptr %v126)
-  %v130 = call ptr @gen_filled(i64 %v105, i64 4)
-  %v131 = call ptr @"lang.cat~74ccb95d9a"(ptr %v128, ptr %v130)
-  %v133 = call ptr @"lang.cat~56ab58894f"(ptr %v131)
-  %v135 = call ptr @gen_filled(i64 %v103, i64 2)
-  %v136 = call ptr @"lang.cat~74ccb95d9a"(ptr %v133, ptr %v135)
-  %v138 = call ptr @"lang.cat~56ab58894f"(ptr %v136)
-  %v140 = call ptr @gen_filled(i64 %v98, i64 2)
-  %v141 = call ptr @"lang.cat~74ccb95d9a"(ptr %v138, ptr %v140)
-  %v143 = call ptr @"lang.cat~c07fb9470e"(ptr %v141)
-  %v145 = call ptr @gen_filled(i64 %v100, i64 2)
-  %v146 = call ptr @"lang.cat~74ccb95d9a"(ptr %v143, ptr %v145)
-  %v148 = call ptr @"lang.cat~c343e1084e"(ptr %v146)
-  %v150 = call ptr @gen_filled(i64 %v102, i64 2)
-  %v151 = call ptr @"lang.cat~74ccb95d9a"(ptr %v148, ptr %v150)
-  %v153 = call ptr @"lang.cat~c343e1084e"(ptr %v151)
-  %v155 = call ptr @gen_filled(i64 %v104, i64 2)
-  %v156 = call ptr @"lang.cat~74ccb95d9a"(ptr %v153, ptr %v155)
-  %v158 = call ptr @"lang.cat~c07fb9470e"(ptr %v156)
-  %v159 = call ptr @gen_weekday(i64 %v99)
-  %v160 = call ptr @"lang.cat~74ccb95d9a"(ptr %v158, ptr %v159)
-  %v162 = call ptr @"lang.cat~e65be392cf"(ptr %v160)
-  %v163 = call ptr @"lang.render~a4922e9979"(i64 %v106)
-  %v164 = call ptr @"lang.cat~4b4f58a693"(ptr %v162, ptr %v163)
-  %v166 = call ptr @"lang.cat~4d7b692016"(ptr %v164)
-  %v167 = call ptr @"written~c604e4480f"(double %v81, i64 %v25)
-  %v168 = call ptr @"lang.cat~74ccb95d9a"(ptr %v166, ptr %v167)
-  %v170 = icmp eq i64 %v70, 0
-  br i1 %v170, label %.then127, label %.else128
+  %.e98 = getelementptr inbounds ptr, ptr %.d97, i64 %v73
+  %v130 = load ptr, ptr %.e98
+  %v132 = call ptr @"lang.cat~39a3a106f1"(ptr %v130)
+  %v134 = call ptr @gen_filled(i64 %v109, i64 4)
+  %v135 = call ptr @"lang.cat~74ccb95d9a"(ptr %v132, ptr %v134)
+  %v137 = call ptr @"lang.cat~56ab58894f"(ptr %v135)
+  %v139 = call ptr @gen_filled(i64 %v107, i64 2)
+  %v140 = call ptr @"lang.cat~74ccb95d9a"(ptr %v137, ptr %v139)
+  %v142 = call ptr @"lang.cat~56ab58894f"(ptr %v140)
+  %v144 = call ptr @gen_filled(i64 %v102, i64 2)
+  %v145 = call ptr @"lang.cat~74ccb95d9a"(ptr %v142, ptr %v144)
+  %v147 = call ptr @"lang.cat~c07fb9470e"(ptr %v145)
+  %v149 = call ptr @gen_filled(i64 %v104, i64 2)
+  %v150 = call ptr @"lang.cat~74ccb95d9a"(ptr %v147, ptr %v149)
+  %v152 = call ptr @"lang.cat~c343e1084e"(ptr %v150)
+  %v154 = call ptr @gen_filled(i64 %v106, i64 2)
+  %v155 = call ptr @"lang.cat~74ccb95d9a"(ptr %v152, ptr %v154)
+  %v157 = call ptr @"lang.cat~c343e1084e"(ptr %v155)
+  %v159 = call ptr @gen_filled(i64 %v108, i64 2)
+  %v160 = call ptr @"lang.cat~74ccb95d9a"(ptr %v157, ptr %v159)
+  %v162 = call ptr @"lang.cat~c07fb9470e"(ptr %v160)
+  %v163 = call ptr @gen_weekday(i64 %v103)
+  %v164 = call ptr @"lang.cat~74ccb95d9a"(ptr %v162, ptr %v163)
+  %v166 = call ptr @"lang.cat~e65be392cf"(ptr %v164)
+  %v167 = call ptr @"lang.render~a4922e9979"(i64 %v110)
+  %v168 = call ptr @"lang.cat~4b4f58a693"(ptr %v166, ptr %v167)
+  %v170 = call ptr @"lang.cat~4d7b692016"(ptr %v168)
+  %v171 = call ptr @"written~c604e4480f"(double %v85, i64 %v25)
+  %v172 = call ptr @"lang.cat~74ccb95d9a"(ptr %v170, ptr %v171)
+  %v174 = icmp eq i64 %v74, 0
+  br i1 %v174, label %.then127, label %.else128
 .then127:
-  br i1 %v119, label %.then130, label %.else131
+  br i1 %v123, label %.then130, label %.else131
 .then130:
-  %v174 = icmp slt i64 %v121, %v71
-  br i1 %v174, label %.then134, label %.else135
+  %v178 = icmp slt i64 %v125, %v75
+  br i1 %v178, label %.then134, label %.else135
 .then134:
-  %v178 = sub nsw i64 %v71, %v121
-  %v179 = call ptr @"lang.render~a4922e9979"(i64 %v178)
-  %v181 = call ptr @"lang.cat~04712a8010"(ptr %v179)
-  store ptr %v181, ptr %.s140
+  %v182 = sub nsw i64 %v75, %v125
+  %v183 = call ptr @"lang.render~a4922e9979"(i64 %v182)
+  %v185 = call ptr @"lang.cat~04712a8010"(ptr %v183)
+  store ptr %v185, ptr %.s140
   br label %.join136
 .else135:
-  %v184 = sub nsw i64 %v121, %v71
-  %v185 = call ptr @"lang.render~a4922e9979"(i64 %v184)
-  %v187 = call ptr @"lang.cat~e6cd492593"(ptr %v185)
-  store ptr %v187, ptr %.s140
+  %v188 = sub nsw i64 %v125, %v75
+  %v189 = call ptr @"lang.render~a4922e9979"(i64 %v188)
+  %v191 = call ptr @"lang.cat~e6cd492593"(ptr %v189)
+  store ptr %v191, ptr %.s140
   br label %.join136
 .join136:
-  %v175 = load ptr, ptr %.s140
-  %v189 = call ptr @"lang.cat~e3cea65e3e"(ptr %v175)
-  store ptr %v189, ptr %.s145
+  %v179 = load ptr, ptr %.s140
+  %v193 = call ptr @"lang.cat~e3cea65e3e"(ptr %v179)
+  store ptr %v193, ptr %.s145
   br label %.join132
 .else131:
   store ptr @.str.1, ptr %.s145
   br label %.join132
 .join132:
-  %v173 = load ptr, ptr %.s145
-  store ptr %v173, ptr %.s146
+  %v177 = load ptr, ptr %.s145
+  store ptr %v177, ptr %.s146
   br label %.join129
 .else128:
   store ptr @.str.1, ptr %.s146
   br label %.join129
 .join129:
-  %v171 = load ptr, ptr %.s146
-  %v193 = call ptr @"lang.cat~74ccb95d9a"(ptr %v168, ptr %v171)
-  %v194 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v193)
-  %v196 = add nuw nsw i64 %v69, 1
-  store i64 %v196, ptr %.s40
-  store i64 %v120, ptr %.s41
-  store i64 %v121, ptr %.s42
-  store i64 %v72, ptr %.s43
+  %v175 = load ptr, ptr %.s146
+  %v197 = call ptr @"lang.cat~74ccb95d9a"(ptr %v172, ptr %v175)
+  %v198 = call i64 @"win/print.print_str~a1307fa8dc"(ptr %v197)
+  %v200 = add nuw nsw i64 %v73, 1
+  store i64 %v200, ptr %.s40
+  store i64 %v124, ptr %.s41
+  store i64 %v125, ptr %.s42
+  store i64 %v76, ptr %.s43
   br label %.head38
 .exit39:
-  %v68 = load i64, ptr %.s47
-  %v198 = icmp eq i64 %v68, 0
-  %.sel151 = select i1 %v198, i64 0, i64 1
+  %v72 = load i64, ptr %.s47
+  %v202 = icmp eq i64 %v72, 0
+  %.sel151 = select i1 %v202, i64 0, i64 1
   store i64 %.sel151, ptr %.s152
-  %v199 = load i64, ptr %.s152
-  %.c153 = trunc i64 %v199 to i32
+  %v203 = load i64, ptr %.s152
+  %.c153 = trunc i64 %v203 to i32
   call void @ExitProcess(i32 %.c153)
   unreachable
 .join27:
@@ -675,7 +674,7 @@ define internal nonnull dereferenceable(8) align 8 ptr @gen_os_host_Args() #0 {
 entry:
   %.s5 = alloca i64
   %.s7 = alloca i64
-  %.s16 = alloca i64
+  %.s17 = alloca i64
   %v0 = call ptr @GetCommandLineA()
   %.c1 = call i32 @lstrlenA(ptr %v0)
   %v1 = sext i32 %.c1 to i64
@@ -694,42 +693,420 @@ entry:
   %.c11 = getelementptr inbounds i8, ptr %v17, i64 8
   %.c12 = trunc i64 %v20 to i32
   %v21 = call ptr @lstrcpynA(ptr %.c11, ptr %v0, i32 %.c12)
-  %.agg13 = call { i64, ptr, ptr } @"os/host.argv~d1a4c03cf8"(ptr %v17, i64 %v4)
-  %v23 = extractvalue { i64, ptr, ptr } %.agg13, 0
-  %v24 = extractvalue { i64, ptr, ptr } %.agg13, 1
-  %v25 = extractvalue { i64, ptr, ptr } %.agg13, 2
-  %v27 = call ptr @term.lang.allocate_raw(i64 %v23, i64 8)
-  store i64 %v23, ptr %v27
+  %.agg13 = call { ptr, ptr, i64 } @gen_os_host_argv(ptr %v17, i64 %v4)
+  %v23 = extractvalue { ptr, ptr, i64 } %.agg13, 0
+  %v24 = extractvalue { ptr, ptr, i64 } %.agg13, 1
+  %v25 = extractvalue { ptr, ptr, i64 } %.agg13, 2
+  %v26 = getelementptr i8, ptr %v17, i64 0
+  %v27 = load i64, ptr %v17
+  %v29 = call i1 @term.lang.release(ptr %v26, i64 %v27, i64 1)
+  %v41 = call ptr @term.lang.allocate_raw(i64 %v25, i64 8)
+  store i64 %v25, ptr %v41
+  store i64 0, ptr %.s17
+  br label %.tab18
+.tab18:
+  %v43 = load i64, ptr %.s17
+  %.c22 = icmp slt i64 %v43, %v25
+  br i1 %.c22, label %.tabbody19, label %.tabdone21
+.tabbody19:
+  %v44 = call i64 @"os/host.arg_lo~57e99cd55d"(i64 %v43, ptr %v24)
+  %v45 = call i64 @"os/host.arg_hi~b517c4d3fb"(i64 %v43, ptr %v24)
+  %v46 = call ptr @gen_os_host_slice(ptr %v23, i64 %v44, i64 %v45)
+  %v55 = call ptr @gen_os_host_text_of(ptr %v46)
+  %v56 = getelementptr i8, ptr %v46, i64 0
+  %v57 = load i64, ptr %v46
+  %v59 = call i1 @term.lang.release(ptr %v56, i64 %v57, i64 1)
+  %.d28 = getelementptr inbounds i8, ptr %v41, i64 8
+  %.e29 = getelementptr inbounds ptr, ptr %.d28, i64 %v43
+  store ptr %v55, ptr %.e29
+  br label %.tabnext20
+.tabnext20:
+  %.k30 = add nuw nsw i64 %v43, 1
+  store i64 %.k30, ptr %.s17
+  br label %.tab18
+.tabdone21:
+  %v60 = getelementptr i8, ptr %v23, i64 0
+  %v61 = load i64, ptr %v23
+  %v63 = call i1 @term.lang.release(ptr %v60, i64 %v61, i64 1)
+  %v64 = getelementptr i8, ptr %v24, i64 0
+  %v65 = load i64, ptr %v24
+  %v67 = call i1 @term.lang.release(ptr %v64, i64 %v65, i64 4)
+  ret ptr %v41
+}
+
+define internal { ptr, ptr, i64 } @gen_os_host_argv(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1) #0 {
+entry:
+  %.s5 = alloca i64
+  %.s8 = alloca i64
+  %.s15 = alloca i64
+  %.s16 = alloca i64
+  %.s17 = alloca i64
+  %.s18 = alloca i64
+  %.s19 = alloca i64
+  %.s20 = alloca i64
+  %.s21 = alloca ptr
+  %.s22 = alloca ptr
+  %.s28 = alloca i1
+  %.s35 = alloca ptr
+  %.s36 = alloca ptr
+  %.s37 = alloca i64
+  %.s62 = alloca i1
+  %.s97 = alloca i1
+  %.s98 = alloca i1
+  %.s99 = alloca i1
+  %.s131 = alloca i1
+  %.s144 = alloca i1
+  %.s145 = alloca i1
+  %.s160 = alloca i1
+  %.s169 = alloca i1
+  %v7 = load i64, ptr %v0
+  %v8 = icmp samesign sgt i64 %v1, %v7
+  br i1 %v8, label %.then2, label %.else3
+.then2:
+  %v12 = load i64, ptr %v0
+  store i64 %v12, ptr %.s5
+  br label %.join4
+.else3:
+  %v16 = icmp samesign slt i64 %v1, 0
+  %.sel7 = select i1 %v16, i64 0, i64 %v1
+  store i64 %.sel7, ptr %.s8
+  %v17 = load i64, ptr %.s8
+  store i64 %v17, ptr %.s5
+  br label %.join4
+.join4:
+  %v9 = load i64, ptr %.s5
+  %v22 = add nuw nsw i64 %v9, 1
+  %v24 = call ptr @term.lang.allocate(i64 %v22, i64 1)
+  store i64 %v22, ptr %v24
+  %v27 = add nuw nsw i64 %v9, 1
+  %v29 = call ptr @term.lang.allocate(i64 %v27, i64 4)
+  store i64 %v27, ptr %v29
+  store i64 0, ptr %.s15
   store i64 0, ptr %.s16
-  br label %.tab17
-.tab17:
-  %v29 = load i64, ptr %.s16
-  %.c21 = icmp slt i64 %v29, %v23
-  br i1 %.c21, label %.tabbody18, label %.tabdone20
-.tabbody18:
-  %v30 = call i64 @"os/host.arg_lo~57e99cd55d"(i64 %v29, ptr %v25)
-  %v31 = call i64 @"os/host.arg_hi~b517c4d3fb"(i64 %v29, ptr %v25)
-  %v32 = call ptr @"os/host.slice~ea0a5995a7"(i64 %v31, i64 %v30, ptr %v24)
-  %v33 = call ptr @gen_os_host_text_of(ptr %v32)
-  %v34 = getelementptr i8, ptr %v32, i64 0
-  %v35 = load i64, ptr %v32
-  %v37 = call i1 @term.lang.release(ptr %v34, i64 %v35, i64 1)
-  %.d27 = getelementptr inbounds i8, ptr %v27, i64 8
-  %.e28 = getelementptr inbounds ptr, ptr %.d27, i64 %v29
-  store ptr %v33, ptr %.e28
-  br label %.tabnext19
-.tabnext19:
-  %.k29 = add nuw nsw i64 %v29, 1
-  store i64 %.k29, ptr %.s16
-  br label %.tab17
-.tabdone20:
-  %v38 = getelementptr i8, ptr %v24, i64 0
-  %v39 = load i64, ptr %v24
-  %v41 = call i1 @term.lang.release(ptr %v38, i64 %v39, i64 1)
-  %v42 = getelementptr i8, ptr %v25, i64 0
-  %v43 = load i64, ptr %v25
-  %v45 = call i1 @term.lang.release(ptr %v42, i64 %v43, i64 4)
-  ret ptr %v27
+  store i64 0, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 0, ptr %.s19
+  store i64 0, ptr %.s20
+  store ptr %v24, ptr %.s21
+  store ptr %v29, ptr %.s22
+  br label %.head13
+.head13:
+  %v40 = load i64, ptr %.s15
+  %v41 = load i64, ptr %.s16
+  %v42 = load i64, ptr %.s17
+  %v43 = load i64, ptr %.s18
+  %v44 = load i64, ptr %.s19
+  %v45 = load i64, ptr %.s20
+  %v46 = load ptr, ptr %.s21
+  %v47 = load ptr, ptr %.s22
+  %v48 = icmp samesign sge i64 %v40, %v9
+  br i1 %v48, label %.then24, label %.else25
+.then24:
+  %v53 = icmp eq i64 %v44, 1
+  store i1 %v53, ptr %.s28
+  br label %.join26
+.else25:
+  store i1 false, ptr %.s28
+  br label %.join26
+.join26:
+  %v49 = load i1, ptr %.s28
+  br i1 %v49, label %.then29, label %.else30
+.then29:
+  %.d31 = getelementptr inbounds i8, ptr %v47, i64 8
+  %.e32 = getelementptr inbounds i32, ptr %.d31, i64 %v45
+  %.z33 = trunc i64 %v41 to i32
+  store i32 %.z33, ptr %.e32
+  %v63 = add nuw nsw i64 %v45, 1
+  store ptr %v46, ptr %.s35
+  store ptr %v47, ptr %.s36
+  store i64 %v63, ptr %.s37
+  br label %.exit14
+.else30:
+  %v64 = icmp samesign sge i64 %v40, %v9
+  br i1 %v64, label %.then39, label %.else40
+.then39:
+  store ptr %v46, ptr %.s35
+  store ptr %v47, ptr %.s36
+  store i64 %v45, ptr %.s37
+  br label %.exit14
+.else40:
+  %.d41 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e42 = getelementptr inbounds i8, ptr %.d41, i64 %v40
+  %.b43 = load i8, ptr %.e42
+  %v69 = zext i8 %.b43 to i64
+  %v71 = icmp eq i64 %v69, 92
+  br i1 %v71, label %.then45, label %.else46
+.then45:
+  %.d47 = getelementptr inbounds i8, ptr %v46, i64 8
+  %.e48 = getelementptr inbounds i8, ptr %.d47, i64 %v41
+  %.z49 = trunc i64 92 to i8
+  store i8 %.z49, ptr %.e48
+  %v76 = add nuw nsw i64 %v40, 1
+  %v78 = add nuw nsw i64 %v41, 1
+  %v80 = add nuw nsw i64 %v43, 1
+  store i64 %v76, ptr %.s15
+  store i64 %v78, ptr %.s16
+  store i64 %v42, ptr %.s17
+  store i64 %v80, ptr %.s18
+  store i64 1, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else46:
+  %.d53 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e54 = getelementptr inbounds i8, ptr %.d53, i64 %v40
+  %.b55 = load i8, ptr %.e54
+  %v83 = zext i8 %.b55 to i64
+  %v85 = icmp eq i64 %v83, 34
+  br i1 %v85, label %.then57, label %.else58
+.then57:
+  %v89 = urem i64 %v43, 2
+  %v91 = icmp eq i64 %v89, 1
+  store i1 %v91, ptr %.s62
+  br label %.join59
+.else58:
+  store i1 false, ptr %.s62
+  br label %.join59
+.join59:
+  %v86 = load i1, ptr %.s62
+  br i1 %v86, label %.then63, label %.else64
+.then63:
+  %v95 = sub nsw i64 %v41, %v43
+  %v97 = udiv i64 %v43, 2
+  %v98 = add nsw i64 %v95, %v97
+  %.d68 = getelementptr inbounds i8, ptr %v46, i64 8
+  %.e69 = getelementptr inbounds i8, ptr %.d68, i64 %v98
+  %.z70 = trunc i64 34 to i8
+  store i8 %.z70, ptr %.e69
+  %v102 = add nuw nsw i64 %v40, 1
+  %v103 = sub nsw i64 %v41, %v43
+  %v105 = udiv i64 %v43, 2
+  %v106 = add nsw i64 %v103, %v105
+  %v108 = add nuw nsw i64 %v106, 1
+  store i64 %v102, ptr %.s15
+  store i64 %v108, ptr %.s16
+  store i64 %v42, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 1, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else64:
+  %.d76 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e77 = getelementptr inbounds i8, ptr %.d76, i64 %v40
+  %.b78 = load i8, ptr %.e77
+  %v111 = zext i8 %.b78 to i64
+  %v113 = icmp eq i64 %v111, 34
+  br i1 %v113, label %.then80, label %.else81
+.then80:
+  %v117 = icmp eq i64 %v42, 1
+  br i1 %v117, label %.then84, label %.else85
+.then84:
+  %v121 = add nuw nsw i64 %v40, 1
+  %v122 = icmp samesign slt i64 %v121, %v9
+  br i1 %v122, label %.then89, label %.else90
+.then89:
+  %v127 = add nuw nsw i64 %v40, 1
+  %.d93 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e94 = getelementptr inbounds i8, ptr %.d93, i64 %v127
+  %.b95 = load i8, ptr %.e94
+  %v128 = zext i8 %.b95 to i64
+  %v130 = icmp eq i64 %v128, 34
+  store i1 %v130, ptr %.s97
+  br label %.join91
+.else90:
+  store i1 false, ptr %.s97
+  br label %.join91
+.join91:
+  %v123 = load i1, ptr %.s97
+  store i1 %v123, ptr %.s98
+  br label %.join86
+.else85:
+  store i1 false, ptr %.s98
+  br label %.join86
+.join86:
+  %v118 = load i1, ptr %.s98
+  store i1 %v118, ptr %.s99
+  br label %.join82
+.else81:
+  store i1 false, ptr %.s99
+  br label %.join82
+.join82:
+  %v114 = load i1, ptr %.s99
+  br i1 %v114, label %.then100, label %.else101
+.then100:
+  %v141 = sub nsw i64 %v41, %v43
+  %v143 = udiv i64 %v43, 2
+  %v144 = add nsw i64 %v141, %v143
+  %.d105 = getelementptr inbounds i8, ptr %v46, i64 8
+  %.e106 = getelementptr inbounds i8, ptr %.d105, i64 %v144
+  %.z107 = trunc i64 34 to i8
+  store i8 %.z107, ptr %.e106
+  %v148 = add nuw nsw i64 %v40, 2
+  %v149 = sub nsw i64 %v41, %v43
+  %v151 = udiv i64 %v43, 2
+  %v152 = add nsw i64 %v149, %v151
+  %v154 = add nuw nsw i64 %v152, 1
+  store i64 %v148, ptr %.s15
+  store i64 %v154, ptr %.s16
+  store i64 0, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 1, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else101:
+  %.d113 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e114 = getelementptr inbounds i8, ptr %.d113, i64 %v40
+  %.b115 = load i8, ptr %.e114
+  %v158 = zext i8 %.b115 to i64
+  %v160 = icmp eq i64 %v158, 34
+  br i1 %v160, label %.then117, label %.else118
+.then117:
+  %v163 = add nuw nsw i64 %v40, 1
+  %v164 = sub nsw i64 %v41, %v43
+  %v166 = udiv i64 %v43, 2
+  %v167 = add nsw i64 %v164, %v166
+  %v169 = sub nuw nsw i64 1, %v42
+  store i64 %v163, ptr %.s15
+  store i64 %v167, ptr %.s16
+  store i64 %v169, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 1, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else118:
+  %.d124 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e125 = getelementptr inbounds i8, ptr %.d124, i64 %v40
+  %.b126 = load i8, ptr %.e125
+  %v173 = zext i8 %.b126 to i64
+  %v175 = icmp eq i64 %v173, 32
+  br i1 %v175, label %.then128, label %.else129
+.then128:
+  store i1 true, ptr %.s131
+  br label %.join130
+.else129:
+  %.d132 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e133 = getelementptr inbounds i8, ptr %.d132, i64 %v40
+  %.b134 = load i8, ptr %.e133
+  %v180 = zext i8 %.b134 to i64
+  %v182 = icmp eq i64 %v180, 9
+  store i1 %v182, ptr %.s131
+  br label %.join130
+.join130:
+  %v176 = load i1, ptr %.s131
+  br i1 %v176, label %.then136, label %.else137
+.then136:
+  %v185 = icmp eq i64 %v42, 0
+  br i1 %v185, label %.then140, label %.else141
+.then140:
+  %v189 = icmp eq i64 %v44, 1
+  store i1 %v189, ptr %.s144
+  br label %.join142
+.else141:
+  store i1 false, ptr %.s144
+  br label %.join142
+.join142:
+  %v186 = load i1, ptr %.s144
+  store i1 %v186, ptr %.s145
+  br label %.join138
+.else137:
+  store i1 false, ptr %.s145
+  br label %.join138
+.join138:
+  %v183 = load i1, ptr %.s145
+  br i1 %v183, label %.then146, label %.else147
+.then146:
+  %.d148 = getelementptr inbounds i8, ptr %v47, i64 8
+  %.e149 = getelementptr inbounds i32, ptr %.d148, i64 %v45
+  %.z150 = trunc i64 %v41 to i32
+  store i32 %.z150, ptr %.e149
+  %v200 = add nuw nsw i64 %v40, 1
+  %v202 = add nuw nsw i64 %v45, 1
+  store i64 %v200, ptr %.s15
+  store i64 %v41, ptr %.s16
+  store i64 0, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 0, ptr %.s19
+  store i64 %v202, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else147:
+  %.d153 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e154 = getelementptr inbounds i8, ptr %.d153, i64 %v40
+  %.b155 = load i8, ptr %.e154
+  %v206 = zext i8 %.b155 to i64
+  %v208 = icmp eq i64 %v206, 32
+  br i1 %v208, label %.then157, label %.else158
+.then157:
+  store i1 true, ptr %.s160
+  br label %.join159
+.else158:
+  %.d161 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e162 = getelementptr inbounds i8, ptr %.d161, i64 %v40
+  %.b163 = load i8, ptr %.e162
+  %v213 = zext i8 %.b163 to i64
+  %v215 = icmp eq i64 %v213, 9
+  store i1 %v215, ptr %.s160
+  br label %.join159
+.join159:
+  %v209 = load i1, ptr %.s160
+  br i1 %v209, label %.then165, label %.else166
+.then165:
+  %v218 = icmp eq i64 %v42, 0
+  store i1 %v218, ptr %.s169
+  br label %.join167
+.else166:
+  store i1 false, ptr %.s169
+  br label %.join167
+.join167:
+  %v216 = load i1, ptr %.s169
+  br i1 %v216, label %.then170, label %.else171
+.then170:
+  %v224 = add nuw nsw i64 %v40, 1
+  store i64 %v224, ptr %.s15
+  store i64 %v41, ptr %.s16
+  store i64 0, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 0, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.else171:
+  %.d173 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e174 = getelementptr inbounds i8, ptr %.d173, i64 %v40
+  %.b175 = load i8, ptr %.e174
+  %v228 = zext i8 %.b175 to i64
+  %.d176 = getelementptr inbounds i8, ptr %v46, i64 8
+  %.e177 = getelementptr inbounds i8, ptr %.d176, i64 %v41
+  %.z178 = trunc i64 %v228 to i8
+  store i8 %.z178, ptr %.e177
+  %v231 = add nuw nsw i64 %v40, 1
+  %v233 = add nuw nsw i64 %v41, 1
+  store i64 %v231, ptr %.s15
+  store i64 %v233, ptr %.s16
+  store i64 %v42, ptr %.s17
+  store i64 0, ptr %.s18
+  store i64 1, ptr %.s19
+  store i64 %v45, ptr %.s20
+  store ptr %v46, ptr %.s21
+  store ptr %v47, ptr %.s22
+  br label %.head13
+.exit14:
+  %v37 = load ptr, ptr %.s35
+  %v38 = load ptr, ptr %.s36
+  %v39 = load i64, ptr %.s37
+  %.r181 = insertvalue { ptr, ptr, i64 } undef, ptr %v37, 0
+  %.r182 = insertvalue { ptr, ptr, i64 } %.r181, ptr %v38, 1
+  %.r183 = insertvalue { ptr, ptr, i64 } %.r182, i64 %v39, 2
+  ret { ptr, ptr, i64 } %.r183
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_os_host_repair(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -806,32 +1183,32 @@ entry:
   %v51 = load i1, ptr %.s29
   br i1 %v51, label %.then30, label %.else31
 .then30:
-  %v64 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
-  %v66 = add nuw nsw i64 %v25, 1
-  %v68 = call ptr @"os/host.put~4fcf82de14"(i64 %v66, ptr %v64, i64 191)
-  %v70 = add nuw nsw i64 %v25, 2
-  %v72 = call ptr @"os/host.put~4fcf82de14"(i64 %v70, ptr %v68, i64 189)
-  %v74 = add nuw nsw i64 %v25, 3
-  store ptr %v72, ptr %.s22
-  store i64 %v74, ptr %.s23
+  %v65 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
+  %v67 = add nuw nsw i64 %v25, 1
+  %v70 = call ptr @"os/host.put~4fcf82de14"(i64 %v67, ptr %v65, i64 191)
+  %v72 = add nuw nsw i64 %v25, 2
+  %v75 = call ptr @"os/host.put~4fcf82de14"(i64 %v72, ptr %v70, i64 189)
+  %v77 = add nuw nsw i64 %v25, 3
+  store ptr %v75, ptr %.s22
+  store i64 %v77, ptr %.s23
   br label %.exit6
 .else31:
-  %v75 = icmp samesign sge i64 %v24, %v4
-  br i1 %v75, label %.then39, label %.else40
+  %v78 = icmp samesign sge i64 %v24, %v4
+  br i1 %v78, label %.then39, label %.else40
 .then39:
   store ptr %v30, ptr %.s22
   store i64 %v25, ptr %.s23
   br label %.exit6
 .else40:
-  %v81 = icmp samesign sgt i64 %v27, 0
-  br i1 %v81, label %.then42, label %.else43
+  %v84 = icmp samesign sgt i64 %v27, 0
+  br i1 %v84, label %.then42, label %.else43
 .then42:
   %.d45 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e46 = getelementptr inbounds i8, ptr %.d45, i64 %v24
   %.b47 = load i8, ptr %.e46
-  %v84 = zext i8 %.b47 to i64
-  %v85 = icmp samesign slt i64 %v84, %v28
-  br i1 %v85, label %.then49, label %.else50
+  %v87 = zext i8 %.b47 to i64
+  %v88 = icmp samesign slt i64 %v87, %v28
+  br i1 %v88, label %.then49, label %.else50
 .then49:
   store i1 true, ptr %.s52
   br label %.join51
@@ -839,369 +1216,421 @@ entry:
   %.d53 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e54 = getelementptr inbounds i8, ptr %.d53, i64 %v24
   %.b55 = load i8, ptr %.e54
-  %v92 = zext i8 %.b55 to i64
-  %v93 = icmp samesign sgt i64 %v92, %v29
-  store i1 %v93, ptr %.s52
+  %v95 = zext i8 %.b55 to i64
+  %v96 = icmp samesign sgt i64 %v95, %v29
+  store i1 %v96, ptr %.s52
   br label %.join51
 .join51:
-  %v86 = load i1, ptr %.s52
-  store i1 %v86, ptr %.s57
+  %v89 = load i1, ptr %.s52
+  store i1 %v89, ptr %.s57
   br label %.join44
 .else43:
   store i1 false, ptr %.s57
   br label %.join44
 .join44:
-  %v82 = load i1, ptr %.s57
-  br i1 %v82, label %.then58, label %.else59
+  %v85 = load i1, ptr %.s57
+  br i1 %v85, label %.then58, label %.else59
 .then58:
-  %v98 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
-  %v100 = add nuw nsw i64 %v25, 1
-  %v102 = call ptr @"os/host.put~4fcf82de14"(i64 %v100, ptr %v98, i64 191)
-  %v104 = add nuw nsw i64 %v25, 2
-  %v106 = call ptr @"os/host.put~4fcf82de14"(i64 %v104, ptr %v102, i64 189)
-  %v108 = add nuw nsw i64 %v25, 3
+  %v102 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
+  %v104 = add nuw nsw i64 %v25, 1
+  %v107 = call ptr @"os/host.put~4fcf82de14"(i64 %v104, ptr %v102, i64 191)
+  %v109 = add nuw nsw i64 %v25, 2
+  %v112 = call ptr @"os/host.put~4fcf82de14"(i64 %v109, ptr %v107, i64 189)
+  %v114 = add nuw nsw i64 %v25, 3
   store i64 %v24, ptr %.s7
-  store i64 %v108, ptr %.s8
+  store i64 %v114, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 0, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v106, ptr %.s13
+  store ptr %v112, ptr %.s13
   br label %.head5
 .else59:
-  %v113 = icmp eq i64 %v27, 1
-  br i1 %v113, label %.then67, label %.else68
+  %v119 = icmp eq i64 %v27, 1
+  br i1 %v119, label %.then67, label %.else68
 .then67:
-  %v115 = add nuw nsw i64 %v25, %v24
-  %v116 = sub nsw i64 %v115, %v26
+  %v121 = add nuw nsw i64 %v25, %v24
+  %v122 = sub nsw i64 %v121, %v26
   %.d71 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e72 = getelementptr inbounds i8, ptr %.d71, i64 %v24
   %.b73 = load i8, ptr %.e72
-  %v117 = zext i8 %.b73 to i64
-  %v118 = call ptr @"os/host.put~40b7f021b1"(i64 %v116, ptr %v30, i64 %v117)
-  %v120 = add nuw nsw i64 %v24, 1
-  %v121 = add nuw nsw i64 %v25, %v24
-  %v122 = sub nsw i64 %v121, %v26
-  %v124 = add nsw i64 %v122, 1
+  %v123 = zext i8 %.b73 to i64
+  %v124 = call ptr @"os/host.put~40b7f021b1"(i64 %v122, ptr %v30, i64 %v123)
   %v126 = add nuw nsw i64 %v24, 1
-  store i64 %v120, ptr %.s7
-  store i64 %v124, ptr %.s8
-  store i64 %v126, ptr %.s9
+  %v127 = add nuw nsw i64 %v25, %v24
+  %v128 = sub nsw i64 %v127, %v26
+  %v130 = add nsw i64 %v128, 1
+  %v132 = add nuw nsw i64 %v24, 1
+  store i64 %v126, ptr %.s7
+  store i64 %v130, ptr %.s8
+  store i64 %v132, ptr %.s9
   store i64 0, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v118, ptr %.s13
+  store ptr %v124, ptr %.s13
   br label %.head5
 .else68:
-  %v132 = icmp samesign sgt i64 %v27, 1
-  br i1 %v132, label %.then81, label %.else82
+  %v138 = icmp samesign sgt i64 %v27, 1
+  br i1 %v138, label %.then81, label %.else82
 .then81:
-  %v134 = add nuw nsw i64 %v25, %v24
-  %v135 = sub nsw i64 %v134, %v26
+  %v140 = add nuw nsw i64 %v25, %v24
+  %v141 = sub nsw i64 %v140, %v26
   %.d85 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e86 = getelementptr inbounds i8, ptr %.d85, i64 %v24
   %.b87 = load i8, ptr %.e86
-  %v136 = zext i8 %.b87 to i64
-  %v137 = call ptr @"os/host.put~40b7f021b1"(i64 %v135, ptr %v30, i64 %v136)
-  %v139 = add nuw nsw i64 %v24, 1
-  %v141 = sub nuw nsw i64 %v27, 1
-  store i64 %v139, ptr %.s7
+  %v142 = zext i8 %.b87 to i64
+  %v143 = call ptr @"os/host.put~40b7f021b1"(i64 %v141, ptr %v30, i64 %v142)
+  %v145 = add nuw nsw i64 %v24, 1
+  %v147 = sub nuw nsw i64 %v27, 1
+  store i64 %v145, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v26, ptr %.s9
-  store i64 %v141, ptr %.s10
+  store i64 %v147, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v137, ptr %.s13
+  store ptr %v143, ptr %.s13
   br label %.head5
 .else82:
   %.d91 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e92 = getelementptr inbounds i8, ptr %.d91, i64 %v24
   %.b93 = load i8, ptr %.e92
-  %v145 = zext i8 %.b93 to i64
-  %v147 = icmp samesign slt i64 %v145, 128
-  br i1 %v147, label %.then95, label %.else96
+  %v151 = zext i8 %.b93 to i64
+  %v153 = icmp samesign slt i64 %v151, 128
+  br i1 %v153, label %.then95, label %.else96
 .then95:
   %.d97 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e98 = getelementptr inbounds i8, ptr %.d97, i64 %v24
   %.b99 = load i8, ptr %.e98
-  %v149 = zext i8 %.b99 to i64
-  %v150 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v149)
-  %v152 = add nuw nsw i64 %v24, 1
-  %v154 = add nuw nsw i64 %v25, 1
-  %v156 = add nuw nsw i64 %v24, 1
-  store i64 %v152, ptr %.s7
-  store i64 %v154, ptr %.s8
-  store i64 %v156, ptr %.s9
+  %v155 = zext i8 %.b99 to i64
+  %v156 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v155)
+  %v158 = add nuw nsw i64 %v24, 1
+  %v160 = add nuw nsw i64 %v25, 1
+  %v162 = add nuw nsw i64 %v24, 1
+  store i64 %v158, ptr %.s7
+  store i64 %v160, ptr %.s8
+  store i64 %v162, ptr %.s9
   store i64 0, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v150, ptr %.s13
+  store ptr %v156, ptr %.s13
   br label %.head5
 .else96:
   %.d104 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e105 = getelementptr inbounds i8, ptr %.d104, i64 %v24
   %.b106 = load i8, ptr %.e105
-  %v161 = zext i8 %.b106 to i64
-  %v163 = icmp samesign sge i64 %v161, 194
-  br i1 %v163, label %.then108, label %.else109
+  %v167 = zext i8 %.b106 to i64
+  %v169 = icmp samesign sge i64 %v167, 194
+  br i1 %v169, label %.then108, label %.else109
 .then108:
   %.d111 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e112 = getelementptr inbounds i8, ptr %.d111, i64 %v24
   %.b113 = load i8, ptr %.e112
-  %v166 = zext i8 %.b113 to i64
-  %v168 = icmp samesign slt i64 %v166, 224
-  store i1 %v168, ptr %.s115
+  %v172 = zext i8 %.b113 to i64
+  %v174 = icmp samesign slt i64 %v172, 224
+  store i1 %v174, ptr %.s115
   br label %.join110
 .else109:
   store i1 false, ptr %.s115
   br label %.join110
 .join110:
-  %v164 = load i1, ptr %.s115
-  br i1 %v164, label %.then116, label %.else117
+  %v170 = load i1, ptr %.s115
+  br i1 %v170, label %.then116, label %.else117
 .then116:
   %.d118 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e119 = getelementptr inbounds i8, ptr %.d118, i64 %v24
   %.b120 = load i8, ptr %.e119
-  %v172 = zext i8 %.b120 to i64
-  %v173 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v172)
-  %v175 = add nuw nsw i64 %v24, 1
-  store i64 %v175, ptr %.s7
+  %v178 = zext i8 %.b120 to i64
+  %v179 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v178)
+  %v181 = add nuw nsw i64 %v24, 1
+  store i64 %v181, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 1, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v173, ptr %.s13
+  store ptr %v179, ptr %.s13
   br label %.head5
 .else117:
   %.d123 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e124 = getelementptr inbounds i8, ptr %.d123, i64 %v24
   %.b125 = load i8, ptr %.e124
-  %v179 = zext i8 %.b125 to i64
-  %v181 = icmp eq i64 %v179, 224
-  br i1 %v181, label %.then127, label %.else128
+  %v185 = zext i8 %.b125 to i64
+  %v187 = icmp eq i64 %v185, 224
+  br i1 %v187, label %.then127, label %.else128
 .then127:
   %.d129 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e130 = getelementptr inbounds i8, ptr %.d129, i64 %v24
   %.b131 = load i8, ptr %.e130
-  %v183 = zext i8 %.b131 to i64
-  %v184 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v183)
-  %v186 = add nuw nsw i64 %v24, 1
-  store i64 %v186, ptr %.s7
+  %v189 = zext i8 %.b131 to i64
+  %v190 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v189)
+  %v192 = add nuw nsw i64 %v24, 1
+  store i64 %v192, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 2, ptr %.s10
   store i64 160, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v184, ptr %.s13
+  store ptr %v190, ptr %.s13
   br label %.head5
 .else128:
   %.d134 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e135 = getelementptr inbounds i8, ptr %.d134, i64 %v24
   %.b136 = load i8, ptr %.e135
-  %v191 = zext i8 %.b136 to i64
-  %v193 = icmp eq i64 %v191, 237
-  br i1 %v193, label %.then138, label %.else139
+  %v197 = zext i8 %.b136 to i64
+  %v199 = icmp eq i64 %v197, 237
+  br i1 %v199, label %.then138, label %.else139
 .then138:
   %.d140 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e141 = getelementptr inbounds i8, ptr %.d140, i64 %v24
   %.b142 = load i8, ptr %.e141
-  %v195 = zext i8 %.b142 to i64
-  %v196 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v195)
-  %v198 = add nuw nsw i64 %v24, 1
-  store i64 %v198, ptr %.s7
+  %v201 = zext i8 %.b142 to i64
+  %v202 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v201)
+  %v204 = add nuw nsw i64 %v24, 1
+  store i64 %v204, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 2, ptr %.s10
   store i64 128, ptr %.s11
   store i64 159, ptr %.s12
-  store ptr %v196, ptr %.s13
+  store ptr %v202, ptr %.s13
   br label %.head5
 .else139:
   %.d145 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e146 = getelementptr inbounds i8, ptr %.d145, i64 %v24
   %.b147 = load i8, ptr %.e146
-  %v203 = zext i8 %.b147 to i64
-  %v205 = icmp samesign sgt i64 %v203, 224
-  br i1 %v205, label %.then149, label %.else150
+  %v209 = zext i8 %.b147 to i64
+  %v211 = icmp samesign sgt i64 %v209, 224
+  br i1 %v211, label %.then149, label %.else150
 .then149:
   %.d152 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e153 = getelementptr inbounds i8, ptr %.d152, i64 %v24
   %.b154 = load i8, ptr %.e153
-  %v208 = zext i8 %.b154 to i64
-  %v210 = icmp samesign slt i64 %v208, 240
-  store i1 %v210, ptr %.s156
+  %v214 = zext i8 %.b154 to i64
+  %v216 = icmp samesign slt i64 %v214, 240
+  store i1 %v216, ptr %.s156
   br label %.join151
 .else150:
   store i1 false, ptr %.s156
   br label %.join151
 .join151:
-  %v206 = load i1, ptr %.s156
-  br i1 %v206, label %.then157, label %.else158
+  %v212 = load i1, ptr %.s156
+  br i1 %v212, label %.then157, label %.else158
 .then157:
   %.d159 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e160 = getelementptr inbounds i8, ptr %.d159, i64 %v24
   %.b161 = load i8, ptr %.e160
-  %v214 = zext i8 %.b161 to i64
-  %v215 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v214)
-  %v217 = add nuw nsw i64 %v24, 1
-  store i64 %v217, ptr %.s7
+  %v220 = zext i8 %.b161 to i64
+  %v221 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v220)
+  %v223 = add nuw nsw i64 %v24, 1
+  store i64 %v223, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 2, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v215, ptr %.s13
+  store ptr %v221, ptr %.s13
   br label %.head5
 .else158:
   %.d164 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e165 = getelementptr inbounds i8, ptr %.d164, i64 %v24
   %.b166 = load i8, ptr %.e165
-  %v221 = zext i8 %.b166 to i64
-  %v223 = icmp eq i64 %v221, 240
-  br i1 %v223, label %.then168, label %.else169
+  %v227 = zext i8 %.b166 to i64
+  %v229 = icmp eq i64 %v227, 240
+  br i1 %v229, label %.then168, label %.else169
 .then168:
   %.d170 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e171 = getelementptr inbounds i8, ptr %.d170, i64 %v24
   %.b172 = load i8, ptr %.e171
-  %v225 = zext i8 %.b172 to i64
-  %v226 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v225)
-  %v228 = add nuw nsw i64 %v24, 1
-  store i64 %v228, ptr %.s7
+  %v231 = zext i8 %.b172 to i64
+  %v232 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v231)
+  %v234 = add nuw nsw i64 %v24, 1
+  store i64 %v234, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 3, ptr %.s10
   store i64 144, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v226, ptr %.s13
+  store ptr %v232, ptr %.s13
   br label %.head5
 .else169:
   %.d175 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e176 = getelementptr inbounds i8, ptr %.d175, i64 %v24
   %.b177 = load i8, ptr %.e176
-  %v233 = zext i8 %.b177 to i64
-  %v235 = icmp samesign sgt i64 %v233, 240
-  br i1 %v235, label %.then179, label %.else180
+  %v239 = zext i8 %.b177 to i64
+  %v241 = icmp samesign sgt i64 %v239, 240
+  br i1 %v241, label %.then179, label %.else180
 .then179:
   %.d182 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e183 = getelementptr inbounds i8, ptr %.d182, i64 %v24
   %.b184 = load i8, ptr %.e183
-  %v238 = zext i8 %.b184 to i64
-  %v240 = icmp samesign slt i64 %v238, 244
-  store i1 %v240, ptr %.s186
+  %v244 = zext i8 %.b184 to i64
+  %v246 = icmp samesign slt i64 %v244, 244
+  store i1 %v246, ptr %.s186
   br label %.join181
 .else180:
   store i1 false, ptr %.s186
   br label %.join181
 .join181:
-  %v236 = load i1, ptr %.s186
-  br i1 %v236, label %.then187, label %.else188
+  %v242 = load i1, ptr %.s186
+  br i1 %v242, label %.then187, label %.else188
 .then187:
   %.d189 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e190 = getelementptr inbounds i8, ptr %.d189, i64 %v24
   %.b191 = load i8, ptr %.e190
-  %v244 = zext i8 %.b191 to i64
-  %v245 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v244)
-  %v247 = add nuw nsw i64 %v24, 1
-  store i64 %v247, ptr %.s7
+  %v250 = zext i8 %.b191 to i64
+  %v251 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v250)
+  %v253 = add nuw nsw i64 %v24, 1
+  store i64 %v253, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 3, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v245, ptr %.s13
+  store ptr %v251, ptr %.s13
   br label %.head5
 .else188:
   %.d194 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e195 = getelementptr inbounds i8, ptr %.d194, i64 %v24
   %.b196 = load i8, ptr %.e195
-  %v251 = zext i8 %.b196 to i64
-  %v253 = icmp eq i64 %v251, 244
-  br i1 %v253, label %.then198, label %.else199
+  %v257 = zext i8 %.b196 to i64
+  %v259 = icmp eq i64 %v257, 244
+  br i1 %v259, label %.then198, label %.else199
 .then198:
   %.d200 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e201 = getelementptr inbounds i8, ptr %.d200, i64 %v24
   %.b202 = load i8, ptr %.e201
-  %v255 = zext i8 %.b202 to i64
-  %v256 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v255)
-  %v258 = add nuw nsw i64 %v24, 1
-  store i64 %v258, ptr %.s7
+  %v261 = zext i8 %.b202 to i64
+  %v262 = call ptr @"os/host.put~83139c2ea5"(i64 %v25, ptr %v30, i64 %v261)
+  %v264 = add nuw nsw i64 %v24, 1
+  store i64 %v264, ptr %.s7
   store i64 %v25, ptr %.s8
   store i64 %v24, ptr %.s9
   store i64 3, ptr %.s10
   store i64 128, ptr %.s11
   store i64 143, ptr %.s12
-  store ptr %v256, ptr %.s13
+  store ptr %v262, ptr %.s13
   br label %.head5
 .else199:
-  %v264 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
-  %v266 = add nuw nsw i64 %v25, 1
-  %v268 = call ptr @"os/host.put~4fcf82de14"(i64 %v266, ptr %v264, i64 191)
-  %v270 = add nuw nsw i64 %v25, 2
-  %v272 = call ptr @"os/host.put~4fcf82de14"(i64 %v270, ptr %v268, i64 189)
-  %v274 = add nuw nsw i64 %v24, 1
-  %v276 = add nuw nsw i64 %v25, 3
-  %v278 = add nuw nsw i64 %v24, 1
-  store i64 %v274, ptr %.s7
-  store i64 %v276, ptr %.s8
-  store i64 %v278, ptr %.s9
+  %v271 = call ptr @"os/host.put~4fcf82de14"(i64 %v25, ptr %v30, i64 239)
+  %v273 = add nuw nsw i64 %v25, 1
+  %v276 = call ptr @"os/host.put~4fcf82de14"(i64 %v273, ptr %v271, i64 191)
+  %v278 = add nuw nsw i64 %v25, 2
+  %v281 = call ptr @"os/host.put~4fcf82de14"(i64 %v278, ptr %v276, i64 189)
+  %v283 = add nuw nsw i64 %v24, 1
+  %v285 = add nuw nsw i64 %v25, 3
+  %v287 = add nuw nsw i64 %v24, 1
+  store i64 %v283, ptr %.s7
+  store i64 %v285, ptr %.s8
+  store i64 %v287, ptr %.s9
   store i64 0, ptr %.s10
   store i64 128, ptr %.s11
   store i64 191, ptr %.s12
-  store ptr %v272, ptr %.s13
+  store ptr %v281, ptr %.s13
   br label %.head5
 .exit6:
   %v22 = load ptr, ptr %.s22
   %v23 = load i64, ptr %.s23
-  %v284 = icmp slt i64 %v23, 0
-  br i1 %v284, label %.then214, label %.else215
+  %v293 = icmp slt i64 %v23, 0
+  br i1 %v293, label %.then214, label %.else215
 .then214:
   store i64 0, ptr %.s217
   br label %.join216
 .else215:
-  %v289 = load i64, ptr %v22
-  %v290 = icmp samesign sgt i64 %v23, %v289
-  br i1 %v290, label %.then219, label %.else220
+  %v298 = load i64, ptr %v22
+  %v299 = icmp samesign sgt i64 %v23, %v298
+  br i1 %v299, label %.then219, label %.else220
 .then219:
-  %v294 = load i64, ptr %v22
-  store i64 %v294, ptr %.s222
+  %v303 = load i64, ptr %v22
+  store i64 %v303, ptr %.s222
   br label %.join221
 .else220:
   store i64 %v23, ptr %.s222
   br label %.join221
 .join221:
-  %v291 = load i64, ptr %.s222
-  store i64 %v291, ptr %.s217
+  %v300 = load i64, ptr %.s222
+  store i64 %v300, ptr %.s217
   br label %.join216
 .join216:
-  %v285 = load i64, ptr %.s217
-  %v298 = call ptr @term.lang.allocate_raw(i64 %v285, i64 1)
-  store i64 %v285, ptr %v298
+  %v294 = load i64, ptr %.s217
+  %v307 = call ptr @term.lang.allocate_raw(i64 %v294, i64 1)
+  store i64 %v294, ptr %v307
   store i64 0, ptr %.s224
   br label %.tab225
 .tab225:
-  %v300 = load i64, ptr %.s224
-  %.c229 = icmp slt i64 %v300, %v285
+  %v309 = load i64, ptr %.s224
+  %.c229 = icmp slt i64 %v309, %v294
   br i1 %.c229, label %.tabbody226, label %.tabdone228
 .tabbody226:
   %.d230 = getelementptr inbounds i8, ptr %v22, i64 8
-  %.e231 = getelementptr inbounds i8, ptr %.d230, i64 %v300
+  %.e231 = getelementptr inbounds i8, ptr %.d230, i64 %v309
   %.b232 = load i8, ptr %.e231
-  %v301 = zext i8 %.b232 to i64
-  %.d233 = getelementptr inbounds i8, ptr %v298, i64 8
-  %.e234 = getelementptr inbounds i8, ptr %.d233, i64 %v300
-  %.z235 = trunc i64 %v301 to i8
+  %v310 = zext i8 %.b232 to i64
+  %.d233 = getelementptr inbounds i8, ptr %v307, i64 8
+  %.e234 = getelementptr inbounds i8, ptr %.d233, i64 %v309
+  %.z235 = trunc i64 %v310 to i8
   store i8 %.z235, ptr %.e234
   br label %.tabnext227
 .tabnext227:
-  %.k236 = add nuw nsw i64 %v300, 1
+  %.k236 = add nuw nsw i64 %v309, 1
   store i64 %.k236, ptr %.s224
   br label %.tab225
 .tabdone228:
-  %v302 = getelementptr i8, ptr %v22, i64 0
-  %v303 = load i64, ptr %v22
-  %v305 = call i1 @term.lang.release(ptr %v302, i64 %v303, i64 1)
-  ret ptr %v298
+  %v311 = getelementptr i8, ptr %v22, i64 0
+  %v312 = load i64, ptr %v22
+  %v314 = call i1 @term.lang.release(ptr %v311, i64 %v312, i64 1)
+  ret ptr %v307
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @gen_os_host_slice(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 536854529) %v1, i64 range(i64 0, 536854529) %v2) #0 {
+entry:
+  %.s6 = alloca i64
+  %.s11 = alloca i64
+  %.s13 = alloca i64
+  %v8 = sub nsw i64 %v2, %v1
+  %v10 = icmp slt i64 %v8, 0
+  br i1 %v10, label %.then3, label %.else4
+.then3:
+  store i64 0, ptr %.s6
+  br label %.join5
+.else4:
+  %v15 = load i64, ptr %v0
+  %v16 = icmp samesign sgt i64 %v8, %v15
+  br i1 %v16, label %.then8, label %.else9
+.then8:
+  %v20 = load i64, ptr %v0
+  store i64 %v20, ptr %.s11
+  br label %.join10
+.else9:
+  store i64 %v8, ptr %.s11
+  br label %.join10
+.join10:
+  %v17 = load i64, ptr %.s11
+  store i64 %v17, ptr %.s6
+  br label %.join5
+.join5:
+  %v11 = load i64, ptr %.s6
+  %v24 = call ptr @term.lang.allocate_raw(i64 %v11, i64 1)
+  store i64 %v11, ptr %v24
+  store i64 0, ptr %.s13
+  br label %.tab14
+.tab14:
+  %v26 = load i64, ptr %.s13
+  %.c18 = icmp slt i64 %v26, %v11
+  br i1 %.c18, label %.tabbody15, label %.tabdone17
+.tabbody15:
+  %v27 = add nuw nsw i64 %v1, %v26
+  %v28 = call i64 @"os/host.at~2fd0049688"(i64 %v27, ptr %v0)
+  %.d21 = getelementptr inbounds i8, ptr %v24, i64 8
+  %.e22 = getelementptr inbounds i8, ptr %.d21, i64 %v26
+  %.z23 = trunc i64 %v28 to i8
+  store i8 %.z23, ptr %.e22
+  br label %.tabnext16
+.tabnext16:
+  %.k24 = add nuw nsw i64 %v26, 1
+  store i64 %.k24, ptr %.s13
+  br label %.tab14
+.tabdone17:
+  ret ptr %v24
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_os_host_text_of(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -1496,7 +1925,10 @@ entry:
   %.c7 = getelementptr inbounds i8, ptr %v8, i64 8
   call void @RtlMoveMemory(ptr %.c7, ptr %v0, i64 %v10)
   %v13 = udiv i64 %v1, 2
-  %v14 = call ptr @"windows/stringapiset.narrow~e02f72f8d9"(i64 %v13, ptr %v8)
+  %v14 = call ptr @gen_windows_stringapiset_narrow(ptr %v8, i64 %v13)
+  %v15 = getelementptr i8, ptr %v8, i64 0
+  %v16 = load i64, ptr %v8
+  %v18 = call i1 @term.lang.release(ptr %v15, i64 %v16, i64 1)
   ret ptr %v14
 }
 
@@ -1521,6 +1953,177 @@ entry:
   %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r13 = insertvalue { i64, ptr } %.r12, ptr %v1, 1
   ret { i64, ptr } %.r13
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @gen_windows_stringapiset_narrow(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1) #0 {
+entry:
+  %.cell4 = alloca i32
+  %.s19 = alloca i1
+  %.s24 = alloca i64
+  %.s44 = alloca i64
+  %v10 = mul nuw nsw i64 3, %v1
+  %v12 = add nuw nsw i64 %v10, 1
+  %v14 = call ptr @term.lang.allocate(i64 %v12, i64 1)
+  store i64 %v12, ptr %v14
+  store i32 0, ptr %.cell4
+  %v16 = getelementptr i8, ptr %.cell4, i64 0
+  %v17 = getelementptr i8, ptr null, i64 0
+  %.c6 = trunc i64 65001 to i32
+  %.c7 = trunc i64 0 to i32
+  %.c8 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c9 = trunc i64 %v1 to i32
+  %.c10 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.c11 = load i64, ptr %v14, align 8
+  %.c12 = trunc i64 %.c11 to i32
+  %.c13 = call i32 @WideCharToMultiByte(i32 %.c6, i32 %.c7, ptr %.c8, i32 %.c9, ptr %.c10, i32 %.c12, ptr %v17, ptr %v16)
+  %v20 = sext i32 %.c13 to i64
+  %v23 = icmp sge i64 %v20, 0
+  br i1 %v23, label %.then15, label %.else16
+.then15:
+  %v26 = load i64, ptr %v14
+  %v27 = icmp samesign sle i64 %v20, %v26
+  store i1 %v27, ptr %.s19
+  br label %.join17
+.else16:
+  store i1 false, ptr %.s19
+  br label %.join17
+.join17:
+  %v24 = load i1, ptr %.s19
+  br i1 %v24, label %.then20, label %.else21
+.then20:
+  %v32 = sub nuw nsw i64 %v20, 0
+  %v34 = call ptr @term.lang.allocate_raw(i64 %v32, i64 1)
+  store i64 %v32, ptr %v34
+  store i64 0, ptr %.s24
+  br label %.tab25
+.tab25:
+  %v36 = load i64, ptr %.s24
+  %.c29 = icmp slt i64 %v36, %v32
+  br i1 %.c29, label %.tabbody26, label %.tabdone28
+.tabbody26:
+  %v38 = add nuw nsw i64 0, %v36
+  %.d31 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.e32 = getelementptr inbounds i8, ptr %.d31, i64 %v38
+  %.b33 = load i8, ptr %.e32
+  %v39 = zext i8 %.b33 to i64
+  %.d34 = getelementptr inbounds i8, ptr %v34, i64 8
+  %.e35 = getelementptr inbounds i8, ptr %.d34, i64 %v36
+  %.z36 = trunc i64 %v39 to i8
+  store i8 %.z36, ptr %.e35
+  br label %.tabnext27
+.tabnext27:
+  %.k37 = add nuw nsw i64 %v36, 1
+  store i64 %.k37, ptr %.s24
+  br label %.tab25
+.tabdone28:
+  %v40 = call i1 @term.lang.v_accepts(ptr %v34)
+  %v41 = getelementptr i8, ptr %v34, i64 0
+  %v42 = load i64, ptr %v34
+  %v44 = call i1 @term.lang.release(ptr %v41, i64 %v42, i64 1)
+  br i1 %v40, label %.then40, label %.else41
+.then40:
+  %v47 = sub nuw nsw i64 %v20, 0
+  %v49 = call ptr @term.lang.allocate_raw(i64 %v47, i64 1)
+  store i64 %v47, ptr %v49
+  store i64 0, ptr %.s44
+  br label %.tab45
+.tab45:
+  %v51 = load i64, ptr %.s44
+  %.c49 = icmp slt i64 %v51, %v47
+  br i1 %.c49, label %.tabbody46, label %.tabdone48
+.tabbody46:
+  %v53 = add nuw nsw i64 0, %v51
+  %.d51 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.e52 = getelementptr inbounds i8, ptr %.d51, i64 %v53
+  %.b53 = load i8, ptr %.e52
+  %v54 = zext i8 %.b53 to i64
+  %.d54 = getelementptr inbounds i8, ptr %v49, i64 8
+  %.e55 = getelementptr inbounds i8, ptr %.d54, i64 %v51
+  %.z56 = trunc i64 %v54 to i8
+  store i8 %.z56, ptr %.e55
+  br label %.tabnext47
+.tabnext47:
+  %.k57 = add nuw nsw i64 %v51, 1
+  store i64 %.k57, ptr %.s44
+  br label %.tab45
+.tabdone48:
+  %v55 = getelementptr i8, ptr %v14, i64 0
+  %v56 = load i64, ptr %v14
+  %v58 = call i1 @term.lang.release(ptr %v55, i64 %v56, i64 1)
+  %v59 = getelementptr i8, ptr %v49, i64 0
+  ret ptr %v59
+.else41:
+  %v60 = getelementptr i8, ptr %v14, i64 0
+  %v61 = load i64, ptr %v14
+  %v63 = call i1 @term.lang.release(ptr %v60, i64 %v61, i64 1)
+  ret ptr @.str.1
+.else21:
+  %v65 = getelementptr i8, ptr %v14, i64 0
+  %v66 = load i64, ptr %v14
+  %v68 = call i1 @term.lang.release(ptr %v65, i64 %v66, i64 1)
+  ret ptr @.str.1
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @gen_windows_stringapiset_wide(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+entry:
+  %.s4 = alloca i64
+  %v1 = getelementptr i8, ptr %v0, i64 0
+  store i64 0, ptr %.s4
+  br label %.head2
+.head2:
+  %v4 = load i64, ptr %.s4
+  %v5 = load i64, ptr %v1
+  %v6 = icmp samesign sge i64 %v4, %v5
+  br i1 %v6, label %.then6, label %.else7
+.then6:
+  br label %.exit3
+.else7:
+  %.d8 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v4
+  %.b10 = load i8, ptr %.e9
+  %v12 = zext i8 %.b10 to i64
+  %v14 = icmp eq i64 %v12, 0
+  br i1 %v14, label %.then12, label %.else13
+.then12:
+  br label %.exit3
+.else13:
+  %v19 = add nuw nsw i64 %v4, 1
+  store i64 %v19, ptr %.s4
+  br label %.head2
+.exit3:
+  %v20 = getelementptr i8, ptr %v0, i64 0
+  %v21 = load i64, ptr %v20
+  %v23 = icmp samesign sgt i64 %v21, 1000000000
+  br i1 %v23, label %.then17, label %.else18
+.then17:
+  ret ptr @orotbld08fcdf962c07ae5_i8
+.else18:
+  %v28 = mul nuw nsw i64 2, %v21
+  %v30 = add nuw nsw i64 %v28, 1
+  %v32 = add nuw nsw i64 %v30, 1
+  %v34 = call ptr @term.lang.allocate(i64 %v32, i64 1)
+  store i64 %v32, ptr %v34
+  %.c23 = trunc i64 65001 to i32
+  %.c24 = trunc i64 0 to i32
+  %.c25 = getelementptr inbounds i8, ptr %v20, i64 8
+  %.c26 = load i64, ptr %v20, align 8
+  %.c27 = trunc i64 %.c26 to i32
+  %.c28 = getelementptr inbounds i8, ptr %v34, i64 8
+  %.c29 = trunc i64 %v21 to i32
+  %.c30 = call i32 @MultiByteToWideChar(i32 %.c23, i32 %.c24, ptr %.c25, i32 %.c27, ptr %.c28, i32 %.c29)
+  %v38 = sext i32 %.c30 to i64
+  %v40 = mul nuw nsw i64 2, %v21
+  %.d32 = getelementptr inbounds i8, ptr %v34, i64 8
+  %.e33 = getelementptr inbounds i8, ptr %.d32, i64 %v40
+  %.z34 = trunc i64 0 to i8
+  store i8 %.z34, ptr %.e33
+  %v44 = mul nuw nsw i64 2, %v21
+  %v46 = add nuw nsw i64 %v44, 1
+  %.d37 = getelementptr inbounds i8, ptr %v34, i64 8
+  %.e38 = getelementptr inbounds i8, ptr %.d37, i64 %v46
+  %.z39 = trunc i64 0 to i8
+  store i8 %.z39, ptr %.e38
+  ret ptr %v34
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -3164,384 +3767,6 @@ entry:
   ret i64 %v10
 }
 
-define internal { i64, ptr, ptr } @"os/host.argv~d1a4c03cf8"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1) #0 {
-entry:
-  %.s5 = alloca i64
-  %.s8 = alloca i64
-  %.s15 = alloca i64
-  %.s16 = alloca i64
-  %.s17 = alloca i64
-  %.s18 = alloca i64
-  %.s19 = alloca i64
-  %.s20 = alloca i64
-  %.s21 = alloca ptr
-  %.s22 = alloca ptr
-  %.s28 = alloca i1
-  %.s35 = alloca ptr
-  %.s36 = alloca ptr
-  %.s37 = alloca i64
-  %.s62 = alloca i1
-  %.s97 = alloca i1
-  %.s98 = alloca i1
-  %.s99 = alloca i1
-  %.s131 = alloca i1
-  %.s144 = alloca i1
-  %.s145 = alloca i1
-  %.s160 = alloca i1
-  %.s169 = alloca i1
-  %v2 = load i64, ptr %v0
-  %v3 = icmp samesign sgt i64 %v1, %v2
-  br i1 %v3, label %.then2, label %.else3
-.then2:
-  %v7 = load i64, ptr %v0
-  store i64 %v7, ptr %.s5
-  br label %.join4
-.else3:
-  %v11 = icmp samesign slt i64 %v1, 0
-  %.sel7 = select i1 %v11, i64 0, i64 %v1
-  store i64 %.sel7, ptr %.s8
-  %v12 = load i64, ptr %.s8
-  store i64 %v12, ptr %.s5
-  br label %.join4
-.join4:
-  %v4 = load i64, ptr %.s5
-  %v17 = add nuw nsw i64 %v4, 1
-  %v19 = call ptr @term.lang.allocate(i64 %v17, i64 1)
-  store i64 %v17, ptr %v19
-  %v22 = add nuw nsw i64 %v4, 1
-  %v24 = call ptr @term.lang.allocate(i64 %v22, i64 4)
-  store i64 %v22, ptr %v24
-  store i64 0, ptr %.s15
-  store i64 0, ptr %.s16
-  store i64 0, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 0, ptr %.s19
-  store i64 0, ptr %.s20
-  store ptr %v19, ptr %.s21
-  store ptr %v24, ptr %.s22
-  br label %.head13
-.head13:
-  %v35 = load i64, ptr %.s15
-  %v36 = load i64, ptr %.s16
-  %v37 = load i64, ptr %.s17
-  %v38 = load i64, ptr %.s18
-  %v39 = load i64, ptr %.s19
-  %v40 = load i64, ptr %.s20
-  %v41 = load ptr, ptr %.s21
-  %v42 = load ptr, ptr %.s22
-  %v43 = icmp samesign sge i64 %v35, %v4
-  br i1 %v43, label %.then24, label %.else25
-.then24:
-  %v48 = icmp eq i64 %v39, 1
-  store i1 %v48, ptr %.s28
-  br label %.join26
-.else25:
-  store i1 false, ptr %.s28
-  br label %.join26
-.join26:
-  %v44 = load i1, ptr %.s28
-  br i1 %v44, label %.then29, label %.else30
-.then29:
-  %.d31 = getelementptr inbounds i8, ptr %v42, i64 8
-  %.e32 = getelementptr inbounds i32, ptr %.d31, i64 %v40
-  %.z33 = trunc i64 %v36 to i32
-  store i32 %.z33, ptr %.e32
-  %v58 = add nuw nsw i64 %v40, 1
-  store ptr %v41, ptr %.s35
-  store ptr %v42, ptr %.s36
-  store i64 %v58, ptr %.s37
-  br label %.exit14
-.else30:
-  %v59 = icmp samesign sge i64 %v35, %v4
-  br i1 %v59, label %.then39, label %.else40
-.then39:
-  store ptr %v41, ptr %.s35
-  store ptr %v42, ptr %.s36
-  store i64 %v40, ptr %.s37
-  br label %.exit14
-.else40:
-  %.d41 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e42 = getelementptr inbounds i8, ptr %.d41, i64 %v35
-  %.b43 = load i8, ptr %.e42
-  %v64 = zext i8 %.b43 to i64
-  %v66 = icmp eq i64 %v64, 92
-  br i1 %v66, label %.then45, label %.else46
-.then45:
-  %.d47 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e48 = getelementptr inbounds i8, ptr %.d47, i64 %v36
-  %.z49 = trunc i64 92 to i8
-  store i8 %.z49, ptr %.e48
-  %v71 = add nuw nsw i64 %v35, 1
-  %v73 = add nuw nsw i64 %v36, 1
-  %v75 = add nuw nsw i64 %v38, 1
-  store i64 %v71, ptr %.s15
-  store i64 %v73, ptr %.s16
-  store i64 %v37, ptr %.s17
-  store i64 %v75, ptr %.s18
-  store i64 1, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else46:
-  %.d53 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e54 = getelementptr inbounds i8, ptr %.d53, i64 %v35
-  %.b55 = load i8, ptr %.e54
-  %v78 = zext i8 %.b55 to i64
-  %v80 = icmp eq i64 %v78, 34
-  br i1 %v80, label %.then57, label %.else58
-.then57:
-  %v84 = urem i64 %v38, 2
-  %v86 = icmp eq i64 %v84, 1
-  store i1 %v86, ptr %.s62
-  br label %.join59
-.else58:
-  store i1 false, ptr %.s62
-  br label %.join59
-.join59:
-  %v81 = load i1, ptr %.s62
-  br i1 %v81, label %.then63, label %.else64
-.then63:
-  %v90 = sub nsw i64 %v36, %v38
-  %v92 = udiv i64 %v38, 2
-  %v93 = add nsw i64 %v90, %v92
-  %.d68 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e69 = getelementptr inbounds i8, ptr %.d68, i64 %v93
-  %.z70 = trunc i64 34 to i8
-  store i8 %.z70, ptr %.e69
-  %v97 = add nuw nsw i64 %v35, 1
-  %v98 = sub nsw i64 %v36, %v38
-  %v100 = udiv i64 %v38, 2
-  %v101 = add nsw i64 %v98, %v100
-  %v103 = add nuw nsw i64 %v101, 1
-  store i64 %v97, ptr %.s15
-  store i64 %v103, ptr %.s16
-  store i64 %v37, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 1, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else64:
-  %.d76 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e77 = getelementptr inbounds i8, ptr %.d76, i64 %v35
-  %.b78 = load i8, ptr %.e77
-  %v106 = zext i8 %.b78 to i64
-  %v108 = icmp eq i64 %v106, 34
-  br i1 %v108, label %.then80, label %.else81
-.then80:
-  %v112 = icmp eq i64 %v37, 1
-  br i1 %v112, label %.then84, label %.else85
-.then84:
-  %v116 = add nuw nsw i64 %v35, 1
-  %v117 = icmp samesign slt i64 %v116, %v4
-  br i1 %v117, label %.then89, label %.else90
-.then89:
-  %v122 = add nuw nsw i64 %v35, 1
-  %.d93 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e94 = getelementptr inbounds i8, ptr %.d93, i64 %v122
-  %.b95 = load i8, ptr %.e94
-  %v123 = zext i8 %.b95 to i64
-  %v125 = icmp eq i64 %v123, 34
-  store i1 %v125, ptr %.s97
-  br label %.join91
-.else90:
-  store i1 false, ptr %.s97
-  br label %.join91
-.join91:
-  %v118 = load i1, ptr %.s97
-  store i1 %v118, ptr %.s98
-  br label %.join86
-.else85:
-  store i1 false, ptr %.s98
-  br label %.join86
-.join86:
-  %v113 = load i1, ptr %.s98
-  store i1 %v113, ptr %.s99
-  br label %.join82
-.else81:
-  store i1 false, ptr %.s99
-  br label %.join82
-.join82:
-  %v109 = load i1, ptr %.s99
-  br i1 %v109, label %.then100, label %.else101
-.then100:
-  %v136 = sub nsw i64 %v36, %v38
-  %v138 = udiv i64 %v38, 2
-  %v139 = add nsw i64 %v136, %v138
-  %.d105 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e106 = getelementptr inbounds i8, ptr %.d105, i64 %v139
-  %.z107 = trunc i64 34 to i8
-  store i8 %.z107, ptr %.e106
-  %v143 = add nuw nsw i64 %v35, 2
-  %v144 = sub nsw i64 %v36, %v38
-  %v146 = udiv i64 %v38, 2
-  %v147 = add nsw i64 %v144, %v146
-  %v149 = add nuw nsw i64 %v147, 1
-  store i64 %v143, ptr %.s15
-  store i64 %v149, ptr %.s16
-  store i64 0, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 1, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else101:
-  %.d113 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e114 = getelementptr inbounds i8, ptr %.d113, i64 %v35
-  %.b115 = load i8, ptr %.e114
-  %v153 = zext i8 %.b115 to i64
-  %v155 = icmp eq i64 %v153, 34
-  br i1 %v155, label %.then117, label %.else118
-.then117:
-  %v158 = add nuw nsw i64 %v35, 1
-  %v159 = sub nsw i64 %v36, %v38
-  %v161 = udiv i64 %v38, 2
-  %v162 = add nsw i64 %v159, %v161
-  %v164 = sub nuw nsw i64 1, %v37
-  store i64 %v158, ptr %.s15
-  store i64 %v162, ptr %.s16
-  store i64 %v164, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 1, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else118:
-  %.d124 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e125 = getelementptr inbounds i8, ptr %.d124, i64 %v35
-  %.b126 = load i8, ptr %.e125
-  %v168 = zext i8 %.b126 to i64
-  %v170 = icmp eq i64 %v168, 32
-  br i1 %v170, label %.then128, label %.else129
-.then128:
-  store i1 true, ptr %.s131
-  br label %.join130
-.else129:
-  %.d132 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e133 = getelementptr inbounds i8, ptr %.d132, i64 %v35
-  %.b134 = load i8, ptr %.e133
-  %v175 = zext i8 %.b134 to i64
-  %v177 = icmp eq i64 %v175, 9
-  store i1 %v177, ptr %.s131
-  br label %.join130
-.join130:
-  %v171 = load i1, ptr %.s131
-  br i1 %v171, label %.then136, label %.else137
-.then136:
-  %v180 = icmp eq i64 %v37, 0
-  br i1 %v180, label %.then140, label %.else141
-.then140:
-  %v184 = icmp eq i64 %v39, 1
-  store i1 %v184, ptr %.s144
-  br label %.join142
-.else141:
-  store i1 false, ptr %.s144
-  br label %.join142
-.join142:
-  %v181 = load i1, ptr %.s144
-  store i1 %v181, ptr %.s145
-  br label %.join138
-.else137:
-  store i1 false, ptr %.s145
-  br label %.join138
-.join138:
-  %v178 = load i1, ptr %.s145
-  br i1 %v178, label %.then146, label %.else147
-.then146:
-  %.d148 = getelementptr inbounds i8, ptr %v42, i64 8
-  %.e149 = getelementptr inbounds i32, ptr %.d148, i64 %v40
-  %.z150 = trunc i64 %v36 to i32
-  store i32 %.z150, ptr %.e149
-  %v195 = add nuw nsw i64 %v35, 1
-  %v197 = add nuw nsw i64 %v40, 1
-  store i64 %v195, ptr %.s15
-  store i64 %v36, ptr %.s16
-  store i64 0, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 0, ptr %.s19
-  store i64 %v197, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else147:
-  %.d153 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e154 = getelementptr inbounds i8, ptr %.d153, i64 %v35
-  %.b155 = load i8, ptr %.e154
-  %v201 = zext i8 %.b155 to i64
-  %v203 = icmp eq i64 %v201, 32
-  br i1 %v203, label %.then157, label %.else158
-.then157:
-  store i1 true, ptr %.s160
-  br label %.join159
-.else158:
-  %.d161 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e162 = getelementptr inbounds i8, ptr %.d161, i64 %v35
-  %.b163 = load i8, ptr %.e162
-  %v208 = zext i8 %.b163 to i64
-  %v210 = icmp eq i64 %v208, 9
-  store i1 %v210, ptr %.s160
-  br label %.join159
-.join159:
-  %v204 = load i1, ptr %.s160
-  br i1 %v204, label %.then165, label %.else166
-.then165:
-  %v213 = icmp eq i64 %v37, 0
-  store i1 %v213, ptr %.s169
-  br label %.join167
-.else166:
-  store i1 false, ptr %.s169
-  br label %.join167
-.join167:
-  %v211 = load i1, ptr %.s169
-  br i1 %v211, label %.then170, label %.else171
-.then170:
-  %v219 = add nuw nsw i64 %v35, 1
-  store i64 %v219, ptr %.s15
-  store i64 %v36, ptr %.s16
-  store i64 0, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 0, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.else171:
-  %.d173 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e174 = getelementptr inbounds i8, ptr %.d173, i64 %v35
-  %.b175 = load i8, ptr %.e174
-  %v223 = zext i8 %.b175 to i64
-  %.d176 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e177 = getelementptr inbounds i8, ptr %.d176, i64 %v36
-  %.z178 = trunc i64 %v223 to i8
-  store i8 %.z178, ptr %.e177
-  %v226 = add nuw nsw i64 %v35, 1
-  %v228 = add nuw nsw i64 %v36, 1
-  store i64 %v226, ptr %.s15
-  store i64 %v228, ptr %.s16
-  store i64 %v37, ptr %.s17
-  store i64 0, ptr %.s18
-  store i64 1, ptr %.s19
-  store i64 %v40, ptr %.s20
-  store ptr %v41, ptr %.s21
-  store ptr %v42, ptr %.s22
-  br label %.head13
-.exit14:
-  %v32 = load ptr, ptr %.s35
-  %v33 = load ptr, ptr %.s36
-  %v34 = load i64, ptr %.s37
-  %v231 = getelementptr i8, ptr %v0, i64 0
-  %v232 = load i64, ptr %v0
-  %v234 = call i1 @term.lang.release(ptr %v231, i64 %v232, i64 1)
-  %.r182 = insertvalue { i64, ptr, ptr } undef, i64 %v34, 0
-  %.r183 = insertvalue { i64, ptr, ptr } %.r182, ptr %v32, 1
-  %.r184 = insertvalue { i64, ptr, ptr } %.r183, ptr %v33, 2
-  ret { i64, ptr, ptr } %.r184
-}
-
 define internal range(i64 0, 256) i64 @"os/host.at~2fd0049688"(i64 range(i64 0, 536887296) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i1
@@ -3670,59 +3895,7 @@ entry:
   ret ptr %v11
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.slice~ea0a5995a7"(i64 range(i64 0, 536854529) %v0, i64 range(i64 0, 536854529) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
-entry:
-  %.s6 = alloca i64
-  %.s11 = alloca i64
-  %.s13 = alloca i64
-  %v3 = sub nsw i64 %v0, %v1
-  %v5 = icmp slt i64 %v3, 0
-  br i1 %v5, label %.then3, label %.else4
-.then3:
-  store i64 0, ptr %.s6
-  br label %.join5
-.else4:
-  %v10 = load i64, ptr %v2
-  %v11 = icmp samesign sgt i64 %v3, %v10
-  br i1 %v11, label %.then8, label %.else9
-.then8:
-  %v15 = load i64, ptr %v2
-  store i64 %v15, ptr %.s11
-  br label %.join10
-.else9:
-  store i64 %v3, ptr %.s11
-  br label %.join10
-.join10:
-  %v12 = load i64, ptr %.s11
-  store i64 %v12, ptr %.s6
-  br label %.join5
-.join5:
-  %v6 = load i64, ptr %.s6
-  %v19 = call ptr @term.lang.allocate_raw(i64 %v6, i64 1)
-  store i64 %v6, ptr %v19
-  store i64 0, ptr %.s13
-  br label %.tab14
-.tab14:
-  %v21 = load i64, ptr %.s13
-  %.c18 = icmp slt i64 %v21, %v6
-  br i1 %.c18, label %.tabbody15, label %.tabdone17
-.tabbody15:
-  %v22 = add nuw nsw i64 %v1, %v21
-  %v23 = call i64 @"os/host.at~2fd0049688"(i64 %v22, ptr %v2)
-  %.d21 = getelementptr inbounds i8, ptr %v19, i64 8
-  %.e22 = getelementptr inbounds i8, ptr %.d21, i64 %v21
-  %.z23 = trunc i64 %v23 to i8
-  store i8 %.z23, ptr %.e22
-  br label %.tabnext16
-.tabnext16:
-  %.k24 = add nuw nsw i64 %v21, 1
-  store i64 %.k24, ptr %.s13
-  br label %.tab14
-.tabdone17:
-  ret ptr %v19
-}
-
-define internal { i64, double } @"read~fc69b5c709"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 4294967296) %v1) #0 {
+define internal { i64, double } @"read~aa3d9ae1ca"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 4294967296) %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s15 = alloca ptr
@@ -3796,53 +3969,53 @@ entry:
   %v32 = load i1, ptr %.s24
   br i1 %v32, label %.then32, label %.else33
 .then32:
-  %v51 = call ptr @"windows/stringapiset.wide~a09e9fd819"(ptr %v24)
+  %v51 = call ptr @gen_windows_stringapiset_wide(ptr %v24)
   br i1 %v16, label %.then36, label %.else37
 .then36:
   store double 0.0, ptr %.cell39
-  %v55 = getelementptr i8, ptr %.cell39, i64 0
+  %v60 = getelementptr i8, ptr %.cell39, i64 0
   %.c40 = getelementptr inbounds i8, ptr %v51, i64 8
   %.c41 = trunc i64 %v1 to i32
   %.c42 = trunc i64 2147483648 to i32
-  %.c43 = call i32 @VarR8FromStr(ptr %.c40, i32 %.c41, i32 %.c42, ptr %v55)
-  %v57 = sext i32 %.c43 to i64
-  %v58 = load double, ptr %v55
-  %v60 = icmp slt i64 %v57, 0
-  br i1 %v60, label %.then45, label %.else46
+  %.c43 = call i32 @VarR8FromStr(ptr %.c40, i32 %.c41, i32 %.c42, ptr %v60)
+  %v62 = sext i32 %.c43 to i64
+  %v63 = load double, ptr %v60
+  %v65 = icmp slt i64 %v62, 0
+  br i1 %v65, label %.then45, label %.else46
 .then45:
   store i64 1, ptr %.s47
   store double 0x0000000000000000, ptr %.s48
   br label %.join38
 .else46:
-  %a.49 = call double @llvm.fabs.f64(double %v58)
-  %v65 = fcmp ole double %a.49, 0x7FEFFFFFFFFFFFFF
-  br i1 %v65, label %.then50, label %.else51
+  %a.49 = call double @llvm.fabs.f64(double %v63)
+  %v70 = fcmp ole double %a.49, 0x7FEFFFFFFFFFFFFF
+  br i1 %v70, label %.then50, label %.else51
 .then50:
-  %v67 = fadd double %v58, 0.0
-  store double %v67, ptr %.s54
+  %v72 = fadd double %v63, 0.0
+  store double %v72, ptr %.s54
   br label %.join52
 .else51:
   store double 0x0000000000000000, ptr %.s54
   br label %.join52
 .join52:
-  %v66 = load double, ptr %.s54
-  br i1 %v65, label %.then55, label %.else56
+  %v71 = load double, ptr %.s54
+  br i1 %v70, label %.then55, label %.else56
 .then55:
-  %v69 = fcmp oge double %v66, 0xC124103400000000
-  br i1 %v69, label %.then58, label %.else59
+  %v74 = fcmp oge double %v71, 0xC124103400000000
+  br i1 %v74, label %.then58, label %.else59
 .then58:
-  %v72 = fcmp olt double %v66, 0x4146924100000000
-  store i1 %v72, ptr %.s62
+  %v77 = fcmp olt double %v71, 0x4146924100000000
+  store i1 %v77, ptr %.s62
   br label %.join60
 .else59:
   store i1 false, ptr %.s62
   br label %.join60
 .join60:
-  %v70 = load i1, ptr %.s62
-  br i1 %v70, label %.then63, label %.else64
+  %v75 = load i1, ptr %.s62
+  br i1 %v75, label %.then63, label %.else64
 .then63:
   store i64 0, ptr %.s47
-  store double %v66, ptr %.s48
+  store double %v71, ptr %.s48
   br label %.join38
 .else64:
   store i64 1, ptr %.s47
@@ -3854,49 +4027,49 @@ entry:
   br label %.join38
 .else37:
   store double 0.0, ptr %.cell65
-  %v83 = getelementptr i8, ptr %.cell65, i64 0
+  %v88 = getelementptr i8, ptr %.cell65, i64 0
   %.c66 = getelementptr inbounds i8, ptr %v51, i64 8
   %.c67 = trunc i64 %v1 to i32
   %.c68 = trunc i64 2147483648 to i32
-  %.c69 = call i32 @VarDateFromStr(ptr %.c66, i32 %.c67, i32 %.c68, ptr %v83)
-  %v85 = sext i32 %.c69 to i64
-  %v86 = load double, ptr %v83
-  %v88 = icmp slt i64 %v85, 0
-  br i1 %v88, label %.then71, label %.else72
+  %.c69 = call i32 @VarDateFromStr(ptr %.c66, i32 %.c67, i32 %.c68, ptr %v88)
+  %v90 = sext i32 %.c69 to i64
+  %v91 = load double, ptr %v88
+  %v93 = icmp slt i64 %v90, 0
+  br i1 %v93, label %.then71, label %.else72
 .then71:
   store i64 1, ptr %.s47
   store double 0x0000000000000000, ptr %.s48
   br label %.join38
 .else72:
-  %a.73 = call double @llvm.fabs.f64(double %v86)
-  %v93 = fcmp ole double %a.73, 0x7FEFFFFFFFFFFFFF
-  br i1 %v93, label %.then74, label %.else75
+  %a.73 = call double @llvm.fabs.f64(double %v91)
+  %v98 = fcmp ole double %a.73, 0x7FEFFFFFFFFFFFFF
+  br i1 %v98, label %.then74, label %.else75
 .then74:
-  %v95 = fadd double %v86, 0.0
-  store double %v95, ptr %.s78
+  %v100 = fadd double %v91, 0.0
+  store double %v100, ptr %.s78
   br label %.join76
 .else75:
   store double 0x0000000000000000, ptr %.s78
   br label %.join76
 .join76:
-  %v94 = load double, ptr %.s78
-  br i1 %v93, label %.then79, label %.else80
+  %v99 = load double, ptr %.s78
+  br i1 %v98, label %.then79, label %.else80
 .then79:
-  %v97 = fcmp oge double %v94, 0xC124103400000000
-  br i1 %v97, label %.then82, label %.else83
+  %v102 = fcmp oge double %v99, 0xC124103400000000
+  br i1 %v102, label %.then82, label %.else83
 .then82:
-  %v100 = fcmp olt double %v94, 0x4146924100000000
-  store i1 %v100, ptr %.s86
+  %v105 = fcmp olt double %v99, 0x4146924100000000
+  store i1 %v105, ptr %.s86
   br label %.join84
 .else83:
   store i1 false, ptr %.s86
   br label %.join84
 .join84:
-  %v98 = load i1, ptr %.s86
-  br i1 %v98, label %.then87, label %.else88
+  %v103 = load i1, ptr %.s86
+  br i1 %v103, label %.then87, label %.else88
 .then87:
   store i64 0, ptr %.s47
-  store double %v94, ptr %.s48
+  store double %v99, ptr %.s48
   br label %.join38
 .else88:
   store i64 1, ptr %.s47
@@ -3907,13 +4080,12 @@ entry:
   store double 0x0000000000000000, ptr %.s48
   br label %.join38
 .join38:
-  %v52 = load i64, ptr %.s47
-  %v53 = load double, ptr %.s48
-  %v111 = getelementptr i8, ptr %v51, i64 0
-  %v112 = load i64, ptr %v51
-  %v114 = call i1 @term.lang.release(ptr %v111, i64 %v112, i64 1)
-  store i64 %v52, ptr %.s90
-  store double %v53, ptr %.s91
+  %v57 = load i64, ptr %.s47
+  %v58 = load double, ptr %.s48
+  %v116 = getelementptr i8, ptr %v51, i64 0
+  %v118 = call i1 @term.lang.text_drop(ptr %v116, i64 1)
+  store i64 %v57, ptr %.s90
+  store double %v58, ptr %.s91
   br label %.join34
 .else33:
   store i64 1, ptr %.s90
@@ -3922,9 +4094,9 @@ entry:
 .join34:
   %v49 = load i64, ptr %.s90
   %v50 = load double, ptr %.s91
-  %v117 = getelementptr i8, ptr %v24, i64 0
-  %v118 = getelementptr i8, ptr %v117, i64 0
-  %v120 = call i1 @term.lang.text_drop(ptr %v118, i64 1)
+  %v121 = getelementptr i8, ptr %v24, i64 0
+  %v122 = getelementptr i8, ptr %v121, i64 0
+  %v124 = call i1 @term.lang.text_drop(ptr %v122, i64 1)
   %.r94 = insertvalue { i64, double } undef, i64 %v49, 0
   %.r95 = insertvalue { i64, double } %.r94, double %v50, 1
   ret { i64, double } %.r95
@@ -5682,198 +5854,6 @@ entry:
   %v9 = call i1 @term.lang.release(ptr %v6, i64 %v7, i64 1)
   %v12 = call i1 @gen_win_print_write_2(i64 0, i64 1)
   ret i64 0
-}
-
-define internal range(i64 -2147483648, 2147483648) i64 @"windows/stringapiset.WideCharToMultiByte~179524d072"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
-entry:
-  %v4 = getelementptr i8, ptr null, i64 0
-  %.c2 = trunc i64 65001 to i32
-  %.c3 = trunc i64 0 to i32
-  %.c4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c5 = trunc i64 %v1 to i32
-  %.c6 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.c7 = load i64, ptr %v2, align 8
-  %.c8 = trunc i64 %.c7 to i32
-  %.c9 = call i32 @WideCharToMultiByte(i32 %.c2, i32 %.c3, ptr %.c4, i32 %.c5, ptr %.c6, i32 %.c8, ptr %v4, ptr %v3)
-  %v7 = sext i32 %.c9 to i64
-  %v8 = getelementptr i8, ptr %v0, i64 0
-  %v9 = load i64, ptr %v0
-  %v11 = call i1 @term.lang.release(ptr %v8, i64 %v9, i64 1)
-  ret i64 %v7
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.narrow~e02f72f8d9"(i64 range(i64 0, 500000001) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.cell4 = alloca i32
-  %.s11 = alloca i1
-  %.s17 = alloca i64
-  %.s38 = alloca i64
-  %.s53 = alloca ptr
-  %.s54 = alloca ptr
-  %v3 = mul nuw nsw i64 3, %v0
-  %v5 = add nuw nsw i64 %v3, 1
-  %v7 = call ptr @term.lang.allocate(i64 %v5, i64 1)
-  store i64 %v5, ptr %v7
-  store i32 0, ptr %.cell4
-  %v9 = getelementptr i8, ptr %.cell4, i64 0
-  %v10 = call i64 @"windows/stringapiset.WideCharToMultiByte~179524d072"(ptr %v1, i64 %v0, ptr %v7, ptr %v9)
-  %v13 = icmp sge i64 %v10, 0
-  br i1 %v13, label %.then7, label %.else8
-.then7:
-  %v16 = load i64, ptr %v7
-  %v17 = icmp samesign sle i64 %v10, %v16
-  store i1 %v17, ptr %.s11
-  br label %.join9
-.else8:
-  store i1 false, ptr %.s11
-  br label %.join9
-.join9:
-  %v14 = load i1, ptr %.s11
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  %v23 = sub nuw nsw i64 %v10, 0
-  %v25 = call ptr @term.lang.allocate_raw(i64 %v23, i64 1)
-  store i64 %v23, ptr %v25
-  store i64 0, ptr %.s17
-  br label %.tab18
-.tab18:
-  %v27 = load i64, ptr %.s17
-  %.c22 = icmp slt i64 %v27, %v23
-  br i1 %.c22, label %.tabbody19, label %.tabdone21
-.tabbody19:
-  %v29 = add nuw nsw i64 0, %v27
-  %.d24 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e25 = getelementptr inbounds i8, ptr %.d24, i64 %v29
-  %.b26 = load i8, ptr %.e25
-  %v30 = zext i8 %.b26 to i64
-  %.d27 = getelementptr inbounds i8, ptr %v25, i64 8
-  %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v27
-  %.z29 = trunc i64 %v30 to i8
-  store i8 %.z29, ptr %.e28
-  br label %.tabnext20
-.tabnext20:
-  %.k30 = add nuw nsw i64 %v27, 1
-  store i64 %.k30, ptr %.s17
-  br label %.tab18
-.tabdone21:
-  %v31 = call i1 @term.lang.v_accepts(ptr %v25)
-  %v32 = getelementptr i8, ptr %v25, i64 0
-  %v33 = load i64, ptr %v25
-  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 1)
-  br i1 %v31, label %.then33, label %.else34
-.then33:
-  %v39 = sub nuw nsw i64 %v10, 0
-  %v41 = call ptr @term.lang.allocate_raw(i64 %v39, i64 1)
-  store i64 %v39, ptr %v41
-  store i64 0, ptr %.s38
-  br label %.tab39
-.tab39:
-  %v43 = load i64, ptr %.s38
-  %.c43 = icmp slt i64 %v43, %v39
-  br i1 %.c43, label %.tabbody40, label %.tabdone42
-.tabbody40:
-  %v45 = add nuw nsw i64 0, %v43
-  %.d45 = getelementptr inbounds i8, ptr %v7, i64 8
-  %.e46 = getelementptr inbounds i8, ptr %.d45, i64 %v45
-  %.b47 = load i8, ptr %.e46
-  %v46 = zext i8 %.b47 to i64
-  %.d48 = getelementptr inbounds i8, ptr %v41, i64 8
-  %.e49 = getelementptr inbounds i8, ptr %.d48, i64 %v43
-  %.z50 = trunc i64 %v46 to i8
-  store i8 %.z50, ptr %.e49
-  br label %.tabnext41
-.tabnext41:
-  %.k51 = add nuw nsw i64 %v43, 1
-  store i64 %.k51, ptr %.s38
-  br label %.tab39
-.tabdone42:
-  %v47 = getelementptr i8, ptr %v41, i64 0
-  store ptr %v47, ptr %.s53
-  br label %.join35
-.else34:
-  store ptr @.str.1, ptr %.s53
-  br label %.join35
-.join35:
-  %v36 = load ptr, ptr %.s53
-  store ptr %v36, ptr %.s54
-  br label %.join14
-.else13:
-  store ptr @.str.1, ptr %.s54
-  br label %.join14
-.join14:
-  %v20 = load ptr, ptr %.s54
-  %v50 = getelementptr i8, ptr %v7, i64 0
-  %v51 = load i64, ptr %v7
-  %v53 = call i1 @term.lang.release(ptr %v50, i64 %v51, i64 1)
-  ret ptr %v20
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.wide~a09e9fd819"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s7 = alloca i64
-  %.s20 = alloca ptr
-  %v1 = getelementptr i8, ptr %v0, i64 0
-  %v2 = load i64, ptr %v1
-  %v4 = icmp samesign sgt i64 %v2, 1000000000
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %v8 = load i64, ptr @orotbld08fcdf962c07ae5_i8
-  %v10 = call ptr @term.lang.allocate_raw(i64 %v8, i64 1)
-  store i64 %v8, ptr %v10
-  store i64 0, ptr %.s7
-  br label %.tab8
-.tab8:
-  %v12 = load i64, ptr %.s7
-  %.c12 = icmp slt i64 %v12, %v8
-  br i1 %.c12, label %.tabbody9, label %.tabdone11
-.tabbody9:
-  %.d13 = getelementptr inbounds i8, ptr @orotbld08fcdf962c07ae5_i8, i64 8
-  %.e14 = getelementptr inbounds i8, ptr %.d13, i64 %v12
-  %.b15 = load i8, ptr %.e14
-  %v13 = zext i8 %.b15 to i64
-  %.d16 = getelementptr inbounds i8, ptr %v10, i64 8
-  %.e17 = getelementptr inbounds i8, ptr %.d16, i64 %v12
-  %.z18 = trunc i64 %v13 to i8
-  store i8 %.z18, ptr %.e17
-  br label %.tabnext10
-.tabnext10:
-  %.k19 = add nuw nsw i64 %v12, 1
-  store i64 %.k19, ptr %.s7
-  br label %.tab8
-.tabdone11:
-  store ptr %v10, ptr %.s20
-  br label %.join5
-.else4:
-  %v16 = mul nuw nsw i64 2, %v2
-  %v18 = add nuw nsw i64 %v16, 1
-  %v20 = add nuw nsw i64 %v18, 1
-  %v22 = call ptr @term.lang.allocate(i64 %v20, i64 1)
-  store i64 %v20, ptr %v22
-  %.c25 = trunc i64 65001 to i32
-  %.c26 = trunc i64 0 to i32
-  %.c27 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.c28 = load i64, ptr %v1, align 8
-  %.c29 = trunc i64 %.c28 to i32
-  %.c30 = getelementptr inbounds i8, ptr %v22, i64 8
-  %.c31 = trunc i64 %v2 to i32
-  %.c32 = call i32 @MultiByteToWideChar(i32 %.c25, i32 %.c26, ptr %.c27, i32 %.c29, ptr %.c30, i32 %.c31)
-  %v26 = sext i32 %.c32 to i64
-  %v28 = mul nuw nsw i64 2, %v2
-  %.d34 = getelementptr inbounds i8, ptr %v22, i64 8
-  %.e35 = getelementptr inbounds i8, ptr %.d34, i64 %v28
-  %.z36 = trunc i64 0 to i8
-  store i8 %.z36, ptr %.e35
-  %v32 = mul nuw nsw i64 2, %v2
-  %v34 = add nuw nsw i64 %v32, 1
-  %.d39 = getelementptr inbounds i8, ptr %v22, i64 8
-  %.e40 = getelementptr inbounds i8, ptr %.d39, i64 %v34
-  %.z41 = trunc i64 0 to i8
-  store i8 %.z41, ptr %.e40
-  store ptr %v22, ptr %.s20
-  br label %.join5
-.join5:
-  %v5 = load ptr, ptr %.s20
-  ret ptr %v5
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"written~c604e4480f"(double %v0, i64 range(i64 1, 4294967296) %v1) #0 {

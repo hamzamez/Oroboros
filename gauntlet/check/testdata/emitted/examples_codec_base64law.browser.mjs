@@ -3,6 +3,47 @@
 const orotbl91cc7f34c694f726_Uint8Array = Uint8Array.of(90, 109, 57, 33);
 const orotblea3e057b8ddbbcc9_Uint8Array = Uint8Array.of(102, 111, 111, 98, 97, 114);
 
+export function genBase64Decoded(v0, v1, v2) {
+	const v8 = (genBase64Read(v1, v2));
+	const v14 = (genBase64Letters(v0, v8));
+	if ((v14 < 0)) {
+		return {f0: 1, f1: null};
+	}
+	const v22 = (v14 >> 2);
+	const v27 = new Uint8Array(((v14 * 3) >> 2));
+	let v30 = 0;
+	let v31 = v27;
+	let v29;
+	for (;; v30 = (v30 + 1)) {
+		if ((v30 >= v22)) {
+			let v49;
+			if (((v14 - (4 * v22)) >= 2)) {
+				const v64 = (v8[v0[((4 * v22) + 1)]] & 63);
+				v31[(3 * v22)] = (((v8[v0[(4 * v22)]] & 63) * 4) + (v64 >> 4));
+				let v78;
+				if (((v14 - (4 * v22)) >= 3)) {
+					v31[((3 * v22) + 1)] = (((v64 & 15) * 16) + ((v8[v0[((4 * v22) + 2)]] & 63) >> 2));
+					v78 = v31;
+				} else {
+					v78 = v31;
+				}
+				v49 = v78;
+			} else {
+				v49 = v31;
+			}
+			v29 = v49;
+			break;
+		}
+		const v117 = (v8[v0[((4 * v30) + 1)]] & 63);
+		const v125 = (v8[v0[((4 * v30) + 2)]] & 63);
+		v31[(3 * v30)] = (((v8[v0[(4 * v30)]] & 63) * 4) + (v117 >> 4));
+		v31[((3 * v30) + 1)] = (((v117 & 15) * 16) + (v125 >> 2));
+		v31[((3 * v30) + 2)] = (((v125 & 3) * 64) + (v8[v0[((4 * v30) + 3)]] & 63));
+		continue;
+	}
+	return {f0: 0, f1: v29};
+}
+
 export function genBase64Digit(v0, v1) {
 	if (((97 <= v0) && (v0 <= 122))) {
 		return (v0 - 71);
@@ -115,6 +156,17 @@ export function genBase64Letters(v0, v1) {
 	return -1;
 }
 
+export function genBase64Read(v0, v1) {
+	const n1 = 256;
+	const v3 = new Uint8Array(n1);
+	for (let v4 = 0; v4 < n1; v4++) {
+		let e2;
+		e2 = ((((genBase64Digit(v4, v0)) === 63) && (!(v4 === v1))) ? 64 : (genBase64Digit(v4, v0)));
+		v3[v4] = e2;
+	}
+	return v3;
+}
+
 export function genMain() {
 	let v1 = 0;
 	for (;; v1 = (v1 + 1)) {
@@ -209,81 +261,12 @@ export function genMain() {
 			v232[((3 * v231) + 2)] = (((v320 & 3) * 64) + (genBase64Digit(v39[((4 * v231) + 3)], 45)));
 			continue;
 		}
-		let v370 = 0;
-		let v371 = "";
-		for (;; v370 = (v370 + 1)) {
-			if ((v370 >= v230.length)) {
-				break;
-			}
-			v371 = (v371 + (String.fromCodePoint(v230[v370])));
-			continue;
-		}
-		console.log((((("\"" + (genText((genBase64Encode(v6))))) + "\" \"") + v371) + "\""));
+		console.log((((("\"" + (genText((genBase64Encode(v6))))) + "\" \"") + (genText(v230))) + "\""));
 		continue;
 	}
-	const v390 = orotbl91cc7f34c694f726_Uint8Array;
-	const n3 = 256;
-	const v396 = new Uint8Array(n3);
-	for (let v397 = 0; v397 < n3; v397++) {
-		let e4;
-		e4 = ((((genBase64Digit(v397, 43)) === 63) && (!(v397 === 47))) ? 64 : (genBase64Digit(v397, 43)));
-		v396[v397] = e4;
-	}
-	const v420 = (genBase64Letters(v390, v396));
-	let v423;
-	if ((v420 < 0)) {
-		v423 = null;
-	} else {
-		const v429 = (v420 >> 2);
-		const v434 = new Uint8Array(((v420 * 3) >> 2));
-		let v437 = 0;
-		let v438 = v434;
-		let v436;
-		for (;; v437 = (v437 + 1)) {
-			if ((v437 >= v429)) {
-				let v456;
-				if (((v420 - (4 * v429)) >= 2)) {
-					const v471 = (v396[v390[((4 * v429) + 1)]] & 63);
-					v438[(3 * v429)] = (((v396[v390[(4 * v429)]] & 63) * 4) + (v471 >> 4));
-					let v485;
-					if (((v420 - (4 * v429)) >= 3)) {
-						v438[((3 * v429) + 1)] = (((v471 & 15) * 16) + ((v396[v390[((4 * v429) + 2)]] & 63) >> 2));
-						v485 = v438;
-					} else {
-						v485 = v438;
-					}
-					v456 = v485;
-				} else {
-					v456 = v438;
-				}
-				v436 = v456;
-				break;
-			}
-			const v524 = (v396[v390[((4 * v437) + 1)]] & 63);
-			const v532 = (v396[v390[((4 * v437) + 2)]] & 63);
-			v438[(3 * v437)] = (((v396[v390[(4 * v437)]] & 63) * 4) + (v524 >> 4));
-			v438[((3 * v437) + 1)] = (((v524 & 15) * 16) + (v532 >> 2));
-			v438[((3 * v437) + 2)] = (((v532 & 3) * 64) + (v396[v390[((4 * v437) + 3)]] & 63));
-			continue;
-		}
-		v423 = v436;
-	}
-	let v577;
-	if ((v420 >= 0)) {
-		let v582 = 0;
-		let v583 = "";
-		for (;; v582 = (v582 + 1)) {
-			if ((v582 >= v423.length)) {
-				break;
-			}
-			v583 = (v583 + (String.fromCodePoint(v423[v582])));
-			continue;
-		}
-		v577 = v583;
-	} else {
-		v577 = "no encoding";
-	}
-	console.log(v577);
+	const v375 = orotbl91cc7f34c694f726_Uint8Array;
+	const {f0: v378, f1: v379} = genBase64Decoded(v375, 43, 47);
+	console.log(((v378 === 0) ? (genText(v379)) : "no encoding"));
 	return;
 }
 

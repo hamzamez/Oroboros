@@ -335,62 +335,62 @@ func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, 
 						}
 						v146 = v152
 					}
-					var v165 []int
-					var v166 []byte
-					var v167 []byte
-					var v168 []string
-					var v169 []int
-					var v170 int
+					var v168 []int
+					var v169 []byte
+					var v170 []byte
+					var v171 []string
+					var v172 []int
+					var v173 int
 					if (v67 >= len(v62)) {
-						var v175 int
+						var v178 int
 						if (v67 > 536870912) {
 							panic("a sequence of more than 2^30 things")
 						} else {
-							v175 = v67
+							v178 = v67
 						}
-						v188 := (((2 * v175) + 15) + 1)
-						v189 := make([]int, v188)
-						v190 := make([]byte, v188)
-						v191 := make([]byte, v188)
-						v192 := make([]string, v188)
-						v193 := make([]int, v188)
-						var v200 int = 0
-						v201 := v189
-						v202 := v190
-						v203 := v191
+						v191 := (((2 * v178) + 15) + 1)
+						v192 := make([]int, v191)
+						v193 := make([]byte, v191)
+						v194 := make([]byte, v191)
+						v195 := make([]string, v191)
+						v196 := make([]int, v191)
+						var v203 int = 0
 						v204 := v192
 						v205 := v193
-						for ; ; v200 = (v200 + 1) {
-							if (v200 >= v188) {
+						v206 := v194
+						v207 := v195
+						v208 := v196
+						for ; ; v203 = (v203 + 1) {
+							if (v203 >= v191) {
 								break
 							}
-							var v214 int
-							var v215 int
-							var v216 int
-							var v217 string
+							var v217 int
 							var v218 int
-							if (v200 < v175) {
-								v214, v215, v216, v217, v218 = v62[v200], int(v63[v200]), int(v64[v200]), v65[v200], v66[v200]
+							var v219 int
+							var v220 string
+							var v221 int
+							if (v203 < v178) {
+								v217, v218, v219, v220, v221 = v62[v203], int(v63[v203]), int(v64[v203]), v65[v203], v66[v203]
 							} else {
-								v214, v215, v216, v217, v218 = 0, 0, 0, "", 0
+								v217, v218, v219, v220, v221 = 0, 0, 0, "", 0
 							}
-							v201[v200] = v214
-							v202[v200] = byte(v215)
-							v203[v200] = byte(v216)
-							v204[v200] = v217
-							v205[v200] = v218
+							v204[v203] = v217
+							v205[v203] = byte(v218)
+							v206[v203] = byte(v219)
+							v207[v203] = v220
+							v208[v203] = v221
 							continue
 						}
-						v165, v166, v167, v168, v169, v170 = v201, v202, v203, v204, v205, v175
+						v168, v169, v170, v171, v172, v173 = v204, v205, v206, v207, v208, v178
 					} else {
-						v165, v166, v167, v168, v169, v170 = v62, v63, v64, v65, v66, v67
+						v168, v169, v170, v171, v172, v173 = v62, v63, v64, v65, v66, v67
 					}
-					v165[v170] = v143
-					v166[v170] = byte(v146)
-					v167[v170] = byte(0)
-					v168[v170] = v97
-					v169[v170] = v138
-					v62, v63, v64, v65, v66, v67 = v165, v166, v167, v168, v169, (v170 + 1)
+					v168[v173] = v143
+					v169[v173] = byte(v146)
+					v170[v173] = byte(0)
+					v171[v173] = v97
+					v172[v173] = v138
+					v62, v63, v64, v65, v66, v67 = v168, v169, v170, v171, v172, (v173 + 1)
 					continue
 				}
 				if (os.IsNotExist(v121)) {
@@ -407,40 +407,40 @@ func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, 
 		v41, v42, v43, v44, v45, v46, v47 = 0, v17, v18, v19, v20, v21, 0
 	}
 	if v40 {
-		v268 := append([]string{}, v45[:v47]...)
-		v271 := (GenFilesByName(v268))
-		v275 := make([]int, v47)
-		v276 := make([]byte, v47)
-		v277 := make([]byte, v47)
-		v278 := make([]string, v47)
-		v279 := make([]int, v47)
-		var v286 int = 0
-		v287 := v275
-		v288 := v276
-		v289 := v277
+		v271 := append([]string{}, v45[:v47]...)
+		v274 := (GenFilesByName(v271))
+		v278 := make([]int, v47)
+		v279 := make([]byte, v47)
+		v280 := make([]byte, v47)
+		v281 := make([]string, v47)
+		v282 := make([]int, v47)
+		var v289 int = 0
 		v290 := v278
 		v291 := v279
-		for ; ; v286 = (v286 + 1) {
-			if (v286 >= v47) {
+		v292 := v280
+		v293 := v281
+		v294 := v282
+		for ; ; v289 = (v289 + 1) {
+			if (v289 >= v47) {
 				break
 			}
-			v297 := int(v271[v286])
-			v299 := int(v43[v297])
-			v300 := int(v44[v297])
-			v301 := v45[v297]
-			v302 := v46[v297]
-			v287[v286] = v42[v297]
-			v288[v286] = byte(v299)
-			v289[v286] = byte(v300)
-			v290[v286] = v301
-			v291[v286] = v302
+			v300 := int(v274[v289])
+			v302 := int(v43[v300])
+			v303 := int(v44[v300])
+			v304 := v45[v300]
+			v305 := v46[v300]
+			v290[v289] = v42[v300]
+			v291[v289] = byte(v302)
+			v292[v289] = byte(v303)
+			v293[v289] = v304
+			v294[v289] = v305
 			continue
 		}
-		return 0, v287, v288, v289, v290, v291, v41, 0, nil
+		return 0, v290, v291, v292, v293, v294, v41, 0, nil
 	}
-	v320h, v321 := GenFilesRefused(v0, 1, v39)
-	v320 := int(v320h)
-	return 1, nil, nil, nil, nil, nil, 0, v320, v321
+	v323h, v324 := GenFilesRefused(v0, 1, v39)
+	v323 := int(v323h)
+	return 1, nil, nil, nil, nil, nil, 0, v323, v324
 }
 
 func GenFilesRefused(v0 string, v1 int, v2 error) (int, error) {

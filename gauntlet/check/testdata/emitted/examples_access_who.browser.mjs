@@ -185,6 +185,32 @@ export function genNamesHostHash(v0) {
 	}
 }
 
+export function genNamesOk2(v0, v1, v2, v3) {
+	if ((v2 <= v1.length)) {
+		if ((v0.length === v1.length)) {
+			return (v3.length === (2 * v1.length));
+		}
+		return false;
+	}
+	return false;
+}
+
+export function genNamesPlace(v0, v1, v2, v3, v4, v5) {
+	let v32 = (((v5 % v2.length) + 0));
+	let v33 = 0;
+	for (;; v33 = (v33 + 1)) {
+		if ((v33 > v2.length)) {
+			throw new Error("names: no place is free");
+		}
+		const v48 = v2[v32];
+		if (((v48 < 0) || ((v48 < v3) && ((v1[v48] === v5) && ((v0[v48] === v4)))))) {
+			return v32;
+		}
+		v32 = (((v32 + 1) < v2.length) ? (v32 + 1) : 0);
+		continue;
+	}
+}
+
 export function genNextRulesFollow(v0, v1, v2) {
 	const v7 = (2 * v0);
 	let v11 = 0;
@@ -468,6 +494,18 @@ export function genNextRulesTold(v0, v1, v2) {
 	return v12;
 }
 
+export function genOccursEachCount(v0, v1) {
+	let v8 = 0;
+	let v9 = 0;
+	for (;; v8 = (v8 + 1)) {
+		if ((v8 >= v0.length)) {
+			return v9;
+		}
+		v9 = ((v0[v8] === v1) ? (v9 + 1) : v9);
+		continue;
+	}
+}
+
 export function genRead(v0) {
 	const v2 = new Int32Array(32);
 	let v5 = 0;
@@ -506,510 +544,462 @@ export function genRead(v0) {
 		if ((v55 >= v33.length)) {
 			break;
 		}
-		const v122 = (genSplitCut(v33[v55], " "));
-		if ((v122.length >= 3)) {
-			const v135 = v122[0];
-			const v136 = (genNamesHostHash(v135));
-			let v141 = (((v136 % v59.length) + 0));
-			let v142 = 0;
-			for (;; v142 = (v142 + 1)) {
-				if ((v142 > v59.length)) {
-					throw new Error("names: no place is free");
-				}
-				const v157 = v59[v141];
-				if (((v157 < 0) || ((v157 < v58) && ((v56[v157] === v136) && ((v57[v157] === v135)))))) {
-					break;
-				}
-				v141 = (((v141 + 1) < v59.length) ? (v141 + 1) : 0);
-				continue;
-			}
-			const v196 = v59[v141];
-			let v199;
-			let v200;
-			let v201;
-			let v202;
-			let v203;
-			if ((v196 >= 0)) {
-				let v212;
-				if (((0 <= v196) && (v196 < v58))) {
-					v212 = v196;
+		const v87 = (genSplitCut(v33[v55], " "));
+		if ((v87.length >= 3)) {
+			const v100 = v87[0];
+			const v101 = (genNamesHostHash(v100));
+			const v102 = (genNamesPlace(v57, v56, v59, v58, v100, v101));
+			const v103 = v59[v102];
+			let v106;
+			let v107;
+			let v108;
+			let v109;
+			let v110;
+			if ((v103 >= 0)) {
+				let v119;
+				if (((0 <= v103) && (v103 < v58))) {
+					v119 = v103;
 				} else {
 					throw new Error("names: a number that was never given");
 				}
-				v199 = v212;
-				v200 = v56;
-				v201 = v57;
-				v202 = v58;
-				v203 = v59;
+				v106 = v119;
+				v107 = v56;
+				v108 = v57;
+				v109 = v58;
+				v110 = v59;
 			} else {
-				let v221;
-				let v222;
-				let v223;
+				let v128;
+				let v129;
+				let v130;
 				if ((v58 >= v57.length)) {
 					if ((v58 > 4194304)) {
 						throw new Error("more than 2^23 names");
 					}
-					const v236 = (2 * v58);
-					const v237 = new Array(v236).fill(0);
-					let v240 = 0;
-					let v241 = v237;
-					for (;; v240 = (v240 + 1)) {
-						if ((v240 >= v236)) {
+					const v143 = (2 * v58);
+					const v144 = new Array(v143).fill(0);
+					let v147 = 0;
+					let v148 = v144;
+					for (;; v147 = (v147 + 1)) {
+						if ((v147 >= v143)) {
 							break;
 						}
-						v241[v240] = ((v240 < v58) ? v57[v240] : "");
+						v148[v147] = ((v147 < v58) ? v57[v147] : "");
 						continue;
 					}
-					const v259 = (2 * v58);
-					const v260 = new Uint32Array(v259);
-					let v263 = 0;
-					let v264 = v260;
-					for (;; v263 = (v263 + 1)) {
-						if ((v263 >= v259)) {
+					const v166 = (2 * v58);
+					const v167 = new Uint32Array(v166);
+					let v170 = 0;
+					let v171 = v167;
+					for (;; v170 = (v170 + 1)) {
+						if ((v170 >= v166)) {
 							break;
 						}
-						v264[v263] = ((v263 < v58) ? v56[v263] : 0);
+						v171[v170] = ((v170 < v58) ? v56[v170] : 0);
 						continue;
 					}
-					const v282 = (4 * v58);
-					const v283 = new Int32Array(v282);
-					let v286 = 0;
-					let v287 = v283;
-					for (;; v286 = (v286 + 1)) {
-						if ((v286 >= v282)) {
+					const v189 = (4 * v58);
+					const v190 = new Int32Array(v189);
+					let v193 = 0;
+					let v194 = v190;
+					for (;; v193 = (v193 + 1)) {
+						if ((v193 >= v189)) {
 							break;
 						}
-						v287[v286] = -1;
+						v194[v193] = -1;
 						continue;
 					}
-					let v299 = 0;
-					let v300 = v287;
-					for (;; v299 = (v299 + 1)) {
-						if ((v299 >= v58)) {
+					let v206 = 0;
+					let v207 = v194;
+					for (;; v206 = (v206 + 1)) {
+						if ((v206 >= v58)) {
 							break;
 						}
-						const v309 = (genNamesFree(v300, v264[v299]));
-						v300[v309] = v299;
+						const v216 = (genNamesFree(v207, v171[v206]));
+						v207[v216] = v206;
 						continue;
 					}
-					v221 = v264;
-					v222 = v241;
-					v223 = v300;
+					v128 = v171;
+					v129 = v148;
+					v130 = v207;
 				} else {
-					v221 = v56;
-					v222 = v57;
-					v223 = v59;
+					v128 = v56;
+					v129 = v57;
+					v130 = v59;
 				}
-				v222[v58] = v135;
-				v221[v58] = v136;
-				const v317 = (genNamesFree(v223, v136));
-				v223[v317] = v58;
-				v199 = v58;
-				v200 = v221;
-				v201 = v222;
-				v202 = (v58 + 1);
-				v203 = v223;
+				v129[v58] = v100;
+				v128[v58] = v101;
+				const v224 = (genNamesFree(v130, v101));
+				v130[v224] = v58;
+				v106 = v58;
+				v107 = v128;
+				v108 = v129;
+				v109 = (v58 + 1);
+				v110 = v130;
 			}
-			const v322 = v122[2];
-			const v323 = (genNamesHostHash(v322));
-			let v328 = (((v323 % v203.length) + 0));
-			let v329 = 0;
-			for (;; v329 = (v329 + 1)) {
-				if ((v329 > v203.length)) {
-					throw new Error("names: no place is free");
-				}
-				const v344 = v203[v328];
-				if (((v344 < 0) || ((v344 < v202) && ((v200[v344] === v323) && ((v201[v344] === v322)))))) {
-					break;
-				}
-				v328 = (((v328 + 1) < v203.length) ? (v328 + 1) : 0);
-				continue;
-			}
-			const v383 = v203[v328];
-			let v386;
-			let v387;
-			let v388;
-			let v389;
-			let v390;
-			if ((v383 >= 0)) {
-				let v399;
-				if (((0 <= v383) && (v383 < v202))) {
-					v399 = v383;
+			const v229 = v87[2];
+			const v230 = (genNamesHostHash(v229));
+			const v231 = (genNamesPlace(v108, v107, v110, v109, v229, v230));
+			const v232 = v110[v231];
+			let v235;
+			let v236;
+			let v237;
+			let v238;
+			let v239;
+			if ((v232 >= 0)) {
+				let v248;
+				if (((0 <= v232) && (v232 < v109))) {
+					v248 = v232;
 				} else {
 					throw new Error("names: a number that was never given");
 				}
-				v386 = v399;
-				v387 = v200;
-				v388 = v201;
-				v389 = v202;
-				v390 = v203;
+				v235 = v248;
+				v236 = v107;
+				v237 = v108;
+				v238 = v109;
+				v239 = v110;
 			} else {
-				let v408;
-				let v409;
-				let v410;
-				if ((v202 >= v201.length)) {
-					if ((v202 > 4194304)) {
+				let v257;
+				let v258;
+				let v259;
+				if ((v109 >= v108.length)) {
+					if ((v109 > 4194304)) {
 						throw new Error("more than 2^23 names");
 					}
-					const v423 = (2 * v202);
-					const v424 = new Array(v423).fill(0);
-					let v427 = 0;
-					let v428 = v424;
-					for (;; v427 = (v427 + 1)) {
-						if ((v427 >= v423)) {
+					const v272 = (2 * v109);
+					const v273 = new Array(v272).fill(0);
+					let v276 = 0;
+					let v277 = v273;
+					for (;; v276 = (v276 + 1)) {
+						if ((v276 >= v272)) {
 							break;
 						}
-						v428[v427] = ((v427 < v202) ? v201[v427] : "");
+						v277[v276] = ((v276 < v109) ? v108[v276] : "");
 						continue;
 					}
-					const v446 = (2 * v202);
-					const v447 = new Uint32Array(v446);
-					let v450 = 0;
-					let v451 = v447;
-					for (;; v450 = (v450 + 1)) {
-						if ((v450 >= v446)) {
+					const v295 = (2 * v109);
+					const v296 = new Uint32Array(v295);
+					let v299 = 0;
+					let v300 = v296;
+					for (;; v299 = (v299 + 1)) {
+						if ((v299 >= v295)) {
 							break;
 						}
-						v451[v450] = ((v450 < v202) ? v200[v450] : 0);
+						v300[v299] = ((v299 < v109) ? v107[v299] : 0);
 						continue;
 					}
-					const v469 = (4 * v202);
-					const v470 = new Int32Array(v469);
-					let v473 = 0;
-					let v474 = v470;
-					for (;; v473 = (v473 + 1)) {
-						if ((v473 >= v469)) {
+					const v318 = (4 * v109);
+					const v319 = new Int32Array(v318);
+					let v322 = 0;
+					let v323 = v319;
+					for (;; v322 = (v322 + 1)) {
+						if ((v322 >= v318)) {
 							break;
 						}
-						v474[v473] = -1;
+						v323[v322] = -1;
 						continue;
 					}
-					let v486 = 0;
-					let v487 = v474;
-					for (;; v486 = (v486 + 1)) {
-						if ((v486 >= v202)) {
+					let v335 = 0;
+					let v336 = v323;
+					for (;; v335 = (v335 + 1)) {
+						if ((v335 >= v109)) {
 							break;
 						}
-						const v496 = (genNamesFree(v487, v451[v486]));
-						v487[v496] = v486;
+						const v345 = (genNamesFree(v336, v300[v335]));
+						v336[v345] = v335;
 						continue;
 					}
-					v408 = v451;
-					v409 = v428;
-					v410 = v487;
+					v257 = v300;
+					v258 = v277;
+					v259 = v336;
 				} else {
-					v408 = v200;
-					v409 = v201;
-					v410 = v203;
+					v257 = v107;
+					v258 = v108;
+					v259 = v110;
 				}
-				v409[v202] = v322;
-				v408[v202] = v323;
-				const v504 = (genNamesFree(v410, v323));
-				v410[v504] = v202;
-				v386 = v202;
-				v387 = v408;
-				v388 = v409;
-				v389 = (v202 + 1);
-				v390 = v410;
+				v258[v109] = v229;
+				v257[v109] = v230;
+				const v353 = (genNamesFree(v259, v230));
+				v259[v353] = v109;
+				v235 = v109;
+				v236 = v257;
+				v237 = v258;
+				v238 = (v109 + 1);
+				v239 = v259;
 			}
-			const v510 = ((v199 * 8388608) + v386);
-			let v514;
-			if ((v122.length >= 5)) {
-				const v518 = (genLasts(v122[4], v0));
-				v514 = (!v518);
+			const v359 = ((v106 * 8388608) + v235);
+			let v363;
+			if ((v87.length >= 5)) {
+				const v367 = (genLasts(v87[4], v0));
+				v363 = (!v367);
 			} else {
-				v514 = false;
+				v363 = false;
 			}
-			if (v514) {
-				v56 = v387;
-				v57 = v388;
-				v58 = v389;
-				v59 = v390;
+			if (v363) {
+				v56 = v236;
+				v57 = v237;
+				v58 = v238;
+				v59 = v239;
 				continue;
 			}
-			if (((v122[1] === "in"))) {
-				v60[v62] = v510;
-				v56 = v387;
-				v57 = v388;
-				v58 = v389;
-				v59 = v390;
+			if (((v87[1] === "in"))) {
+				v60[v62] = v359;
+				v56 = v236;
+				v57 = v237;
+				v58 = v238;
+				v59 = v239;
 				v62 = (v62 + 1);
 				continue;
 			}
-			v61[v63] = v510;
-			v56 = v387;
-			v57 = v388;
-			v58 = v389;
-			v59 = v390;
+			v61[v63] = v359;
+			v56 = v236;
+			v57 = v237;
+			v58 = v238;
+			v59 = v239;
 			v63 = (v63 + 1);
 			continue;
 		}
 		continue;
 	}
-	const v538 = ("editors".length);
-	let v542 = 0;
-	let v543 = 2166136261;
-	for (;; v542 = (v542 + 1)) {
-		if ((v542 >= v538)) {
+	const v388 = ("editors".length);
+	let v392 = 0;
+	let v393 = 2166136261;
+	for (;; v392 = (v392 + 1)) {
+		if ((v392 >= v388)) {
 			break;
 		}
-		v543 = ((((Math.imul(((v543 ^ ("editors".charCodeAt(v542)))), 16777619)) & 4294967295) >>> 0));
+		v393 = ((((Math.imul(((v393 ^ ("editors".charCodeAt(v392)))), 16777619)) & 4294967295) >>> 0));
 		continue;
 	}
-	let v562 = (((v543 % v59.length) + 0));
-	let v563 = 0;
-	for (;; v563 = (v563 + 1)) {
-		if ((v563 > v59.length)) {
-			throw new Error("names: no place is free");
-		}
-		const v578 = v59[v562];
-		if (((v578 < 0) || ((v578 < v58) && ((v56[v578] === v543) && ((v57[v578] === "editors")))))) {
-			break;
-		}
-		v562 = (((v562 + 1) < v59.length) ? (v562 + 1) : 0);
-		continue;
-	}
-	const v618 = v59[v562];
-	let v621;
-	let v622;
-	let v623;
-	let v624;
-	let v625;
-	if ((v618 >= 0)) {
-		let v634;
-		if (((0 <= v618) && (v618 < v58))) {
-			v634 = v618;
+	const v409 = (genNamesPlace(v57, v56, v59, v58, "editors", v393));
+	const v410 = v59[v409];
+	let v413;
+	let v414;
+	let v415;
+	let v416;
+	let v417;
+	if ((v410 >= 0)) {
+		let v426;
+		if (((0 <= v410) && (v410 < v58))) {
+			v426 = v410;
 		} else {
 			throw new Error("names: a number that was never given");
 		}
-		v621 = v634;
-		v622 = v56;
-		v623 = v57;
-		v624 = v58;
-		v625 = v59;
+		v413 = v426;
+		v414 = v56;
+		v415 = v57;
+		v416 = v58;
+		v417 = v59;
 	} else {
-		let v643;
-		let v644;
-		let v645;
+		let v435;
+		let v436;
+		let v437;
 		if ((v58 >= v57.length)) {
 			if ((v58 > 4194304)) {
 				throw new Error("more than 2^23 names");
 			}
-			const v658 = (2 * v58);
-			const v659 = new Array(v658).fill(0);
-			let v662 = 0;
-			let v663 = v659;
-			for (;; v662 = (v662 + 1)) {
-				if ((v662 >= v658)) {
+			const v450 = (2 * v58);
+			const v451 = new Array(v450).fill(0);
+			let v454 = 0;
+			let v455 = v451;
+			for (;; v454 = (v454 + 1)) {
+				if ((v454 >= v450)) {
 					break;
 				}
-				v663[v662] = ((v662 < v58) ? v57[v662] : "");
+				v455[v454] = ((v454 < v58) ? v57[v454] : "");
 				continue;
 			}
-			const v681 = (2 * v58);
-			const v682 = new Uint32Array(v681);
-			let v685 = 0;
-			let v686 = v682;
-			for (;; v685 = (v685 + 1)) {
-				if ((v685 >= v681)) {
+			const v473 = (2 * v58);
+			const v474 = new Uint32Array(v473);
+			let v477 = 0;
+			let v478 = v474;
+			for (;; v477 = (v477 + 1)) {
+				if ((v477 >= v473)) {
 					break;
 				}
-				v686[v685] = ((v685 < v58) ? v56[v685] : 0);
+				v478[v477] = ((v477 < v58) ? v56[v477] : 0);
 				continue;
 			}
-			const v704 = (4 * v58);
-			const v705 = new Int32Array(v704);
-			let v708 = 0;
-			let v709 = v705;
-			for (;; v708 = (v708 + 1)) {
-				if ((v708 >= v704)) {
+			const v496 = (4 * v58);
+			const v497 = new Int32Array(v496);
+			let v500 = 0;
+			let v501 = v497;
+			for (;; v500 = (v500 + 1)) {
+				if ((v500 >= v496)) {
 					break;
 				}
-				v709[v708] = -1;
+				v501[v500] = -1;
 				continue;
 			}
-			let v721 = 0;
-			let v722 = v709;
-			for (;; v721 = (v721 + 1)) {
-				if ((v721 >= v58)) {
+			let v513 = 0;
+			let v514 = v501;
+			for (;; v513 = (v513 + 1)) {
+				if ((v513 >= v58)) {
 					break;
 				}
-				const v731 = (genNamesFree(v722, v686[v721]));
-				v722[v731] = v721;
+				const v523 = (genNamesFree(v514, v478[v513]));
+				v514[v523] = v513;
 				continue;
 			}
-			v643 = v686;
-			v644 = v663;
-			v645 = v722;
+			v435 = v478;
+			v436 = v455;
+			v437 = v514;
 		} else {
-			v643 = v56;
-			v644 = v57;
-			v645 = v59;
+			v435 = v56;
+			v436 = v57;
+			v437 = v59;
 		}
-		v644[v58] = "editors";
-		v643[v58] = v543;
-		const v740 = (genNamesFree(v645, v543));
-		v645[v740] = v58;
-		v621 = v58;
-		v622 = v643;
-		v623 = v644;
-		v624 = (v58 + 1);
-		v625 = v645;
+		v436[v58] = "editors";
+		v435[v58] = v393;
+		const v532 = (genNamesFree(v437, v393));
+		v437[v532] = v58;
+		v413 = v58;
+		v414 = v435;
+		v415 = v436;
+		v416 = (v58 + 1);
+		v417 = v437;
 	}
-	const v746 = ("staff".length);
-	let v750 = 0;
-	let v751 = 2166136261;
-	for (;; v750 = (v750 + 1)) {
-		if ((v750 >= v746)) {
+	const v539 = ("staff".length);
+	let v543 = 0;
+	let v544 = 2166136261;
+	for (;; v543 = (v543 + 1)) {
+		if ((v543 >= v539)) {
 			break;
 		}
-		v751 = ((((Math.imul(((v751 ^ ("staff".charCodeAt(v750)))), 16777619)) & 4294967295) >>> 0));
+		v544 = ((((Math.imul(((v544 ^ ("staff".charCodeAt(v543)))), 16777619)) & 4294967295) >>> 0));
 		continue;
 	}
-	let v770 = (((v751 % v625.length) + 0));
-	let v771 = 0;
-	for (;; v771 = (v771 + 1)) {
-		if ((v771 > v625.length)) {
-			throw new Error("names: no place is free");
-		}
-		const v786 = v625[v770];
-		if (((v786 < 0) || ((v786 < v624) && ((v622[v786] === v751) && ((v623[v786] === "staff")))))) {
-			break;
-		}
-		v770 = (((v770 + 1) < v625.length) ? (v770 + 1) : 0);
-		continue;
-	}
-	const v826 = v625[v770];
-	let v829;
-	let v830;
-	let v831;
-	if ((v826 >= 0)) {
-		let v840;
-		if (((0 <= v826) && (v826 < v624))) {
-			v840 = v826;
+	const v560 = (genNamesPlace(v415, v414, v417, v416, "staff", v544));
+	const v561 = v417[v560];
+	let v564;
+	let v565;
+	let v566;
+	if ((v561 >= 0)) {
+		let v575;
+		if (((0 <= v561) && (v561 < v416))) {
+			v575 = v561;
 		} else {
 			throw new Error("names: a number that was never given");
 		}
-		v829 = v840;
-		v830 = v623;
-		v831 = v624;
+		v564 = v575;
+		v565 = v415;
+		v566 = v416;
 	} else {
-		let v849;
-		let v850;
-		if ((v624 >= v623.length)) {
-			if ((v624 > 4194304)) {
+		let v584;
+		let v585;
+		if ((v416 >= v415.length)) {
+			if ((v416 > 4194304)) {
 				throw new Error("more than 2^23 names");
 			}
-			const v863 = (2 * v624);
-			const v864 = new Array(v863).fill(0);
-			let v867 = 0;
-			let v868 = v864;
-			for (;; v867 = (v867 + 1)) {
-				if ((v867 >= v863)) {
+			const v598 = (2 * v416);
+			const v599 = new Array(v598).fill(0);
+			let v602 = 0;
+			let v603 = v599;
+			for (;; v602 = (v602 + 1)) {
+				if ((v602 >= v598)) {
 					break;
 				}
-				v868[v867] = ((v867 < v624) ? v623[v867] : "");
+				v603[v602] = ((v602 < v416) ? v415[v602] : "");
 				continue;
 			}
-			const v886 = (2 * v624);
-			const v887 = new Uint32Array(v886);
-			let v890 = 0;
-			let v891 = v887;
-			for (;; v890 = (v890 + 1)) {
-				if ((v890 >= v886)) {
+			const v621 = (2 * v416);
+			const v622 = new Uint32Array(v621);
+			let v625 = 0;
+			let v626 = v622;
+			for (;; v625 = (v625 + 1)) {
+				if ((v625 >= v621)) {
 					break;
 				}
-				v891[v890] = ((v890 < v624) ? v622[v890] : 0);
+				v626[v625] = ((v625 < v416) ? v414[v625] : 0);
 				continue;
 			}
-			const v909 = (4 * v624);
-			const v910 = new Int32Array(v909);
-			let v913 = 0;
-			let v914 = v910;
-			for (;; v913 = (v913 + 1)) {
-				if ((v913 >= v909)) {
+			const v644 = (4 * v416);
+			const v645 = new Int32Array(v644);
+			let v648 = 0;
+			let v649 = v645;
+			for (;; v648 = (v648 + 1)) {
+				if ((v648 >= v644)) {
 					break;
 				}
-				v914[v913] = -1;
+				v649[v648] = -1;
 				continue;
 			}
-			let v926 = 0;
-			let v927 = v914;
-			for (;; v926 = (v926 + 1)) {
-				if ((v926 >= v624)) {
+			let v661 = 0;
+			let v662 = v649;
+			for (;; v661 = (v661 + 1)) {
+				if ((v661 >= v416)) {
 					break;
 				}
-				const v936 = (genNamesFree(v927, v891[v926]));
-				v927[v936] = v926;
+				const v671 = (genNamesFree(v662, v626[v661]));
+				v662[v671] = v661;
 				continue;
 			}
-			v849 = v868;
-			v850 = v927;
+			v584 = v603;
+			v585 = v662;
 		} else {
-			v849 = v623;
-			v850 = v625;
+			v584 = v415;
+			v585 = v417;
 		}
-		v849[v624] = "staff";
-		(genNamesFree(v850, v751));
-		v829 = v624;
-		v830 = v849;
-		v831 = (v624 + 1);
+		v584[v416] = "staff";
+		(genNamesFree(v585, v544));
+		v564 = v416;
+		v565 = v584;
+		v566 = (v416 + 1);
 	}
-	const n1 = v831;
-	const v950 = new Array(n1).fill(0);
-	for (let v951 = 0; v951 < n1; v951++) {
+	const n1 = v566;
+	const v685 = new Array(n1).fill(0);
+	for (let v686 = 0; v686 < n1; v686++) {
 		let e2;
-		e2 = v830[v951];
-		v950[v951] = e2;
+		e2 = v565[v686];
+		v685[v686] = e2;
 	}
 	const n3 = v62;
-	const v955 = new Array(n3).fill(0);
-	for (let v956 = 0; v956 < n3; v956++) {
+	const v690 = new Array(n3).fill(0);
+	for (let v691 = 0; v691 < n3; v691++) {
 		let e4;
-		e4 = v60[v956];
-		v955[v956] = e4;
+		e4 = v60[v691];
+		v690[v691] = e4;
 	}
 	const n5 = v63;
-	const v966 = new Array(n5).fill(0);
-	for (let v967 = 0; v967 < n5; v967++) {
+	const v701 = new Array(n5).fill(0);
+	for (let v702 = 0; v702 < n5; v702++) {
 		let e6;
-		e6 = v61[v967];
-		v966[v967] = e6;
+		e6 = v61[v702];
+		v701[v702] = e6;
 	}
-	const v976 = new Array(1).fill(0);
-	const v978 = [((v621 * 8388608) + v829)];
-	let v980 = 0;
-	let v981 = v976;
-	for (;; v980 = (v980 + 1)) {
-		if ((v980 >= 1)) {
+	const v711 = new Array(1).fill(0);
+	const v713 = [((v413 * 8388608) + v564)];
+	let v715 = 0;
+	let v716 = v711;
+	for (;; v715 = (v715 + 1)) {
+		if ((v715 >= 1)) {
 			break;
 		}
-		v981[v980] = v978[v980];
+		v716[v715] = v713[v715];
 		continue;
 	}
-	const v997 = new Array(1).fill(0);
-	let v1002 = 0;
-	let v1003 = 0;
-	let v1004 = v997;
-	for (;; v1002 = (v1002 + 1)) {
-		if ((v1002 >= 1)) {
+	const v732 = new Array(1).fill(0);
+	let v737 = 0;
+	let v738 = 0;
+	let v739 = v732;
+	for (;; v737 = (v737 + 1)) {
+		if ((v737 >= 1)) {
 			break;
 		}
-		if (((v1003 > 0) && (v1004[(v1003 - 1)] === v981[v1002]))) {
+		if (((v738 > 0) && (v739[(v738 - 1)] === v716[v737]))) {
 			continue;
 		}
-		v1004[v1003] = v981[v1002];
-		v1003 = (v1003 + 1);
+		v739[v738] = v716[v737];
+		v738 = (v738 + 1);
 		continue;
 	}
-	const n7 = v1003;
-	const v1039 = new Array(n7).fill(0);
-	for (let v1040 = 0; v1040 < n7; v1040++) {
+	const n7 = v738;
+	const v774 = new Array(n7).fill(0);
+	for (let v775 = 0; v775 < n7; v775++) {
 		let e8;
-		e8 = v1004[v1040];
-		v1039[v1040] = e8;
+		e8 = v739[v775];
+		v774[v775] = e8;
 	}
-	return {f0: v950, f1: (genRelationOf(v955)), f2: (genRelationOf(v966)), f3: v1039};
+	return {f0: v685, f1: (genRelationOf(v690)), f2: (genRelationOf(v701)), f3: v774};
 }
 
 export function genRelationBegun(v0, v1) {
@@ -1489,51 +1479,43 @@ export function genSplitCut(v0, v1) {
 		}
 		continue;
 	}
-	let v74 = 0;
-	let v75 = 0;
-	for (;; v74 = (v74 + 1)) {
-		if ((v74 >= v35.length)) {
-			break;
-		}
-		v75 = ((v35[v74] === 1) ? (v75 + 1) : v75);
-		continue;
-	}
-	if ((v75 > 2147483638)) {
+	const v74 = (genOccursEachCount(v35, 1));
+	if ((v74 > 2147483638)) {
 		throw new Error("split.cut: more pieces than a table holds on every target");
 	}
-	const v109 = (v75 + 1);
-	const v110 = new Array(v109).fill(0);
-	let v113 = 0;
-	let v114 = v110;
-	for (;; v113 = (v113 + 1)) {
-		if ((v113 >= v109)) {
+	const v85 = (v74 + 1);
+	const v86 = new Array(v85).fill(0);
+	let v89 = 0;
+	let v90 = v86;
+	for (;; v89 = (v89 + 1)) {
+		if ((v89 >= v85)) {
 			break;
 		}
-		v114[v113] = "";
+		v90[v89] = "";
 		continue;
 	}
-	let v128 = 0;
-	let v129 = 0;
-	let v130 = 0;
-	let v131 = v114;
+	let v104 = 0;
+	let v105 = 0;
+	let v106 = 0;
+	let v107 = v90;
 	for (;;) {
-		if ((v128 >= v9)) {
-			const v147 = (genTextPart(v7, v129, v9));
-			v131[v130] = v147;
+		if ((v104 >= v9)) {
+			const v123 = (genTextPart(v7, v105, v9));
+			v107[v106] = v123;
 			break;
 		}
-		if (((v35[v128] === 1) && ((v128 <= (v9 - v10)) && (v10 > 0)))) {
-			const v173 = (genTextPart(v7, v129, v128));
-			v131[v130] = v173;
-			v129 = (v128 + v10);
-			v128 = (v128 + v10);
-			v130 = (v130 + 1);
+		if (((v35[v104] === 1) && ((v104 <= (v9 - v10)) && (v10 > 0)))) {
+			const v149 = (genTextPart(v7, v105, v104));
+			v107[v106] = v149;
+			v105 = (v104 + v10);
+			v104 = (v104 + v10);
+			v106 = (v106 + 1);
 			continue;
 		}
-		v128 = (v128 + 1);
+		v104 = (v104 + 1);
 		continue;
 	}
-	return v131;
+	return v107;
 }
 
 export function genSplitHere(v0, v1, v2) {

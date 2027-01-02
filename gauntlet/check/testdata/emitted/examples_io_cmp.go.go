@@ -58,6 +58,124 @@ func oroGentext(s string) string {
 }
 
 
+func GenCompare(v0 string, v1 string) int {
+	v3 := make([]byte, 4096)
+	v5 := make([]byte, 4096)
+	v16 := uint64(0)
+	var v17 int = 0
+	var v18 int = 4096
+	var v19 int = 4096
+	var v20 int = 4096
+	var v21 int = 0
+	v22 := v3
+	v23 := v5
+	var v15 int
+	for ; ; v21 = (v21 + 1) {
+		if ((v21 > 0) && ((v20 < v18) && (v20 < v19))) {
+			fmt.Print((((v0 + " ") + v1) + " differ: byte "))
+			fmt.Println((strconv.FormatUint(((((uint64(v17) + uint64(v20))) + uint64(1))), 10)))
+			v15 = 1
+			break
+		}
+		if ((v21 > 0) && (v18 < v19)) {
+			fmt.Println(("cmp: EOF on " + v0))
+			v15 = 1
+			break
+		}
+		if ((v21 > 0) && (v19 < v18)) {
+			fmt.Println(("cmp: EOF on " + v1))
+			v15 = 1
+			break
+		}
+		if ((v21 > 0) && (v18 == 0)) {
+			v15 = 0
+			break
+		}
+		if ((v21 >= 1000000) || ((v16 >= uint64(1125899906842624)))) {
+			fmt.Println("cmp: too long")
+			v15 = 2
+			break
+		}
+		v118, v119h, v120h, v121h, _ := GenOsReadAt2(v22, v0, int(v16))
+		v119 := int(v119h)
+		v120 := int(v120h)
+		v121 := int(v121h)
+		if (v120 == 1) {
+			var v132 string
+			if (v121 == 0) {
+				v132 = "not-found"
+			} else {
+				var v138 string
+				if (v121 == 1) {
+					v138 = "exists"
+				} else {
+					var v144 string
+					if (v121 == 2) {
+						v144 = "permission"
+					} else {
+						v144 = "other"
+					}
+					v138 = v144
+				}
+				v132 = v138
+			}
+			fmt.Println(((("cmp: " + v0) + ": ") + v132))
+			v15 = 2
+			break
+		}
+		v155, v156h, v157h, v158h, _ := GenOsReadAt2(v23, v1, int(v16))
+		v156 := int(v156h)
+		v157 := int(v157h)
+		v158 := int(v158h)
+		if (v157 == 1) {
+			var v169 string
+			if (v158 == 0) {
+				v169 = "not-found"
+			} else {
+				var v175 string
+				if (v158 == 1) {
+					v175 = "exists"
+				} else {
+					var v181 string
+					if (v158 == 2) {
+						v181 = "permission"
+					} else {
+						v181 = "other"
+					}
+					v175 = v181
+				}
+				v169 = v175
+			}
+			fmt.Println(((("cmp: " + v1) + ": ") + v169))
+			v15 = 2
+			break
+		}
+		var v194 int
+		if (v119 < v156) {
+			v194 = v119
+		} else {
+			v194 = v156
+		}
+		v16, v17, v18, v19, v20, v22, v23 = ((v16 + uint64(v119))), int(v16), v119, v156, int(GenFirstDiff(v118, v155, v194)), v118, v155
+		continue
+	}
+	return v15
+}
+
+func GenFirstDiff(v0 []byte, v1 []byte, v2 int) int {
+	var v5 int = 0
+	for ; ; v5 = (v5 + 1) {
+		if ((v5 >= v2) || ((v5 >= len(v0)) || (v5 >= len(v1)))) {
+			break
+		}
+		if (int(v0[v5]) == int(v1[v5])) {
+			continue
+		}
+		break
+	}
+	return v5
+}
+
 func GenMain() int {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -72,202 +190,61 @@ func GenMain() int {
 		fmt.Println("usage: cmp FILE1 FILE2")
 		return 2
 	}
-	v16 := v2[1]
-	v18 := v2[2]
-	v20 := make([]byte, 4096)
-	v22 := make([]byte, 4096)
-	var v32 int = 0
-	var v33 int = 0
-	var v34 int = 4096
-	var v35 int = 4096
-	var v36 int = 4096
-	var v37 int = 0
-	v38 := v20
-	v39 := v22
-	var v31 int
-	for ; ; v37 = (v37 + 1) {
-		if ((v37 > 0) && ((v36 < v34) && (v36 < v35))) {
-			fmt.Print((((v16 + " ") + v18) + " differ: byte "))
-			fmt.Println((strconv.Itoa(((v33 + v36) + 1))))
-			v31 = 1
-			break
-		}
-		if ((v37 > 0) && (v34 < v35)) {
-			fmt.Println(("cmp: EOF on " + v16))
-			v31 = 1
-			break
-		}
-		if ((v37 > 0) && (v35 < v34)) {
-			fmt.Println(("cmp: EOF on " + v18))
-			v31 = 1
-			break
-		}
-		if ((v37 > 0) && (v34 == 0)) {
-			v31 = 0
-			break
-		}
-		if ((v37 >= 1000000) || (v32 >= 1125899906842624)) {
-			fmt.Println("cmp: too long")
-			v31 = 2
-			break
-		}
-		v128, v129 := os.Open(v16)
-		var v131 int
-		var v132 bool
-		var v133 error
-		var v134 []byte
-		if (v129 == nil) {
-			v137h, v138 := v128.ReadAt(v38, int64(v32))
-			v137 := int(v137h)
-			v128.Close()
-			var v141 error
-			if (v138 == nil) {
-				v142 := (io.EOF)
-				v141 = v142
-			} else {
-				v141 = v138
-			}
-			v143 := (io.EOF)
-			v144 := (errors.Is(v141, v143))
-			v131, v132, v133, v134 = v137, v144, v141, v38
-		} else {
-			v131, v132, v133, v134 = 0, false, v129, v38
-		}
-		var v149 int
-		if v132 {
-			v149 = 0
-		} else {
-			var v153 int
-			if (os.IsNotExist(v133)) {
-				v153 = 0
-			} else {
-				var v156 int
-				if (os.IsExist(v133)) {
-					v156 = 1
-				} else {
-					var v159 int
-					if (os.IsPermission(v133)) {
-						v159 = 2
-					} else {
-						v159 = 3
-					}
-					v156 = v159
-				}
-				v153 = v156
-			}
-			v149 = v153
-		}
-		if (!v132) {
-			var v172 string
-			if (v149 == 0) {
-				v172 = "not-found"
-			} else {
-				var v178 string
-				if (v149 == 1) {
-					v178 = "exists"
-				} else {
-					var v184 string
-					if (v149 == 2) {
-						v184 = "permission"
-					} else {
-						v184 = "other"
-					}
-					v178 = v184
-				}
-				v172 = v178
-			}
-			fmt.Println(((("cmp: " + v16) + ": ") + v172))
-			v31 = 2
-			break
-		}
-		v193, v194 := os.Open(v18)
-		var v196 int
-		var v197 bool
-		var v198 error
-		var v199 []byte
-		if (v194 == nil) {
-			v202h, v203 := v193.ReadAt(v39, int64(v32))
-			v202 := int(v202h)
-			v193.Close()
-			var v206 error
-			if (v203 == nil) {
-				v207 := (io.EOF)
-				v206 = v207
-			} else {
-				v206 = v203
-			}
-			v208 := (io.EOF)
-			v209 := (errors.Is(v206, v208))
-			v196, v197, v198, v199 = v202, v209, v206, v39
-		} else {
-			v196, v197, v198, v199 = 0, false, v194, v39
-		}
-		var v214 int
-		if v197 {
-			v214 = 0
-		} else {
-			var v218 int
-			if (os.IsNotExist(v198)) {
-				v218 = 0
-			} else {
-				var v221 int
-				if (os.IsExist(v198)) {
-					v221 = 1
-				} else {
-					var v224 int
-					if (os.IsPermission(v198)) {
-						v224 = 2
-					} else {
-						v224 = 3
-					}
-					v221 = v224
-				}
-				v218 = v221
-			}
-			v214 = v218
-		}
-		if (!v197) {
-			var v237 string
-			if (v214 == 0) {
-				v237 = "not-found"
-			} else {
-				var v243 string
-				if (v214 == 1) {
-					v243 = "exists"
-				} else {
-					var v249 string
-					if (v214 == 2) {
-						v249 = "permission"
-					} else {
-						v249 = "other"
-					}
-					v243 = v249
-				}
-				v237 = v243
-			}
-			fmt.Println(((("cmp: " + v18) + ": ") + v237))
-			v31 = 2
-			break
-		}
-		var v260 int
-		if (v131 < v196) {
-			v260 = v131
-		} else {
-			v260 = v196
-		}
-		var v267 int = 0
-		for ; ; v267 = (v267 + 1) {
-			if ((v267 >= v260) || ((v267 >= len(v134)) || (v267 >= len(v199)))) {
-				break
-			}
-			if (int(v134[v267]) == int(v199[v267])) {
-				continue
-			}
-			break
-		}
-		v32, v33, v34, v35, v36, v38, v39 = (v32 + v131), v32, v131, v196, v267, v134, v199
-		continue
+	v20 := int(GenCompare(v2[1], v2[2]))
+	return v20
+}
+
+func GenOsReadAt2(v0 []byte, v1 string, v2 int) ([]byte, int, int, int, error) {
+	v3, v4h, v5h, v6 := GenOsHostReadAt(v0, v1, v2)
+	v4 := int(v4h)
+	v5 := int(v5h)
+	if (v5 == 0) {
+		return v3, v4, 0, 0, nil
 	}
-	return v31
+	v14h, v15 := GenOsClassify(v6)
+	v14 := int(v14h)
+	return v3, v4, 1, v14, v15
+}
+
+func GenOsClassify(v0 error) (int, error) {
+	if (os.IsNotExist(v0)) {
+		return 0, nil
+	}
+	if (os.IsExist(v0)) {
+		return 1, nil
+	}
+	if (os.IsPermission(v0)) {
+		return 2, nil
+	}
+	return 3, v0
+}
+
+func GenOsHostReadAt(v0 []byte, v1 string, v2 int) ([]byte, int, int, error) {
+	v3, v4 := os.Open(v1)
+	var v6 int
+	var v7 bool
+	var v8 error
+	var v9 []byte
+	if (v4 == nil) {
+		v12h, v13 := v3.ReadAt(v0, int64(v2))
+		v12 := int(v12h)
+		v3.Close()
+		var v16 error
+		if (v13 == nil) {
+			v17 := (io.EOF)
+			v16 = v17
+		} else {
+			v16 = v13
+		}
+		v18 := (io.EOF)
+		v19 := (errors.Is(v16, v18))
+		v6, v7, v8, v9 = v12, v19, v16, v0
+	} else {
+		v6, v7, v8, v9 = 0, false, v4, v0
+	}
+	if v7 {
+		return v9, v6, 0, nil
+	}
+	return v9, v6, 1, v8
 }
 

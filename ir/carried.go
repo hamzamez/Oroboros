@@ -386,10 +386,13 @@ func (a *intervals) carriedKey(t *bodyText, params []V) (bodyKey, bool) {
 		d    iv
 	}
 	var es []ent
-	for k, d := range a.assumed {
-		if x, ok := t.num[k[0]]; ok {
-			if y, ok := t.num[k[1]]; ok {
-				es = append(es, ent{x, y, d})
+	for v, x := range t.num {
+		if v < 0 || int(v) >= len(a.others) {
+			continue
+		}
+		for _, w := range a.others[v] {
+			if y, ok := t.num[w]; ok {
+				es = append(es, ent{x, y, a.assumed[[2]V{v, w}]})
 			}
 		}
 	}

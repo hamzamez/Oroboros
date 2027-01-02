@@ -118,11 +118,8 @@ func (a *intervals) sayAgain(ls []learned) {
 			continue
 		}
 		if old, had := a.assumed[l.k]; had == l.had && old == l.old {
-			if a.assumed == nil {
-				a.assumed = map[[2]V]iv{}
-			}
 			if PlantZoneReplayedStays {
-				a.assumed[l.k] = l.x
+				a.putZone(l.k, l.x, had)
 				continue
 			}
 			a.learnDiff(l.k, l.x)
@@ -143,7 +140,7 @@ func (a *intervals) learnDiff(k [2]V, x iv) {
 			fr.saved = append(fr.saved, savedFact{diff: true, dk: k, old: old, dhad: had})
 		}
 	}
-	a.assumed[k] = x
+	a.putZone(k, x, had)
 }
 
 // PlantAssumptionStays keeps what an assumption narrows wherever the value is read (TestAnAssumptionHoldsWhereItIs).

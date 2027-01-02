@@ -622,6 +622,8 @@ type intervals struct {
 	// assumption states, as guardDiff's is a guard's: the intervals keep x's and
 	// y's ranges and forget that the two were compared.
 	assumed map[[2]V]iv
+	// others are, of each value, the second places of the entries it is the first of (zone.go)
+	others [][]V
 	// subPairs are the places some subtraction x − y reads, both orders
 	subPairs map[[2]V]bool
 	// pending is the enclosing arms' conditions, innermost last (arm)
@@ -2743,9 +2745,6 @@ func (a *intervals) assumeDiff(x, y V, rel string) {
 	if PlantComputedAgainApart && (a.def[x] != nil && a.def[x].Op == OLen || a.def[y] != nil && a.def[y].Op == OLen) {
 		return // a length's comparison was narrowAssumed's alone, on the table, each read of a length having its own place
 	}
-	if a.assumed == nil {
-		a.assumed = map[[2]V]iv{}
-	}
 	k := [2]V{a.itself(x), a.itself(y)}
 	if old, ok := a.assumed[k]; ok {
 		a.learnDiff(k, meetIV(old, diffOf(rel)))
@@ -3157,10 +3156,10 @@ func (a *intervals) restore(saved []savedFact) {
 		switch {
 		case x.bot:
 		case x.diff:
-			if x.dhad {
-				a.assumed[x.dk] = x.old
-			} else {
-				delete(a.assumed, x.dk)
+			if _, had := a.assumed[x.dk]; x.dhad {
+				a.putZone(x.dk, x.old, had)
+			} else if had {
+				a.dropZone(x.dk)
 			}
 		default:
 			if x.full != nil {
@@ -3194,9 +3193,6 @@ func (a *intervals) noteDiff(x, y V, d iv, saved []savedFact) []savedFact {
 	if px == py || !a.subPairs[[2]V{px, py}] {
 		return saved
 	}
-	if a.assumed == nil {
-		a.assumed = map[[2]V]iv{}
-	}
 	saved = a.noteEntry([2]V{px, py}, d, saved)
 	return a.noteEntry([2]V{py, px}, negIV(d), saved)
 }
@@ -3210,7 +3206,7 @@ func (a *intervals) noteEntry(k [2]V, d iv, saved []savedFact) []savedFact {
 		}
 	}
 	saved = append(saved, savedFact{diff: true, dk: k, old: old, dhad: had})
-	a.assumed[k] = m
+	a.putZone(k, m, had)
 	if m.bot {
 		saved = append(saved, savedFact{v: -1, bot: true})
 	}

@@ -552,17 +552,7 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 	}
 	b = append(b, 2)
 	// the zone, sorted
-	ks := make([][2]V, 0, len(a.assumed))
-	for x := range a.assumed {
-		if !PlantBodyKeyNoZone && !(reads(x[0]) && reads(x[1])) {
-			continue // an entry of two places the body cannot reach
-		}
-		ks = append(ks, x)
-	}
-	sort.Slice(ks, func(i, j int) bool {
-		return ks[i][0] < ks[j][0] || (ks[i][0] == ks[j][0] && ks[i][1] < ks[j][1])
-	})
-	for _, x := range ks {
+	for _, x := range a.zoneOf(info, pend, reads) {
 		b = putV(b, x[0])
 		b = putV(b, x[1])
 		b = putIV(b, a.assumed[x])

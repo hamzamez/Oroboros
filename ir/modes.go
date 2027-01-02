@@ -335,10 +335,18 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 	for j := range out {
 		out[j] = true
 	}
+	find, handed := c.classes(), map[V]bool{} // what a call answered that its function does not always make
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range c.unmade(&r.Stmts[i]) {
+				handed[find(c.rootOf(v))] = !PlantZeroHandedOnIsMade
+			}
+		}
+	})
 	for _, y := range yieldsOf(f.Body) {
 		for j, a := range y.Args {
 			if j < len(out) {
-				out[j] = out[j] && (c.table(c.rootOf(a)) && made(a) || c.textNobodys(a))
+				out[j] = out[j] && (c.table(c.rootOf(a)) && made(a) && !handed[find(c.rootOf(a))] || c.textNobodys(a))
 			}
 		}
 	}

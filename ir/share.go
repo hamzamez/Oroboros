@@ -560,6 +560,24 @@ func (c *relCtx) sharesBefore(r *Region, i int) map[V]int {
 // PlantTableSentTwice takes every table made here for its message's alone (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
 var PlantTableSentTwice bool
 
+// unmade are the tables the call s answers that its function does not make on every path. A TABLE A FUNCTION DOES NOT MAKE ON EVERY PATH MAY BE THE ZERO, the storage of a slot no tag selects, which lies in the program's image and is
+// nobody's, as a literal is (literal.go). A function that hands one on says so of its own answer (answersMade): or its caller, two calls from the zero, gives the image back.
+func (c *relCtx) unmade(s *Stmt) (out []V) {
+	p := c.tg.Prims.At(s.Name)
+	if s.Op != OCall || !p.Program || PlantZeroGivenBack && !c.w11 {
+		return nil
+	}
+	for k, v := range s.Res {
+		if c.table(v) && !isString(c.f.Types[v]) && k < len(p.Made) && !p.Made[k] {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// PlantZeroHandedOnIsMade has a function that answers what another did say that it made it, as before (TestAnAnsweredZeroIsNobodysTwoCallsAway).
+var PlantZeroHandedOnIsMade bool
+
 // PlantZeroGivenBack gives back as made what a call answers in a slot its tag may not select, the zero in the program's image (TestAnAnsweredZeroIsNobodys: W11 refuses it).
 var PlantZeroGivenBack bool
 
@@ -591,13 +609,8 @@ func (c *relCtx) shared() func(V) bool {
 			if s.Op != OCall || s.Name != shareName && !c.tg.Prims.At(s.Name).Program && c.tg.Prims.At(s.Name).Kind != emit.ProcessKind {
 				continue
 			}
-			// A TABLE A FUNCTION DOES NOT MAKE ON EVERY PATH MAY BE THE ZERO, the storage of a slot no tag selects, which lies in the program's image and is nobody's, as a literal is (literal.go)
-			if p := c.tg.Prims.At(s.Name); p.Program && !(PlantZeroGivenBack && !c.w11) {
-				for k, v := range s.Res {
-					if c.table(v) && !isString(c.f.Types[v]) && k < len(p.Made) && !p.Made[k] {
-						is[find(c.rootOf(v))] = true
-					}
-				}
+			for _, v := range c.unmade(s) {
+				is[find(c.rootOf(v))] = true
 			}
 			for _, v := range append(slices.Clone(s.Args), s.Res...) {
 				if isString(c.f.Types[v]) { // by the name it goes by there: its bytes alone, given away, are given no share (asBytes)

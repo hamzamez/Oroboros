@@ -7,12 +7,14 @@ import (
 
 // A GAME (examples/page/bounce.oro): after two seconds, what is drawn is where the same rules, written apart, have the ball and the bat after some number of steps, and the counts beside it are that step's. The bat is pushed by a gamepad, one made up,
 // which no person holds, the browser asked for it at each step; and by an arrow held, which goes before it.
-// Chrome's own time in a test draws one frame and no more, so a frame is given as a turn of the page.
+// Chrome's own time in a test draws one frame and no more, so a frame is given as a turn of the page: by a script that is no module, which runs before the game, as it asks for its first frame when it begins.
 func TestBounceInABrowser(t *testing.T) {
 	t.Parallel()
-	const look = `window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 0);
+	const look = `</script><script>
+window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 0);
 const pad = v => Object.create(Gamepad.prototype, { axes: { value: [v, 0] } });
 navigator.getGamepads = () => [null, pad(STICK)];
+</script><script type=module>
 if (HELD) window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
 const text = id => +document.getElementById(id).textContent;
 setTimeout(() => {

@@ -8,12 +8,14 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/internal/randclaim"
 	"github.com/hamzamez/oroboros/internal/randguard"
@@ -251,7 +253,15 @@ func runFactsOnce(f *Func, facts []fact, args []cval, see func(s *Stmt, env []cv
 	for i, p := range f.Params {
 		in.bind(p, args[i])
 	}
+	// WHAT A BODY IS TOLD OF ITS PARAMETERS' LENGTHS is so of every call of it (KnowLens), and not of the arguments made here: a run that breaks it is none. It is a comparison of such a length, and whatever else is assumed is to be so
+	ofTheCallers := func(b V) bool { _, _, ok := toldOf(f, b); return ok }
 	in.after = func(s *Stmt, env []cval) {
+		if s.Op == OAssume && s.Claim == nil && len(s.Args) == 1 && !env[s.Args[0]].b && env[s.Args[0]].i == nil {
+			if ofTheCallers(s.Args[0]) {
+				panic(errOutside)
+			}
+			panic(fmt.Errorf("what is assumed is false"))
+		}
 		if s.Op != ORequire || s.Claim == nil {
 			return
 		}
@@ -274,6 +284,54 @@ func runFactsOnce(f *Func, facts []fact, args []cval, see func(s *Stmt, env []cv
 	}()
 	in.region(f.Body)
 	return in.off, nil
+}
+
+// toldOf reads what the assumption of b says to f of the length of one of its parameters, where it says such a thing.
+func toldOf(f *Func, b V) (param V, at *Stmt, ok bool) {
+	def := map[V]*Stmt{}
+	for i := range f.Body.Stmts { // it is said at the head
+		for _, v := range f.Body.Stmts[i].Res {
+			def[v] = &f.Body.Stmts[i]
+		}
+	}
+	c := def[b]
+	if c == nil || c.Op != OGe && c.Op != OLe {
+		return 0, nil, false
+	}
+	n := def[c.Args[0]]
+	if n == nil || n.Op != OLen || !slices.Contains(f.Params, n.Args[0]) {
+		return 0, nil, false
+	}
+	return n.Args[0], c, true
+}
+
+// toldLens are the lengths f is told its parameters have: a table drawn is of one of them, or a function whose callers all give sixteen would never be run.
+func toldLens(f *Func) map[V][2]int {
+	out, lit := map[V][2]int{}, map[V]int64{}
+	for i := range f.Body.Stmts {
+		s := &f.Body.Stmts[i]
+		if s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt {
+			lit[s.Res[0]] = s.Lit.Int
+		}
+		if s.Op != OAssume || s.Claim != nil || len(s.Args) != 1 {
+			continue
+		}
+		p, c, ok := toldOf(f, s.Args[0])
+		if !ok {
+			continue
+		}
+		l, was := out[p]
+		if !was {
+			l = [2]int{0, 1 << 30}
+		}
+		if n := int(lit[c.Args[1]]); c.Op == OGe {
+			l[0] = max(l[0], n)
+		} else {
+			l[1] = min(l[1], n)
+		}
+		out[p] = l
+	}
+	return out
 }
 
 // propAt is a formula's truth at a run. A quantifier's variable is tried over the indices of what a run holds, where its domain is inside them.
@@ -440,6 +498,7 @@ func randomArgs(r *rand.Rand, f *Func) ([]cval, bool) {
 		}
 		return new(big.Int).Add(lo, new(big.Int).Rand(r, span)), true
 	}
+	told := toldLens(f)
 	var out []cval
 	for _, p := range f.Params {
 		ty := f.Types[p]
@@ -454,7 +513,11 @@ func randomArgs(r *rand.Rand, f *Func) ([]cval, bool) {
 			out = append(out, cval{b: r.Intn(2) == 0})
 		case ty == "array int" || strings.HasPrefix(ty, "array int "):
 			t := cval{tab: true}
-			for k := r.Intn(7); k > 0; k-- {
+			k := r.Intn(7)
+			if l, ok := told[p]; ok && l[0] <= 2000 {
+				k = l[0] + r.Intn(min(l[1]-l[0], 6)+1)
+			}
+			for ; k > 0; k-- {
 				x, ok := num(strings.TrimPrefix(ty, "array "))
 				if !ok {
 					return nil, false

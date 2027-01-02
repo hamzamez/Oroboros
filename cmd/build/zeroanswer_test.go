@@ -56,6 +56,33 @@ func TestAnAnsweredZeroIsNobodys(t *testing.T) {
 	}
 }
 
+// A FUNCTION THAT HANDS ON WHAT ANOTHER ANSWERED did not make it where the other did not: what may be the zero is so two calls away and more. It said that it had made what came from a call, so the image was given to the heap, and `win/tasks`
+// stopped at the first process that has no owner (zerohanded-2027-01-02).
+func TestAnAnsweredZeroIsNobodysTwoCallsAway(t *testing.T) {
+	closing(t)
+	program := strings.Replace(zeroAnswered, "case squares(", "case asked(", 1)
+	program = strings.Replace(program, "export fn main()", `fn told(n ∈ 0..1000, most ∈ 0..1000) (Option(Array(0..2^40))) {
+    if n % 100 == 50 { io.print_line("") } else { () }
+    squares(n, most)
+}
+
+fn asked(n ∈ 0..1000, most ∈ 0..1000) (Option(Array(0..2^40))) {
+    if n % 100 == 50 { io.print_line("") } else { () }
+    told(n, most)
+}
+
+export fn main()`, 1)
+	answersOn(t, program, "152825", "go", "windows", "windows32")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantZeroHandedOnIsMade = true
+	defer func() { ir.PlantZeroHandedOnIsMade = false }()
+	if got, err := runOnMayFail(t, program, "windows"); err == nil && strings.Contains(got, "152825") {
+		t.Error("PlantZeroHandedOnIsMade: the image is given to the heap, and the program answers as before")
+	}
+}
+
 // inArms answers in each of its functions' arms what is made there or is nobody's: a literal, a constant table, the zero of a slot no tag selects.
 const inArms = `use io
 use result

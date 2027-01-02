@@ -95,7 +95,7 @@ func TestTheReportIsPrinted(t *testing.T) {
 	if _, err := compileWith("go", "../docs/book/code/integers/past-e.oro", "", "integers", false, func(n string) { said = append(said, n) }); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"2 operation(s) past every word and the double word, held exactly: a * b; a * b * c",
+	for _, want := range []string{"2 operation(s) past every word and the double word, held exactly: line 1: a * b; a * b * c",
 		"volume: 3 operation(s) in arbitrary precision"} {
 		found := false
 		for _, s := range said {

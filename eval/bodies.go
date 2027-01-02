@@ -28,40 +28,80 @@ import (
 // NO VERDICT IS DECIDED HERE. What a call proved through its body's inside is not proven of a closed one, and a program is then compiled as it was, whose answer is the answer.
 
 // body is a definition staged once at a shape of arguments.
+// row is what is known of ONE VALUE A BODY IS GIVEN OR ANSWERS, in one place: a table of records is a row for each part of a record, and one that is lent is a row as it is given and a row as it is left.
+type row struct {
+	kind    string // its set's ends left out
+	says    string // the set its header says, which who gives it owes
+	set     string // the least that every call's is in, found
+	long    string // how long it is, a table
+	least   string // a set a call decided was found to give it
+	shape   string // that it is a table, where nothing says of what
+	decided string // the set the body decided answers
+}
+
+// widen takes what a call gives, or the body answers, into r, n the times it grew before: whether it grew. THE HEADER'S WORD IS ASKED HERE AND NOWHERE ELSE: what is given is in its set, what is known already is, and so is the
+// two's join, widened to the word's end or not. Asked at some of the places that join, `t[1] := (a + 1) mod 100` of an `Array(0..99) inout` was every number of a word at the others (lentwalls-2027-01-02). PlantRowUnbounded.
+func (r *row) widen(tg *emit.Target, set, long string, n int) bool {
+	within := func(t string) string {
+		if PlantRowUnbounded {
+			return t
+		}
+		return ir.Within(t, r.says)
+	}
+	t, grew := ir.JoinSets(tg, r.set, within(set), n)
+	if t = within(t); t == r.set {
+		grew = false
+	}
+	r.set = t
+	if long != "" {
+		l, longer := ir.JoinSets(tg, r.long, long, n)
+		r.long, grew = l, grew || longer
+	}
+	return grew
+}
+
+// PlantRowUnbounded joins with no thought of the header's set (TestALentTableStaysInItsHeadersSet).
+var PlantRowUnbounded bool
+
+// of is one thing of each row.
+func of(rs []row, what func(row) string) []string {
+	out := make([]string, len(rs))
+	for i, r := range rs {
+		out[i] = what(r)
+	}
+	return out
+}
+
+func itsKind(r row) string { return r.kind }
+func itsSet(r row) string  { return r.set }
+func itsLong(r row) string { return r.long }
+
 type body struct {
-	def, name  string
-	e          *ev
-	region     *region
-	params     []ir.V
-	val        Val // what it answers, over outs
-	outs       []ir.V
-	lent       int    // how many buffers it is lent: its first parameters, whose last versions are its first answers (Prim.Lends)
-	at         []int  // of each value of val, in remade's order, which of outs it is
-	bad        string // why its calls are not closed
-	kinds      []string
-	answers    []string
-	like       []*body            // the bodies of its text, each at kinds of its own
-	relations  []*ir.Prop         // what it answers against what it is given, proven
-	sought     bool               // relations were asked for
-	ensured    bool               // its header says what it answers against what it is given
-	lens, long []string           // how long each table it is given is, and each it answers
-	said       []string           // of each parameter, the set its header says
-	says       []string           // of each it answers, the set its header says, which it owes itself
-	notes      heldNotes          // how many of its operations are held past the word
-	pure       int                // 1 where a call of it does nothing but answer, -1 where it does (answers)
-	free       bool               // what it is given has no kind, and it has what it asks
-	least      []string           // of each parameter, a set a call decided was found to give it
-	more       int                // how often
-	gives      []int              // what it answers that is its caller's to give up
-	takes      []int              // what it is given that it gives up
-	under      map[int]emit.Under // where of those, by another of them
-	holds      map[int]int        // what it is given that what it answers holds
-	sets       []string           // what it answers, decided
-	found      []string           // what it answers, of all it is given, before any pass
-	shapes     []string           // of each parameter whose kind nothing in it says, that it is a table
-	done       string             // what it was completed under
-	f          *ir.Func           // as completed
-	leg        *ir.Legality
+	def, name string
+	e         *ev
+	region    *region
+	params    []ir.V
+	in, out   []row // each of params, and each of outs
+	val       Val   // what it answers, over outs
+	outs      []ir.V
+	lent      int                // how many buffers it is lent: its first parameters, whose last versions are its first answers (Prim.Lends)
+	at        []int              // of each value of val, in remade's order, which of outs it is
+	bad       string             // why its calls are not closed
+	like      []*body            // the bodies of its text, each at kinds of its own
+	relations []*ir.Prop         // what it answers against what it is given, proven
+	sought    bool               // relations were asked for
+	ensured   bool               // its header says what it answers against what it is given
+	notes     heldNotes          // how many of its operations are held past the word
+	pure      int                // 1 where a call of it does nothing but answer, -1 where it does (answers)
+	free      bool               // what it is given has no kind, and it has what it asks
+	more      int                // how often
+	gives     []int              // what it answers that is its caller's to give up
+	takes     []int              // what it is given that it gives up
+	under     map[int]emit.Under // where of those, by another of them
+	holds     map[int]int        // what it is given that what it answers holds
+	done      string             // what it was completed under
+	f         *ir.Func           // as completed
+	leg       *ir.Legality
 }
 
 func rootBody(def, name string, e *ev, r *region, params []ir.V) *body {
@@ -301,7 +341,8 @@ func (c *closing) unite() {
 	of := map[string][]*body{}
 	for _, b := range c.order {
 		i := slices.IndexFunc(of[b.def], func(a *body) bool {
-			return slices.Equal(a.kinds, b.kinds) && slices.Equal(a.answers, b.answers) && slices.Equal(a.said, b.said) && slices.Equal(a.says, b.says) && slices.Equal(a.shapes, b.shapes) &&
+			same := func(x, y row) bool { return x.kind == y.kind && x.says == y.says && x.shape == y.shape }
+			return slices.EqualFunc(a.in, b.in, same) && slices.EqualFunc(a.out, b.out, same) &&
 				a.ensured == b.ensured && a.free == b.free && ir.SameText(a.region.Region, b.region.Region, a.params, b.params, a.e.b.Declared, b.e.b.Declared)
 		})
 		if i < 0 {
@@ -504,7 +545,7 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 	}
 	if g != c.root && errors.Is(err, errDigits) {
 		c.inLoops(g, func(b *body) {
-			if slices.ContainsFunc(b.found, func(t string) bool { return ir.KindOf(t) == "int" }) && !PlantLoopsCallsKept {
+			if slices.ContainsFunc(b.out, func(r row) bool { return ir.KindOf(r.set) == "int" }) && !PlantLoopsCallsKept {
 				open[b] = err
 			}
 		})
@@ -597,11 +638,10 @@ func (b *body) givenMore(tg *emit.Target, e *ir.CallSetError) bool {
 		return false
 	}
 	b.more++
-	b.least = append(slices.Clone(b.least), make([]string, len(b.params)-len(b.least))...)
-	if ir.KindOf(b.least[e.Arg]) != ir.KindOf(e.Set) {
-		b.least[e.Arg] = e.Set
-	} else if t, grew := ir.JoinSets(tg, b.least[e.Arg], e.Set, 0); grew {
-		b.least[e.Arg] = t
+	if r := &b.in[e.Arg]; ir.KindOf(r.least) != ir.KindOf(e.Set) {
+		r.least = e.Set
+	} else if t, grew := ir.JoinSets(tg, r.least, e.Set, 0); grew {
+		r.least = t
 	}
 	trace("closed: %s is given %s too", b.name, e.Set)
 	return true
@@ -638,8 +678,8 @@ func (c *closing) tell(e *ev, r *ir.Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == ir.OCall && byName[s.Name] != nil {
 				for j, v := range s.Res {
-					if j < len(byName[s.Name].sets) {
-						c.say(e.b, v, byName[s.Name].sets[j])
+					if t := byName[s.Name].out[j].decided; t != "" {
+						c.say(e.b, v, t)
 					}
 				}
 			}
@@ -779,9 +819,6 @@ func lendable(v Val) bool {
 	return false
 }
 
-// PlantLentJoinUnbounded joins what a lent table is given and left at with no thought of its header's set, as before (TestALentTableStaysInItsHeadersSet).
-var PlantLentJoinUnbounded bool
-
 // PlantLentLeftApart has a table a body is lent be of one set as it is given and of another as it is left.
 var PlantLentLeftApart bool
 
@@ -832,8 +869,8 @@ func lentFirst(vs, first []ir.V) (out []ir.V, at []int, ok bool) {
 }
 
 // placed is vs with each where at says it went.
-func placed(vs []string, at []int) []string {
-	out := make([]string, len(vs))
+func placed[T any](vs []T, at []int) []T {
+	out := make([]T, len(vs))
 	for i, v := range vs {
 		out[at[i]] = v
 	}
@@ -1300,17 +1337,17 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		if ok && i < len(f.lam.Params) {
 			e.nameBound(d.v, f.lam.Params[i])
 			if sig != nil && len(sig.Params) == len(as) { // owed at each call, and so known here (header)
-				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
-				b.said[len(b.params)-1] = p.denotes(saidAt(i))
+				b.in = append(b.in, make([]row, len(b.params)-len(b.in))...)
+				b.in[len(b.params)-1].says = p.denotes(saidAt(i))
 			}
 		} else if !ok && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid && !(table && PlantTablesSetUnsaid) {
 			// A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is: what a body was told of one was widened to the word while the claims it was proven by were still taken for proven: the
 			// function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-27)
 			said := p.saidOf(in[i], p.denotes(saidAt(i)), false)
-			b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
+			b.in = append(b.in, make([]row, len(b.params)-len(b.in))...)
 			if from := len(b.params) - len(said); from >= 0 {
 				for j, t := range said {
-					b.said[from+j] = p.denotes(t)
+					b.in[from+j].says = p.denotes(t)
 				}
 			}
 		}
@@ -1321,10 +1358,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	buffers := buffersIn(in)
 	b.lent = len(buffers)
 	order, at, _ := lentFirst(b.params, buffers)
-	if b.said != nil {
-		b.said = append(b.said, make([]string, len(order)-len(b.said))...)
-		b.said = placed(b.said, at)
-	}
+	b.in = placed(append(b.in, make([]row, len(order)-len(b.in))...), at)
 	b.params = order
 	for _, v := range buffers {
 		e.b.Lent(v)
@@ -1387,6 +1421,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	if len(b.outs) == 0 {
 		b.outs = append(b.outs, e.atom(integer(0))) // 1 is held as {0}
 	}
+	b.out = make([]row, len(b.outs))
 	for _, x := range b.outs {
 		b.region.Args = append(b.region.Args, e.name(x))
 	}
@@ -1407,8 +1442,8 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		}
 		if len(parts) == len(b.outs) {
 			for j, x := range b.outs {
-				b.says = append(b.says, p.denotes(parts[j]))
-				switch t := b.says[j]; {
+				b.out[j].says = p.denotes(parts[j])
+				switch t := b.out[j].says; {
 				case t == "" || j < b.lent:
 				case strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int":
 					e.b.Declare(x, t)
@@ -1731,7 +1766,12 @@ func (p *Program) infer() error {
 	}
 	byName := c.named()
 	for _, b := range c.order {
-		b.kinds, b.like, b.answers, b.free = make([]string, len(b.params)), []*body{b}, nil, false
+		b.like, b.free = []*body{b}, false
+		for _, rs := range [][]row{b.in, b.out} {
+			for j := range rs {
+				rs[j].kind, rs[j].shape = "", ""
+			}
+		}
 	}
 	callers := func() []*body {
 		out := append([]*body{c.root}, slices.Clone(c.order)...)
@@ -1763,7 +1803,7 @@ func (p *Program) infer() error {
 	takes := func(b *body, ks []string) (map[int]string, bool) {
 		to := map[int]string{}
 		for j, k := range ks {
-			switch was := b.kinds[j]; {
+			switch was := b.in[j].kind; {
 			case !ir.Typed_(k) && was != "" || k == "any" || k == was:
 			case was == "" || !ir.Typed_(was) && strings.Count(was, " ") <= strings.Count(k, " "):
 				to[j] = k
@@ -1784,12 +1824,11 @@ func (p *Program) infer() error {
 		types, _ := b.e.b.Kinds(b.params, b.region.Region, true)
 		q := p.Target.Prims.At(b.name)
 		q.Args = make([]string, len(b.params))
-		b.shapes = make([]string, len(b.params))
 		for j, v := range b.params {
 			if t := ir.KindOf(types[v]); ir.Typed_(t) && !p.Target.IsEmptyInterface(t[strings.LastIndex(t, " ")+1:]) { // what it does not say, or that anything will do, is no use of it
 				q.Args[j] = t
 			} else if strings.HasSuffix(t, " any") {
-				b.shapes[j] = strings.TrimSuffix(t, "any") // a table, of what it does not say
+				b.in[j].shape = strings.TrimSuffix(t, "any") // a table, of what it does not say
 			}
 		}
 		p.Target.SetPrim(b.name, q)
@@ -1797,7 +1836,7 @@ func (p *Program) infer() error {
 	// THE KINDS, a set's ends left out. A body says something of what it calls once it is itself given its kinds, since what it asks of its own arguments is no kind of theirs. Where nothing more is known so, what is given
 	// has no kind, the empty slot of a 'none, and the body whose callers are all known has what it asks
 	known := func(g *body) bool {
-		return g.free || !slices.ContainsFunc(g.kinds, func(k string) bool { return !ir.Typed_(k) })
+		return g.free || !slices.ContainsFunc(g.in, func(r row) bool { return !ir.Typed_(r.kind) })
 	}
 	for round, anew := 0, true; ; round++ {
 		if round > 500 {
@@ -1813,12 +1852,12 @@ func (p *Program) infer() error {
 			for _, b := range c.order {
 				if !known(b) && !waits[b] {
 					b.free, anew = true, true
-					trace("closed: %s is freed: given %q, asks %q %q", b.name, b.kinds, p.Target.Prims.At(b.name).Args, b.shapes)
+					trace("closed: %s is freed: given %q, asks %q %q", b.name, of(b.in, itsKind), p.Target.Prims.At(b.name).Args, of(b.in, func(r row) string { return r.shape }))
 					for j, k := range p.Target.Prims.At(b.name).Args {
-						if k == "" && !ir.Typed_(b.kinds[j]) { // nobody makes it and nobody reads it: the slot of a constructor not made, or a table of nothing, handed on
-							in := strings.TrimSuffix(b.kinds[j], "any")
+						if k == "" && !ir.Typed_(b.in[j].kind) { // nobody makes it and nobody reads it: the slot of a constructor not made, or a table of nothing, handed on
+							in := strings.TrimSuffix(b.in[j].kind, "any")
 							if in == "" {
-								in = b.shapes[j]
+								in = b.in[j].shape
 							}
 							k = "int"
 							for _, t := range p.Target.Implements["any"] { // a host's operation on anything may still be told of it
@@ -1828,8 +1867,8 @@ func (p *Program) infer() error {
 							}
 							k = in + k
 						}
-						if !ir.Typed_(b.kinds[j]) && k != "" {
-							b.kinds[j] = k
+						if !ir.Typed_(b.in[j].kind) && k != "" {
+							b.in[j].kind = k
 							c.say(b.e.b, b.params[j], k)
 						}
 					}
@@ -1868,8 +1907,8 @@ func (p *Program) infer() error {
 					}
 				}
 				for j, t := range to {
-					trace("closed: %s gives %s %s at %d (was %q)", g.name, b.name, t, j, b.kinds[j])
-					b.kinds[j], anew = t, true
+					trace("closed: %s gives %s %s at %d (was %q)", g.name, b.name, t, j, b.in[j].kind)
+					b.in[j].kind, anew = t, true
 					c.say(b.e.b, b.params[j], t)
 				}
 			})
@@ -1877,14 +1916,11 @@ func (p *Program) infer() error {
 		all = callers()
 		for i := len(all) - 1; i >= 0; i-- {
 			g := all[i]
-			calls(g, func(s *ir.Stmt, b *body) { anew = tell(g, s, b.answers) || anew })
+			calls(g, func(s *ir.Stmt, b *body) { anew = tell(g, s, of(b.out, itsKind)) || anew })
 			if i > 0 && known(g) {
-				_, g.answers = g.e.b.Kinds(g.params, g.region.Region, false)
-				for j := range g.answers {
-					g.answers[j] = ir.KindOf(g.answers[j])
-				}
-				if slices.Contains(g.answers, "go.Value") {
-					trace("closed: %s answers %v", g.name, g.answers)
+				_, answers := g.e.b.Kinds(g.params, g.region.Region, false)
+				for j, t := range answers {
+					g.out[j].kind = ir.KindOf(t)
 				}
 			}
 		}
@@ -1899,7 +1935,13 @@ func (p *Program) infer() error {
 // another is b's text again, of kinds of its own.
 func (p *Program) another(b *body) *body {
 	n := *b
-	n.name, n.kinds, n.answers, n.free, n.done = p.bodyName(b.def), make([]string, len(b.params)), nil, false, ""
+	n.name, n.free, n.done = p.bodyName(b.def), false, ""
+	n.in, n.out = slices.Clone(b.in), slices.Clone(b.out)
+	for _, rs := range [][]row{n.in, n.out} {
+		for j := range rs {
+			rs[j].kind = ""
+		}
+	}
 	e := *b.e
 	e.b, e.fname, e.copies = b.e.b.Clone(), n.name, slices.Clone(b.e.copies)
 	for _, t := range p.closing.told { // what b was told this one was, and unsays with it
@@ -1922,20 +1964,20 @@ func (p *Program) another(b *body) *body {
 
 // setsIn is ir.SetsIn of g's function f, A NUMBER BEING ONE HOWEVER IT IS HELD: past the words Windows holds one in a table of digits, and who asks for a number was said to be given a table, of some length. PlantDigitsAreATable.
 func (p *Program) setsIn(f *ir.Func, g *body, byName map[string]*body, to func(name string, sets, lens []string)) (answers, lens []string) {
-	numbers := func(kinds, sets, lens []string) {
+	numbers := func(rs []row, sets, lens []string) {
 		for j := range sets {
-			if j < len(kinds) && ir.KindOf(kinds[j]) == "int" && ir.KindOf(sets[j]) != "int" && !PlantDigitsAreATable {
+			if j < len(rs) && ir.KindOf(rs[j].kind) == "int" && ir.KindOf(sets[j]) != "int" && !PlantDigitsAreATable {
 				sets[j], lens[j] = "int", ""
 			}
 		}
 	}
 	answers, lens = ir.SetsIn(p.Target, f, func(name string, sets, lens []string) {
 		if b := byName[name]; b != nil {
-			numbers(b.kinds, sets, lens)
+			numbers(b.in, sets, lens)
 		}
 		to(name, sets, lens)
 	})
-	numbers(g.answers, answers, lens)
+	numbers(g.out, answers, lens)
 	return answers, lens
 }
 
@@ -1947,34 +1989,32 @@ var PlantDigitsAreATable bool
 // calls itself, so it ends. Inductive, the sets are true of every run: each body's answers are found of what it is given, and each call's arguments of the answers before it.
 func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*body, func(*ir.Stmt, *body)), tell func(*body, *ir.Stmt, []string) bool) error {
 	type sets struct {
-		given, answers []string
-		lens, long     []string // of those that are tables, how long
-		grew           int
-		live, dirty    bool
-		from           map[*body]bool
+		grew        int
+		live, dirty bool
+		from        map[*body]bool
 	}
-	of := map[*body]*sets{}
+	seen := map[*body]*sets{}
 	for i, g := range callers {
 		s := &sets{live: i == 0, dirty: i == 0, from: map[*body]bool{}}
-		for j, k := range g.kinds {
-			s.given, s.lens = append(s.given, ir.Unmade(k)), append(s.lens, ir.Unmade("int"))
-			if j < len(g.least) && ir.KindOf(g.least[j]) == ir.KindOf(k) {
-				s.given[j] = g.least[j]
+		for _, rs := range [][]row{g.in, g.out} {
+			for j := range rs {
+				r := &rs[j]
+				r.set, r.long = ir.Unmade(r.kind), ir.Unmade("int")
+				if r.least != "" && ir.KindOf(r.least) == ir.KindOf(r.kind) {
+					r.set = r.least
+				}
 			}
 		}
-		for _, k := range g.answers {
-			s.answers, s.long = append(s.answers, ir.Unmade(k)), append(s.long, ir.Unmade("int"))
-		}
-		of[g] = s
+		seen[g] = s
 	}
 	for _, g := range callers {
-		calls(g, func(_ *ir.Stmt, b *body) { of[b].from[g] = true })
+		calls(g, func(_ *ir.Stmt, b *body) { seen[b].from[g] = true })
 	}
 	n, at := 0, time.Now()
 	for {
 		var g *body
 		for i := len(callers) - 1; i >= 0 && g == nil; i-- { // callees first
-			if s := of[callers[i]]; s.dirty {
+			if s := seen[callers[i]]; s.dirty {
 				g = callers[i]
 			}
 		}
@@ -1982,173 +2022,124 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 			break
 		}
 		n++
-		s := of[g]
+		s := seen[g]
 		s.dirty = false
 		if g != callers[0] {
 			for j, v := range g.params {
-				p.closing.say(g.e.b, v, s.given[j])
+				p.closing.say(g.e.b, v, g.in[j].set)
 			}
 		}
-		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of[b].answers) })
+		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of(b.out, itsSet)) })
 		f, err := g.e.b.Finish(g.name, g.params, ir.CloneRegion(g.region.Region))
 		if err != nil {
 			return err
 		}
 		long := func(name string) []string {
 			if b := byName[name]; b != nil {
-				return of[b].long
+				return of(b.out, itsLong)
 			}
 			return nil
 		}
-		ir.KnowLens(p.Target, f, s.lens, long)
+		ir.KnowLens(p.Target, f, of(g.in, itsLong), long)
 		answers, lens := p.setsIn(f, g, byName, func(name string, sets, lens []string) {
 			b := byName[name]
 			if b == nil {
 				return
 			}
-			t := of[b]
+			t := seen[b]
 			anew := !t.live
 			if !anew && PlantGivenOfOneCall {
 				return
 			}
 			t.live = true
 			for j, x := range sets {
-				if j < len(b.said) {
-					x = ir.Within(x, b.said[j])
-				}
-				y, grew := ir.JoinSets(p.Target, t.given[j], x, t.grew)
-				if j < len(b.said) && !PlantTablesSetUnsaid { // each is inside it, and so is their join, widened or not
-					if y = ir.Within(y, b.said[j]); y == t.given[j] {
-						grew = false
-					}
-				}
-				t.given[j], anew = y, anew || grew
-				if lens[j] != "" {
-					y, grew = ir.JoinSets(p.Target, t.lens[j], lens[j], t.grew)
-					t.lens[j], anew = y, anew || grew
-				}
+				anew = b.in[j].widen(p.Target, x, lens[j], t.grew) || anew
 			}
 			if anew {
 				t.grew++
 				t.dirty = true
 			}
 		})
-		trace("closed:    %s given %v %v gives %v %v", g.name, s.given, s.lens, answers, lens)
+		trace("closed:    %s given %v %v gives %v %v", g.name, of(g.in, itsSet), of(g.in, itsLong), answers, lens)
 		if g == callers[0] {
 			continue
 		}
 		anew := false
 		for j, x := range answers {
-			if j < len(g.says) && !PlantTablesSetUnsaid {
-				x = ir.Within(x, g.says[j])
-			}
-			y, grew := ir.JoinSets(p.Target, s.answers[j], x, s.grew)
-			if j < len(g.says) && !PlantTablesSetUnsaid { // as what is given
-				if y = ir.Within(y, g.says[j]); y == s.answers[j] {
-					grew = false
-				}
-			}
-			s.answers[j], anew = y, anew || grew
-			if lens[j] != "" {
-				y, grew = ir.JoinSets(p.Target, s.long[j], lens[j], s.grew)
-				s.long[j], anew = y, anew || grew
-			}
+			anew = g.out[j].widen(p.Target, x, lens[j], s.grew) || anew
 		}
-		// A TABLE LENT IS GIVEN AND LEFT IN ONE STORAGE: the two are of one set, the least that holds both
-		// Widened, it is still in its header's, which the caller owes and the body owes back: left out, `t[1] := (a + 1) mod 100` of an `Array(0..99) inout` was every number of a word, and the body opened for its caller's claim (raylib's wall 67)
-		joined := func(was, now string, of []string, j int) (string, bool) {
-			y, grew := ir.JoinSets(p.Target, was, now, s.grew)
-			if j < len(of) && !PlantLentJoinUnbounded {
-				if y = ir.Within(y, of[j]); y == was {
-					grew = false
-				}
-			}
-			return y, grew
-		}
-		for j := 0; j < g.lent && !PlantLentLeftApart; j++ {
-			y, grew := joined(s.given[j], s.answers[j], g.said, j)
-			if s.given[j] = y; grew {
+		for j := 0; j < g.lent && !PlantLentLeftApart; j++ { // A TABLE LENT IS GIVEN AND LEFT IN ONE STORAGE: the two are of one set, the least that holds both
+			if g.in[j].widen(p.Target, g.out[j].set, "", s.grew) {
 				s.grew++
 				s.dirty = true
 			}
-			y, grew = joined(s.answers[j], s.given[j], g.says, j)
-			s.answers[j], anew = y, anew || grew
+			anew = g.out[j].widen(p.Target, g.in[j].set, "", s.grew) || anew
 		}
 		if anew {
 			for h := range s.from {
-				if of[h].live {
-					of[h].dirty = true
+				if seen[h].live {
+					seen[h].dirty = true
 				}
 			}
 		}
 	}
 	trace("closed: %d analyses of %d bodies for the sets", n, len(callers))
 	for i, g := range callers {
-		s := of[g]
+		s := seen[g]
 		for j, v := range g.params {
 			if i > 0 {
-				if !s.live || s.given[j] == ir.Unmade(g.kinds[j]) { // no run gives it anything that is known of
-					s.given[j] = g.kinds[j]
+				r := &g.in[j]
+				if !s.live || r.set == ir.Unmade(r.kind) { // no run gives it anything that is known of
+					r.set = r.kind
 				}
-				p.closing.say(g.e.b, v, s.given[j])
+				p.closing.say(g.e.b, v, r.set)
 			}
 		}
-		g.lens, g.long, g.found = s.lens, s.long, slices.Clone(s.answers)
-		for _, t := range [][]string{g.lens, g.long} {
-			for j := range t {
-				if t[j] == ir.Unmade("int") {
-					t[j] = ""
+		for _, rs := range [][]row{g.in, g.out} {
+			for j := range rs {
+				if rs[j].long == ir.Unmade("int") {
+					rs[j].long = ""
 				}
 			}
 		}
-		trace("closed: %s of %v %v answers %v %v", g.name, s.given, s.lens, s.answers, s.long)
+		trace("closed: %s of %v %v answers %v %v", g.name, of(g.in, itsSet), of(g.in, itsLong), of(g.out, itsSet), of(g.out, itsLong))
 	}
 	trace("closed: the sets were sought in %v", time.Since(at).Round(time.Millisecond))
 	defer func() { trace("closed: and found and asked in %v", time.Since(at).Round(time.Millisecond)) }()
 	// ASKED AGAIN OF EACH CALL, by what each body was told in the end and nothing that found it: what a call gives is in what the body is proven under, and what a body answers in what its calls are told
 	var bad error
 	for i, g := range callers {
-		if i > 0 && !of[g].live {
+		if i > 0 && !seen[g].live {
 			continue
 		}
-		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of[b].answers) })
+		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of(b.out, itsSet)) })
 		f, err := g.e.b.Finish(g.name, g.params, ir.CloneRegion(g.region.Region))
 		if err != nil {
 			return err
 		}
-		ir.KnowLens(p.Target, f, g.lens, func(name string) []string {
+		ir.KnowLens(p.Target, f, of(g.in, itsLong), func(name string) []string {
 			if b := byName[name]; b != nil {
-				return b.long
+				return of(b.out, itsLong)
 			}
 			return nil
 		})
-		out := func(b *body, what string, sets, lens, told, long []string) {
-			for j := range sets {
-				if !ir.SetIn(sets[j], told[j]) || j < len(long) && long[j] != "" && !ir.SetIn(lens[j], long[j]) {
+		out := func(b *body, what string, sets, lens []string, told []row) {
+			for j, t := range sets {
+				r := told[j]
+				if t = ir.Within(t, r.says); !ir.SetIn(t, r.set) || r.long != "" && !ir.SetIn(lens[j], r.long) { // the header's is owed by who gives it
 					if bad == nil {
-						bad = fmt.Errorf("a compiler bug: %s %s %d in %s (%s long), and it was told %s (%s)", b.name, what, j, sets[j], lens[j], told[j], long[j])
+						bad = fmt.Errorf("a compiler bug: %s %s %d in %s (%s long), and it was told %s (%s)", b.name, what, j, t, lens[j], r.set, r.long)
 					}
 				}
 			}
 		}
 		answers, lens := p.setsIn(f, g, byName, func(name string, sets, lens []string) {
 			if b := byName[name]; b != nil {
-				sets = slices.Clone(sets)
-				for j := range sets {
-					if j < len(b.said) { // owed at the call by its header
-						sets[j] = ir.Within(sets[j], b.said[j])
-					}
-				}
-				out(b, "is given", sets, lens, of[b].given, b.lens)
+				out(b, "is given", sets, lens, b.in)
 			}
 		})
-		for j := range answers {
-			if j < len(g.says) {
-				answers[j] = ir.Within(answers[j], g.says[j])
-			}
-		}
 		if i > 0 {
-			out(g, "answers", answers, lens, of[g].answers, g.long)
+			out(g, "answers", answers, lens, g.out)
 		}
 	}
 	return bad
@@ -2162,7 +2153,7 @@ func (p *Program) decided(open map[*body]error) {
 	byName := c.named()
 	c.long = func(name string) []string {
 		if b := byName[name]; b != nil {
-			return b.long
+			return of(b.out, itsLong)
 		}
 		return nil
 	}
@@ -2173,7 +2164,7 @@ func (p *Program) decided(open map[*body]error) {
 		c.tell(b.e, r)
 		f, err := p.finished(b.e, b.name, b.params, r)
 		if err == nil {
-			ir.KnowLens(p.Target, f, b.lens, c.long)
+			ir.KnowLens(p.Target, f, of(b.in, itsLong), c.long)
 			ir.Relate(f, c.related)
 		}
 		return f, err
@@ -2183,7 +2174,7 @@ func (p *Program) decided(open map[*body]error) {
 		p.closing = nil
 		began := time.Now()
 		if f, err := front(b); err == nil {
-			b.relations = ir.Relations(p.Target, f, b.found)
+			b.relations = ir.Relations(p.Target, f, of(b.out, itsSet))
 		}
 		b.sought = true
 		Bodies.Sought.Inc()
@@ -2194,18 +2185,21 @@ func (p *Program) decided(open map[*body]error) {
 		}
 	}
 	for _, b := range c.order {
-		under := fmt.Sprint(b.kinds, b.lens)
+		under := fmt.Sprint(of(b.in, itsKind), of(b.in, itsLong))
 		for _, v := range b.params {
 			under += b.e.b.Declared(v) + ";"
 		}
 		c.calls(b, func(_ *ir.Stmt, k *body) {
-			under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.takes, k.under, k.holds, k.done == "")
+			under += fmt.Sprint(k.name, of(k.out, func(r row) string { return r.decided }), of(k.out, itsLong), k.gives, k.takes, k.under, k.holds, k.done == "")
 		})
 		if b.done == under {
 			ir.KeepBody(p.Target, b.f, !PlantStopsAreEffects && c.answers(b)) // its kinds were sought again under its name
 			continue
 		}
-		b.done, b.sets = "", nil
+		b.done = ""
+		for j := range b.out {
+			b.out[j].decided = ""
+		}
 		waits := false // on what is to be opened: a round after this one asks it, with that in its place
 		c.calls(b, func(_ *ir.Stmt, k *body) { waits = waits || k.done == "" })
 		if waits {
@@ -2219,8 +2213,8 @@ func (p *Program) decided(open map[*body]error) {
 			}
 			// A TABLE ANSWERED IS HELD AS ITS SET IS, as one given is, or a file's bytes come as a table of integers to who takes bytes
 			for j, t := range f.Results {
-				if ir.KindOf(t) == "array int" && j < len(b.found) && len(strings.Fields(b.found[j])) == 4 && !PlantAnswerHeldAsItsKind {
-					f.Results[j] = b.found[j]
+				if ir.KindOf(t) == "array int" && len(strings.Fields(b.out[j].set)) == 4 && !PlantAnswerHeldAsItsKind {
+					f.Results[j] = b.out[j].set
 				}
 			}
 			ir.ClaimsNoSize(f)
@@ -2237,18 +2231,19 @@ func (p *Program) decided(open map[*body]error) {
 			}); err != nil {
 				return err
 			}
-			b.sets = ir.AnswerSets(p.Target, b.f)
+			decided := ir.AnswerSets(p.Target, b.f)
 			for j, t := range b.f.Results {
+				b.out[j].decided = decided[j]
 				if t == "int" { // a table's elements are held as they are
-					b.f.Results[j] = b.sets[j]
+					b.f.Results[j] = decided[j]
 				}
 			}
-			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], b.sets, b.f.Results)
+			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], decided, b.f.Results)
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return b.leg.Of(err)
 			}
 			for j, t := range b.f.Results {
-				if j < len(b.found) && (ir.KindOf(b.found[j]) == "int" && strings.HasPrefix(t, "array ") || ir.KindOf(b.found[j]) == "array int" && strings.HasPrefix(t, "array array ")) && !PlantDigitsAnswered {
+				if k := ir.KindOf(b.out[j].set); (k == "int" && strings.HasPrefix(t, "array ") || k == "array int" && strings.HasPrefix(t, "array array ")) && !PlantDigitsAnswered {
 					return errDigits
 				}
 			}

@@ -190,7 +190,7 @@ func TestALentTableStaysInItsHeadersSet(t *testing.T) {
 		what, src, want string
 		fault           *bool
 	}{
-		{"a table that is counted in", countedIn, "less", &eval.PlantLentJoinUnbounded},
+		{"a table that is counted in", countedIn, "less", &eval.PlantRowUnbounded},
 		{"a field of a table of rows that is counted in", rowCountedIn, "76", &eval.PlantRowsSetUnsaid},
 		{"how long a table of rows is", lentRows, "79", &ir.PlantLentLengthUntold},
 	} {

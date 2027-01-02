@@ -701,6 +701,143 @@ would have to remember that a circle's second measurement means nothing. Here a 
 one number, a rectangle two and a point none, and no arm can reach what its case does not
 have.
 
+## 11.6 One case, and a number gets a unit
+
+On 23 July 1983 an Air Canada Boeing 767, Flight 143 from Montreal to Edmonton, ran out of fuel
+at 41,000 feet. Its fuel gauges were not working that day, so the fuel in its tanks had been
+measured by hand, in litres, and turned into a weight by multiplying. The flight needed 22,300
+kilograms. The 767 was the airline's first aircraft to count its fuel in kilograms, the figure
+the crews were used to multiplying by was 1.77, and 1.77 is what a litre of jet fuel weighs in
+*pounds*. In kilograms it weighs about 0.8. The sum was done more than once, each time with
+1.77, and the aircraft left with about 22,300 pounds aboard, less than half of what it needed.
+Captain Robert Pearson glided it down to a disused air force runway at Gimli, Manitoba. Nobody
+was killed, and the aircraft has been the Gimli Glider ever since.
+
+No number in that story was miscalculated. 22,300 was the right number. What failed is that a
+number does not say what it counts, so 22,300 pounds could stand where 22,300 kilograms were
+meant and nothing objected.
+
+A variant may have **one case**, and this is what one case is for. Give each unit a set of its
+own:
+
+<!-- file docs/book/code/data/no-pounds.oro -->
+```oro
+use io
+
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn main() {
+    io.print_line(if enough('kg(22300), 'lb(22300)) { "go" } else { "stay" })
+}
+```
+
+<!-- gen go docs/book/code/data/no-pounds.oro -->
+```
+oro: main, line 11: enough's loaded is a value of Pounds, but Kilograms is required here
+```
+
+`'kg(0..120000)` is a tag that carries a range, as `'level(0..100)` was, and `Kilograms` is the
+set of those and nothing else. `enough` asks for two of them. `'lb(22300)` is a value of
+`Pounds`, and the program is refused on the line that hands it over. The mistake of 1983 is a
+sentence the compiler will not read.
+
+A bare number is refused as well. It says no unit at all:
+
+<!-- file docs/book/code/data/no-single.oro -->
+```oro
+use io
+
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn main() {
+    io.print_line(if enough(22300, 22300) { "go" } else { "stay" })
+}
+```
+
+<!-- gen go docs/book/code/data/no-single.oro -->
+```
+oro: main, line 11: enough's needed: an integer literal is Int, but Kilograms is required here
+```
+
+So pounds become kilograms in one place only, a function whose header says both, and the factor
+is written once. A pound is 0.45359237 kilograms, exactly, by an agreement of 1959:
+
+<!-- file docs/book/code/data/single.oro -->
+```oro
+use io
+
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn in_kg(p ∈ Pounds) (Kilograms) {
+    case p { 'lb(n) -> 'kg(n * 45359237 / 100000000) }
+}
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn main() {
+    io.print_line(if enough('kg(22300), in_kg('lb(22300))) { "go" } else { "stay" })
+    io.print_line(if enough('kg(22300), in_kg('lb(49200))) { "go" } else { "stay" })
+}
+```
+
+<!-- run go docs/book/code/data/single.oro -->
+```
+stay
+go
+```
+
+`in_kg` opens the pounds, computes, and closes the answer as kilograms. (`/` drops the fraction,
+so the tank is never counted fuller than it is.) 22,300 pounds are 10,115 kilograms, and the
+aircraft stays. 49,200 pounds are enough.
+
+A `case` over a set of one case has one arm, and it is still the only way in: `'kg(n) ->` names
+the number, and there is no reading it without saying which unit it is in.
+
+What does the name cost when the program runs? Ask for the Go of a function a host can call:
+
+<!-- file docs/book/code/data/fuel.oro -->
+```oro
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn in_kg(p ∈ Pounds) (Kilograms) {
+    case p { 'lb(n) -> 'kg(n * 45359237 / 100000000) }
+}
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn ready(needed ∈ 0..120000, loaded ∈ 0..250000) (Bool) {
+    enough('kg(needed), in_kg('lb(loaded)))
+}
+```
+
+<!-- gen go docs/book/code/data/fuel.oro -->
+```go
+func DataReady(v0 int, v1 int) bool {
+    return (((v1 * 45359237) / 100000000) >= v0)
+}
+```
+
+Two integers, one multiplication, one division, one comparison. With several cases a tag is a
+small number kept beside what it carries, so the program can ask which case it has. With one
+case there is nothing to ask, and nothing is kept. The unit is checked while compiling and is
+gone afterwards.
+
 ## What to remember
 
 - **A tuple is several values at once**: `(a, b)`, any number of parts, any kinds. `()` is
@@ -718,6 +855,9 @@ have.
   pair that has a name goes in whole, `'rect(side)`.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
+- **A variant of one case gives a number a unit**: `set Kilograms = 'kg(0..120000)`. A bare
+  number, or another unit's, is refused where kilograms are wanted, and nothing is kept for the
+  name when the program runs.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.
 
 ## Exercises
@@ -728,6 +868,9 @@ have.
    the worth of one of each.
 3. A shape is a square with its side or a circle with its radius. Write `corners`, which is 4 or
    0, and `size`, which is the number the shape carries.
+4. One function waits a number of milliseconds, and somebody is about to hand it seconds. Give
+   each a set, write `in_ms`, and wait thirty seconds. Then hand `wait` the seconds themselves
+   and read the refusal.
 
 ### Answers
 
@@ -793,6 +936,50 @@ export fn main() {
 ```
 
 `corners` does not need what the shape carries, so its patterns say `_`.
+
+<!-- file docs/book/code/data/ex-timeout.oro -->
+```oro
+use io
+
+set Seconds = 's(0..3600)
+set Millis = 'ms(0..3600000)
+
+fn in_ms(t ∈ Seconds) (Millis) { case t { 's(n) -> 'ms(n * 1000) } }
+
+fn wait(t ∈ Millis) (Int) { case t { 'ms(n) -> n } }
+
+export fn main() {
+    io.print_int(wait(in_ms('s(30))))
+}
+```
+
+<!-- run go docs/book/code/data/ex-timeout.oro -->
+```
+30000
+```
+
+And with `wait('s(30))` in `main`:
+
+<!-- file docs/book/code/data/ex-no-timeout.oro -->
+```oro
+use io
+
+set Seconds = 's(0..3600)
+set Millis = 'ms(0..3600000)
+
+fn in_ms(t ∈ Seconds) (Millis) { case t { 's(n) -> 'ms(n * 1000) } }
+
+fn wait(t ∈ Millis) (Int) { case t { 'ms(n) -> n } }
+
+export fn main() {
+    io.print_int(wait('s(30)))
+}
+```
+
+<!-- gen go docs/book/code/data/ex-no-timeout.oro -->
+```
+oro: main, line 11: wait's t is a value of Seconds, but Millis is required here
+```
 
 ---
 

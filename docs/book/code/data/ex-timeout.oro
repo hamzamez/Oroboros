@@ -1,0 +1,12 @@
+use io
+
+set Seconds = 's(0..3600)
+set Millis = 'ms(0..3600000)
+
+fn in_ms(t ∈ Seconds) (Millis) { case t { 's(n) -> 'ms(n * 1000) } }
+
+fn wait(t ∈ Millis) (Int) { case t { 'ms(n) -> n } }
+
+export fn main() {
+    io.print_int(wait(in_ms('s(30))))
+}

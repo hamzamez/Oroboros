@@ -1,0 +1,14 @@
+set Kilograms = 'kg(0..120000)
+set Pounds = 'lb(0..250000)
+
+fn in_kg(p ∈ Pounds) (Kilograms) {
+    case p { 'lb(n) -> 'kg(n * 45359237 / 100000000) }
+}
+
+fn enough(needed ∈ Kilograms, loaded ∈ Kilograms) (Bool) {
+    case needed { 'kg(n) -> case loaded { 'kg(l) -> l >= n } }
+}
+
+export fn ready(needed ∈ 0..120000, loaded ∈ 0..250000) (Bool) {
+    enough('kg(needed), in_kg('lb(loaded)))
+}

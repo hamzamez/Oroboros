@@ -1,8 +1,8 @@
 use time
 
-set Wake = 'up ∪ 'stop
+set Wake = 'up
 
 export fn nap(ms ∈ Int) () receive Wake {
     time.after(ms, self, 'up)
-    receive { 'up -> (); 'stop -> () }
+    receive { 'up -> () }
 }

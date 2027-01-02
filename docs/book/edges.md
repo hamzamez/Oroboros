@@ -50,55 +50,6 @@ is the same table: folders in one, files in another, and each names the other by
 only a proof could show the arms cover the value, write that arm as `else`, or say in it what is true
 there, `x -> { assert x == 1; again(…) }`.
 
-**A variant may have one case.** It carries what it carries, under a name of its own, and that is
-what it is for. A length in metres and a length in feet are both integers, and a number of one is
-not to be handed where the other is meant:
-
-<!-- file docs/book/code/data/single.oro -->
-```oro
-use io
-
-set Metres = 'metres(0..10000)
-set Feet = 'feet(0..40000)
-
-fn in_feet(m ∈ Metres) (Feet) {
-    case m { 'metres(n) -> 'feet(n * 3281 / 1000) }
-}
-
-export fn main() {
-    case in_feet('metres(100)) { 'feet(n) -> io.print_int(n) }
-}
-```
-
-<!-- run go docs/book/code/data/single.oro -->
-```
-328
-```
-
-Hand it the bare number, `in_feet(100)`, and the program is refused:
-
-<!-- file docs/book/code/data/no-single.oro -->
-```oro
-use io
-
-set Metres = 'metres(0..10000)
-
-fn twice(m ∈ Metres) (Int) {
-    case m { 'metres(n) -> n * 2 }
-}
-
-export fn main() {
-    io.print_int(twice(100))
-}
-```
-
-<!-- gen go docs/book/code/data/no-single.oro -->
-```
-oro: main, line 10: twice's m: an integer literal is Int, but Metres is required here
-```
-
-Nothing is kept beside the number for its name: there is one name it could be.
-
 **No names for a tuple's parts.** A tuple with named parts is a *record* (a `struct`), and it is
 the next chapter.
 

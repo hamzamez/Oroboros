@@ -256,6 +256,34 @@ What is *not* there is the lesson. There is no `w` and no `h`, no call of anythi
 check, no question of how big a number may get. A printer does not need to know the language. It
 needs to know this notation, which is a dozen words.
 
+**A printer may answer bytes.** C is a text, and so is most code. A Java class file is not, and
+neither is a WebAssembly module: they are bytes, many of which are no letter. For such a target
+`print` has a second header, with a table of bytes where the text was:
+
+<!-- file docs/book/code/printer/print/raw.oro -->
+```oro
+use result
+pub fn print(ir ∈ String) (result.Result(Array(0..255), String)) {
+    result.'ok(array { 0x4F, 0x4B, 0x0A })
+}
+```
+
+<!-- file docs/book/code/printer/raw/raw.oro -->
+```oro
+glue step1
+printer "../print/raw.oro"
+```
+
+<!-- gen raw docs/book/code/printer/area.oro -->
+```
+OK
+```
+
+Three bytes, which happen to be the letters O and K and the end of a line, so that a page can
+show them. `oro gen` wrote them to the file as they are, and did nothing else to them. Each must
+be a byte: a table with 300 in it is refused, since the header says `0..255` and a header is a
+claim.
+
 ## 70.5 The text as words
 
 The text is brackets inside brackets. To do anything with it, a program first needs it in pieces:
@@ -472,7 +500,8 @@ refuses. A printer that skipped what it did not know would write C with a piece 
 - **`printer "../FILE.oro"`** in a target's file names the program that writes its code. It
   stands beside the target's folder, never in it.
 - **It is a module with `pub fn print(ir ∈ String) (result.Result(String, String))`**: the code,
-  or why there is none, which `oro gen` says as a refusal.
+  or why there is none, which `oro gen` says as a refusal. Where the code is no text, the answer
+  is `result.Result(Array(0..255), String)`, its bytes.
 - **It is handed the IR's text**: values made once, each with its proven range, `exact` where an
   operation was proven to fit, and after the program how the target spells each of its own names.
 - **It may rely on two things of that text**: an exported function is named by the build's name,

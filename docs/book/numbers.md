@@ -351,6 +351,34 @@ export fn main() {
 1
 ```
 
+A power with a negative exponent is a division too: `2^-3` is 1 ÷ 2³, an eighth. An integer it
+is not, which is why [chapter 5](integers.md) refused a negative exponent; among numbers it is as exact as
+any other.
+
+<!-- file docs/book/code/numbers/negative-power.oro -->
+```oro
+use io
+use num
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_line(num.decimal(2^-3, 3))
+    io.print_line(num.decimal(10^-2 * 250, 1))
+    io.print_int(bit(2^-1 + 2^-1 == 1))
+}
+```
+
+<!-- run go docs/book/code/numbers/negative-power.oro -->
+```
+0.125
+2.5
+1
+```
+
+`10^-2` is a hundredth, and two halves are one. Both sides of the `^` must be known while
+compiling: in a set's end, in a claim, in a literal sum like these.
+
 Exact division is something people assume they already have. In the autumn of 1994 Thomas
 Nicely, a mathematics professor in Virginia, was summing the reciprocals of twin primes on several
 computers and found that the new one, with Intel's Pentium processor, disagreed with the others

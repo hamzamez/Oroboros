@@ -1,7 +1,7 @@
 use io
 use time
 
-set Wake = 'up ∪ 'stop
+set Wake = 'up
 
 fn since(t ∈ 0..2^43-1) (Nat) {
     d = time.now() - t
@@ -11,6 +11,6 @@ fn since(t ∈ 0..2^43-1) (Nat) {
 export fn main() () receive Wake {
     t = time.now()
     send(self, 'up, 50)
-    receive { 'up -> (); 'stop -> () }
+    receive { 'up -> () }
     io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" })
 }

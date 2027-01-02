@@ -110,7 +110,7 @@ func TestAMessageHoldsATableOfNumbersPastTheWord(t *testing.T) {
 		says  string
 	}{
 		{"held as each side would", &ir.PlantWideTableInTheWords, []int{0}, "a number is required here"},
-		{"its entries tables, in the proof of sum", &ir.PlantDigitsAreATable, []int{0}, "sum, line 9: in argument 1 of `%`: an entry of a table is Array(Int), but a number is required here"},
+		{"its entries tables, in the proof of sum", &ir.PlantDigitsAreATable, []int{0}, "sum, line 9: in argument 1 of `%`: a is Array(Int), but a number is required here"},
 		{"held for good", &ir.PlantNumbersSentKept, []int{0, 1, 5}, " lost"},
 		{"ended unasked", &ir.PlantNumbersUnasked, []int{1}, "W11"},
 		{"a numeral's crash taken for the process's", &ir.PlantNumeralsCrashAProcess, []int{7}, "in the middle of"},

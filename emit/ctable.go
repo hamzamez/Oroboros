@@ -124,7 +124,13 @@ func (tg *Target) rowsLayout(set string) ([]int, error) {
 	return at, nil
 }
 
-// KeepsElements says that q's `ensure` has each element of its table i after the call one it had before it: `∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)`.
+// StoresNothingNew says that the call q leaves in its table i no element that was not in it: it says that it writes none there, or that each it leaves was one of them.
+func StoresNothingNew(q Prim, i int) bool {
+	return i < len(q.Names) && q.Unwritten[q.Names[i]] || KeepsElements(q, i)
+}
+
+// KeepsElements says that q's `ensure` has each element of its table i after the call one it had before it: `∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)`, or equal to one,
+// `x'[p] == x[len(x) - 1 - p]`, a table turned round.
 func KeepsElements(q Prim, i int) bool {
 	back := handedBack(q, i)
 	if q.Ensures == nil || back == "" {
@@ -136,7 +142,15 @@ func KeepsElements(q Prim, i int) bool {
 		if !isApp(c, core.ForallName, 2) || c.Kids[1].String() != all || c.Kids[2].Kind != core.KFn {
 			continue
 		}
-		if b := c.Kids[2]; len(b.Params) == 1 && b.Body().String() == core.App(core.Name("elems"), x, core.App(core.Name(back), core.Name(b.Params[0]))).String() {
+		b := c.Kids[2]
+		if len(b.Params) != 1 {
+			continue
+		}
+		at, is := core.App(core.Name(back), core.Name(b.Params[0])).String(), b.Body()
+		if is.String() == core.App(core.Name("elems"), x, core.App(core.Name(back), core.Name(b.Params[0]))).String() {
+			return true
+		}
+		if isApp(is, "=", 2) && is.Kids[1].String() == at && is.Kids[2].Kind == core.KApp && len(is.Kids[2].Kids) == 2 && is.Kids[2].Kids[0].String() == x.String() {
 			return true
 		}
 	}

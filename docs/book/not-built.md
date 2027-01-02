@@ -363,7 +363,7 @@ Not built, each waiting for a program that needs it:
 - **A guard chain's dead arm** is not refused, though a pattern's is ([§12.2](option.md#a-pattern-is-a-set), [chapter 4](choice.md)).
 - **Symbols**, tags that belong to no declared variant, are specified and not built.
 
-Deliberately not in the language: a variant that contains itself, and a variant of one case
+Deliberately not in the language: a variant that contains itself
 ([§71.6](printer-more.md#what-is-not-here)).
 
 The decisions behind the chapter, each with what was rejected: a tag is a quoted symbol and a

@@ -18,7 +18,7 @@ var PlantHostWriteUnjoined bool
 
 // writesOf is the host's set of doubles a call writes in the table at place j, or "".
 func writesOf(tg *emit.Target, p emit.Prim, j int) string {
-	if j >= len(p.Args) || !p.HostCall() || emit.KeepsElements(p, j) {
+	if j >= len(p.Args) || !p.HostCall() || emit.StoresNothingNew(p, j) {
 		return ""
 	}
 	if e := core.BufferElem(flatOf(tg, p.Args[j])); tg.IsHostDouble(e) {

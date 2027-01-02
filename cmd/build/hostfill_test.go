@@ -35,6 +35,14 @@ func TestAHostFillsWhatItIsLent(t *testing.T) {
 	} {
 		answersOn(t, strings.Replace(fills, "HOW", how, 1), "!"+left, "go")
 	}
+	const who = "!its elements are [0, 255], which `go/io`.ReadFull may write in it"
+	writes := strings.Replace(whole, "(0..9) where len(b) == 4 {", "() {", 1)
+	writes = strings.Replace(strings.Replace(writes, "    b[0]\n}", "}", 1), "io.print_int(c[rd(b)])", "rd(b); io.print_int(c[0])", 1)
+	answersOn(t, writes, who, "go")
+	// one that says it leaves a table's elements where others were writes none that was not there
+	const moves = "use go/sort\nuse go/slices\nuse io\nfn f(b ∈ Array(0..9) inout) () { HOW }\nexport fn main() () { var b := array { 3, 1, 2 }; b[1] := 1; f(b); io.print_int(b[0]) }\n"
+	answersOn(t, strings.Replace(moves, "HOW", "sort.Ints(b)", 1), "1", "go")
+	answersOn(t, strings.Replace(moves, "HOW", "slices.Reverse(b); loop i = 0 { i < 2 -> { slices.Reverse(b); again(i + 1) }; else -> () }", 1), "2", "go")
 	answersOn(t, strings.ReplaceAll(strings.Replace(whole, "c[rd(b)]", "rd(b)", 1), "0..9)", "0..255)"), "119", "go")
 	// and one compiled once says so of what its caller is handed back: a file's bytes, read into what the library's `readall` lends `readinto`
 	closing(t)
@@ -64,6 +72,8 @@ func TestAHostFillsWhatItIsLent(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	withFault(t, &ir.PlantWriterUnsaid, writes, who, "go")
+	withFault(t, &ir.PlantKeptElementsAreWritten, strings.Replace(moves, "HOW", "sort.Ints(b)", 1), "1", "go")
 	ir.PlantParameterUnfilled = true
 	answersOn(t, strings.Replace(whole, "c[rd(b)]", "rd(b)", 1), "119", "go")
 	ir.PlantParameterUnfilled = false

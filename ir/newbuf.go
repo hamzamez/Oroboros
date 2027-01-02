@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/emit"
@@ -116,6 +117,9 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 					if known && p.Program && j < len(p.Args) && !strings.HasPrefix(p.Args[j], "buffer") && !PlantBodyWritesWhatItReads {
 						continue
 					}
+					if known && emit.StoresNothingNew(p, j) && !PlantKeptElementsAreWritten { // what it puts there was there: a table sorted in place is of what it was
+						continue
+					}
 					el := ivTop
 					if known && j < len(p.Args) {
 						if d := a.declared(p.Args[j]); d.hasEl {
@@ -141,8 +145,41 @@ func writesIn(p emit.Prim, j int) bool {
 	return j < len(p.Args) && strings.HasPrefix(p.Args[j], "buffer") && !PlantWriteOfABufferAlone
 }
 
+// PlantKeptElementsAreWritten takes a host that says it leaves a table's elements where others were for one that writes any of its type (TestAHostFillsWhatItIsLent).
+var PlantKeptElementsAreWritten bool
+
 // PlantWriteOfABufferAlone records a host's write in a table typed a buffer alone (TestAHostFillsWhatItIsLent).
 var PlantWriteOfABufferAlone bool
+
+// writerSaid names the host's function that may have written the least or the greatest of what table v holds, el: what the refusal is of, where no store of the program's put it there. "" where there is none.
+func writerSaid(tg *emit.Target, f *Func, v V, el iv) (said string) {
+	if PlantWriterUnsaid {
+		return ""
+	}
+	a := &intervals{tg: tg, f: f}
+	roots := bufRoots(f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			p, ok := tg.Prims.Get(s.Name)
+			if said != "" || s.Op != OCall || !ok || !p.HostCall() || p.Pure {
+				continue
+			}
+			for j, x := range s.Args {
+				if x < 0 || roots(x) != roots(v) && !slices.Contains(s.Res, v) || !writesIn(p, j) || emit.StoresNothingNew(p, j) {
+					continue
+				}
+				if d := a.declared(p.Args[j]); d.hasEl && !d.el.bot && (meetIV(d.el, el) == el || d.el.lo == el.lo && d.el.nlo == el.nlo || d.el.hi == el.hi && d.el.phi == el.phi) {
+					said = ", which " + callText(s) + " may write in it"
+				}
+			}
+		}
+	})
+	return said
+}
+
+// PlantWriterUnsaid names no function of the host's in the refusal of a table it wrote in (TestAHostFillsWhatItIsLent).
+var PlantWriterUnsaid bool
 
 // hostFilled adds to what the elements of v may be all that hosts store in it. A table has one storage for all its versions, and a host given a part of it, or all of it, makes no version: so wherever a table begins for this function, where it is made, where it is
 // lent by a caller and where a call it was lent to hands it back, it is of what hosts write in it too. Asked where one is made alone, a parameter `b ∈ Array(0..9) inout` was 0..9 after a file had been read into it (filledparam-2027-01-02).

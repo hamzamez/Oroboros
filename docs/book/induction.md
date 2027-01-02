@@ -430,7 +430,7 @@ export fn rate(t ∈ Array(0..100), c ∈ 0..1000000) (0..100) where len(t) > 0 
 <!-- gen go docs/book/code/induction/no-rate.oro -->
 ```
 oro: rate, line 8: the body does not establish 0 <= result && result <= 100; its result is [0, 100000000]
-  known: 0 <= c, c <= 1000000
+  known: 0 < len(t), 0 <= c, c <= 1000000
 ```
 
 The compiler took the largest `c` its set allows, multiplied by 100, and stopped. It knows that

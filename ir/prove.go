@@ -4988,7 +4988,7 @@ func provenOr(tg *emit.Target, f *Func, checked, every bool, keys *[]string) err
 				case ever && c.False != "":
 					return asFalse(c.False)
 				}
-				return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, o)), whole, wholeAt)
+				return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(tg, f, o)), whole, wholeAt)
 			}
 			if c.Say == "" {
 				// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
@@ -5053,7 +5053,7 @@ func provenOr(tg *emit.Target, f *Func, checked, every bool, keys *[]string) err
 					return fmt.Errorf("%s: %s", at, c.False)
 				}
 			}
-			return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, o)), whole, wholeAt)
+			return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(tg, f, o)), whole, wholeAt)
 		}
 		if f.Every == nil {
 			return saying(open[0])
@@ -5324,7 +5324,7 @@ func (f *Func) entries(p *Prop, args []V) (iv, bool) {
 
 // resultSaid is what a result's claim not established says of the result: its interval, as the decision has it, where the
 // claim reads one integer ("; its result is [0, 200]", as the old compiler said it). PlantResultIntervalUnsaid says nothing.
-func resultSaid(f *Func, s *Stmt) string {
+func resultSaid(tg *emit.Target, f *Func, s *Stmt) string {
 	c := s.Claim
 	if PlantResultIntervalUnsaid || !strings.HasPrefix(c.Say, "the body does not establish") || len(s.Args) != 1 ||
 		len(f.facts) != f.NV() {
@@ -5334,7 +5334,7 @@ func resultSaid(f *Func, s *Stmt) string {
 	if isTable(f.Types[s.Args[0]]) {
 		if x := f.facts[s.Args[0]]; x.hasEl && !x.el.bot && (strings.Contains(c.Say, " does not establish that its result is in") ||
 			strings.Contains(c.Say, " does not establish that what it leaves")) {
-			return ": its elements are " + termShow(x.el)
+			return ": its elements are " + termShow(x.el) + writerSaid(tg, f, s.Args[0], x.el)
 		}
 		return ""
 	}

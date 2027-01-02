@@ -1745,7 +1745,7 @@ func (a *dfacts) stmt(s *Stmt) {
 		}
 		if q := a.d.tg.Prims.At(s.Name); res >= 0 && q.Kind == "stmt" && q.Value < len(s.Args) && q.Value < len(q.Names) && !PlantGivenTableForgotten {
 			// THE TABLE IT WAS GIVEN, AS IT STANDS AFTER: of what it held, where the declaration says that is all it holds
-			if core.ArrayElem(unbuffer(a.d.f.Types[res])) != "" && (q.Unwritten[q.Names[q.Value]] || emit.KeepsElements(q, q.Value)) {
+			if core.ArrayElem(unbuffer(a.d.f.Types[res])) != "" && emit.StoresNothingNew(q, q.Value) {
 				a.set(res, a.get(s.Args[q.Value]))
 			}
 		}

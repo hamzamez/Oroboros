@@ -1,0 +1,433 @@
+// lower: the events as a row of items, each an instruction or what a few instructions will be; and in which local each value is.
+//
+// THE ALGEBRA. A program in this form is a function of its values, and each is set once. So a value is a local, a region's parameter a local that each jump sets, and another name of a value is its local. A loop is a label
+// and a `goto`. Going round again sets all the parameters AT ONCE: all the new values are put on the stack, and then stored in reverse, so none of them is read after it was written.
+//
+// A value that is arithmetic alone, and is used once and in the loop it is made in, is not made where it is written: it is worked out where it is used, on the stack. Nothing it reads can have changed there, since a local is set
+// once, and a parameter at the loop's end alone. A comparison that one choice asks is that choice's jump.
+//
+// A truth put together of others, `a && b`, is an `if` that answers a truth and is asked by the choice behind it. It is no value: each of its ends jumps where the choice would go.
+use words
+use types
+use scan
+
+set Text = words.Text
+set Scan = scan.Scan
+pub set Nats = scan.Nats
+set Near = words.Near
+
+// the items above the instructions' own numbers, each with what its second number is
+pub VAL = 256       // + a kind: the value, put on the stack as that kind
+pub LOAD = 264      // + a kind: the value's local
+pub STORE = 272     // + a kind: the value, from the stack into its local
+pub LABEL = 280     // the place of a label
+pub CONST = 288     // + a kind: the literal at a place of the text
+pub INC = 296       // a value's local, and what is added to it
+pub MAKE = 297      // a table of the type at a place
+pub FN = 298        // a call of the program's function at a place
+pub MEMBER = 299    // an instruction of a host's call that names something: the call's place, which of its instructions, and where the type of the first thing it is given stands
+pub BEGIN = 300     // a method, of the function at a place, and its end
+pub FIN = 301
+pub REFUSE = 302    // what this printer does not write, at a place
+pub EXACT = 303     // a method the printer calls itself: arithmetic that stops at the word's end, 0 a sum, 1 a difference, 2 a product
+pub OP = 304        // the operation at a place, which makes a value, its operands first
+pub TEST = 305      // a jump to a label, where a value is false or where it is true
+pub ASK = 306       // the same of the comparison at a place
+pub PART = 307      // a host's call from one of its instructions on
+pub PEEK = 312      // + a kind: the value's local, read by what this printer adds, which no count of its uses has
+pub CONV = 320      // + 5 times a kind + another: from the one to the other
+
+pub set Uses = record { n ∈ Nats, near ∈ Nats, asked ∈ Nats }
+
+pub fn at(t ∈ Nats, k ∈ Int) (Near) { if 0 <= k && k < len(t) && 0 <= t[k] && t[k] <= 2^25 { t[k] } else { abandon("a place past the end of a table") } }
+
+// a number that is a place, and a word there
+pub fn near(k ∈ Int) (Near) { if 0 <= k && k <= 2^25 { k } else { abandon("a place past the end of the text") } }
+pub fn word(p ∈ Text, k ∈ Int) (String) { words.w(p, near(k)) }
+
+// ---- reading an operation -----------------------------------------------------
+
+pub fn name(p ∈ Text, k ∈ Near) (String) { words.w(p, k + 1) }
+// 0 to 5 for the comparisons, in the order of the host's jumps, so that one and its opposite differ in the last bit; 6 for anything else
+pub fn relation(o ∈ String) (0..6) { case { o == "eq" -> 0; o == "ne" -> 1; o == "lt" -> 2; o == "ge" -> 3; o == "gt" -> 4; o == "le" -> 5; else -> 6 } }
+// the place of arithmetic among its instructions, of four kinds each
+pub fn arith(o ∈ String) (0..130) {
+    case {
+        o == "add" -> 96; o == "sub" -> 100; o == "mul" -> 104; o == "div" -> 108; o == "rem" -> 112; o == "neg" -> 116
+        o == "shl" -> 120; o == "shr" -> 122; o == "and" -> 126; o == "or" -> 128; o == "xor" -> 130; else -> 0
+    }
+}
+// where the operation's i-th operand stands
+pub fn operand(p ∈ Text, k ∈ Near, i ∈ 0..2^20) (Near) { loop j = k + 2 invariant 0 <= j && j <= 2^25 + 2 { j + i >= len(p.t) -> 0; words.id(p, j) >= 0 -> j + i; else -> again(j + 1) } }
+// the c-th name that is bound from k on: a statement's c-th answer, a region's c-th parameter
+pub fn bound(p ∈ Text, k ∈ Near, c ∈ 0..2^25) (-1..2^24) { loop k = k, c = c invariant 0 <= k && k <= 2^25 && 0 <= c { words.w(p, k) != "(" -> -1; c == 0 -> words.id(p, k + 1); else -> again(words.past(p, k), c - 1) } }
+// the first region of the frame whose operation is at k
+pub fn region(p ∈ Text, k ∈ Near) (Near) { loop j = k + 2 invariant 0 <= j && j <= 2^25 + 2 { j + 1 >= len(p.t) -> 0; p.t[j] == "(" && p.t[j + 1] == "region" -> j; else -> again(words.past(p, j)) } }
+pub fn params(p ∈ Text, k ∈ Near) (Near) { r = region(p, k); if words.w(p, r + 3) == "params" && r < 2^25 - 4 { r + 4 } else { 0 } }
+
+// whether it does nothing but answer, so it may be left out where nobody asks
+fn quiet?(p ∈ Text, k ∈ Near) (Bool) {
+    o = name(p, k)
+    o == "const" || o == "len" || o == "index" || o == "not" || relation(o) < 6 || arith(o) > 0 && words.w(p, k + 2) != "trap" || o == "call" && types.simple?(types.host(p, words.w(p, k + 2)))
+}
+// whether it is nothing at all: another name, or what is known
+fn nothing?(o ∈ String) (Bool) { o == "freeze" || o == "restrict" || o == "the" || o == "assume" || o == "require" || o == "const" }
+
+pub fn root(p ∈ Text, s ∈ Scan, k ∈ Near) (Near) { i = words.id(p, k); if i < 0 { abandon("a value was looked for") } else { at(s.root, i) } }
+
+// ---- what each value is used for ----------------------------------------------
+
+// The frame a yield at the frame f answers, and that which a break or a continue there speaks of.
+fn answered(s ∈ Scan, f ∈ Near) (Near) { loop f = f, i = 0 invariant 0 <= f && f <= 2^25 && 0 <= i { i >= s.m || at(s.form, f) != scan.FORK -> f; else -> again(at(s.up, f), i + 1) } }
+fn around(s ∈ Scan, f ∈ Near) (Near) { loop f = f, i = 0 invariant 0 <= f && f <= 2^25 && 0 <= i { i >= s.m || at(s.form, f) == scan.LOOP -> f; else -> again(at(s.up, f), i + 1) } }
+
+// Backwards, so a value's uses are all counted where it is made, and what nobody asks uses nothing itself. A loop's parameters are taken to be used.
+pub fn uses(p ∈ Text, s ∈ Scan) {
+    var n := array { 0 : _ ∈ 0..len(s.root) - 1 }
+    var near := array { 0 : _ ∈ 0..len(s.root) - 1 }
+    var asked := array { 0 : _ ∈ 0..len(s.root) - 1 }
+    loop e = s.n invariant 0 <= e && e <= 2^25 {
+        e <= 0 -> ()
+        else -> {
+            x = at(s.kind, e - 1)
+            k = at(s.at, e - 1)
+            f = at(s.in, e - 1)
+            q = at(s.stm, e - 1)
+            o = name(p, k)
+            reads = case {
+                x == scan.SIMPLE -> { v = bound(p, q + 2, 0); !nothing?(o) && !(quiet?(p, k) && 0 <= v && v < len(n) && n[v] == 0) }
+                x == scan.HEAD   -> o != "func"
+                else             -> x == scan.LEAVE || x == scan.BRANCH
+            }
+            if reads {
+                to = if x == scan.HEAD || x == scan.BRANCH { region(p, k) } else { words.past(p, k) }
+                // what an answer that nobody reads is given is not read either, nor a parameter that is given itself
+                whose = case { x == scan.LEAVE && o == "yield" -> at(s.of, answered(s, f)); x == scan.LEAVE && o == "break" -> at(s.of, around(s, f)); else -> 0 }
+                round_ = if x == scan.LEAVE && o == "continue" { params(p, at(s.op, around(s, f))) } else { 0 }
+                loop j = k + 2, c = 0 invariant 0 <= j && 0 <= c && c <= j {
+                    j >= to || c > 2^24 -> ()
+                    words.id(p, j) < 0  -> again(j + 1, c)
+                    else -> {
+                        r = at(s.root, words.id(p, j))
+                        g = if whose > 0 { bound(p, whose + 2, c) } else { if round_ > 0 { bound(p, round_, c) } else { -1 } }
+                        skip = whose > 0 && 0 <= g && g < len(n) && n[g] == 0 || round_ > 0 && g == r
+                        if !skip && r < len(n) {
+                            n[r] := if n[r] < 9 { n[r] + 1 } else { 9 }
+                            near[r] := at(s.ring, f)
+                            // a truth that is the one answer of a truth that is asked is asked itself
+                            asked[r] := if o == "if" || o == "branch" || o == "not" || o == "yield" && words.w(p, k + 3) == ")" && 0 <= g && g < len(n) && n[g] == 1 && asked[g] == 1 { 1 } else { 0 }
+                        } else { () }
+                        again(j + 1, c + 1)
+                    }
+                }
+            } else { () }
+            again(e - 1)
+        }
+    }
+    record { n : alloc(n), near : alloc(near), asked : alloc(asked) }
+}
+
+// Whether the value v is worked out where it is used; and whether it is a comparison that one choice asks.
+pub fn late?(p ∈ Text, s ∈ Scan, u ∈ Uses, v ∈ Near) (Bool) {
+    k = at(s.def, v)
+    o = name(p, k)
+    k > 0 && at(u.n, v) == 1 && at(u.asked, v) == 0 && at(u.near, v) == at(s.loop, v) && o != "const" && o != "not" && relation(o) == 6 && quiet?(p, k) && (o != "index" || name(p, at(s.type, root(p, s, operand(p, k, 0)))) == "array")
+}
+pub fn asked?(p ∈ Text, s ∈ Scan, u ∈ Uses, v ∈ Near) (Bool) {
+    k = at(s.def, v)
+    o = name(p, k)
+    k > 0 && at(u.n, v) == 1 && at(u.asked, v) == 1 && at(u.near, v) == at(s.loop, v) && (o == "not" || relation(o) < 6)
+}
+// Whether the event e is no instruction.
+fn silent?(p ∈ Text, s ∈ Scan, u ∈ Uses, e ∈ Near) (Bool) {
+    k = at(s.at, e)
+    v = bound(p, at(s.stm, e) + 2, 0)
+    at(s.kind, e) == scan.SIMPLE && (nothing?(name(p, k)) || v >= 0 && name(p, k) != "set" && name(p, k) != "call" && (quiet?(p, k) && at(u.n, v) == 0 || late?(p, s, u, v) || asked?(p, s, u, v)) || v >= 0 && name(p, k) == "call" && quiet?(p, k) && (at(u.n, v) == 0 || late?(p, s, u, v)))
+}
+// The event behind e that alone asks the truth v, with nothing done before it: a choice, or a yield of it and of nothing else; 0 where there is none.
+fn asker(p ∈ Text, s ∈ Scan, u ∈ Uses, e ∈ Near, v ∈ Near) (Near) {
+    if at(u.n, v) != 1 { 0 } else {
+        loop e = e invariant 0 <= e && e <= 2^25 {
+            e >= s.n            -> 0
+            silent?(p, s, u, e) -> again(e + 1)
+            else -> {
+                x = at(s.kind, e)
+                k = at(s.at, e)
+                o = name(p, k)
+                if (o == "if" || o == "branch") && (x == scan.HEAD || x == scan.BRANCH) && root(p, s, k + 2) == v || x == scan.LEAVE && o == "yield" && words.w(p, k + 3) == ")" && words.id(p, k + 2) >= 0 && root(p, s, k + 2) == v { e } else { 0 }
+            }
+        }
+    }
+}
+// Whether what is done behind e is what the event `to` is, and nothing between. goal is each frame's choice that asks it, and yes each truth's label.
+fn falls?(p ∈ Text, s ∈ Scan, u ∈ Uses, goal ∈ Nats, yes ∈ Nats, e ∈ Near, to ∈ Near) (Bool) {
+    loop j = e + 1 invariant 0 <= j && j <= 2^25 + 1 {
+        j == to  -> true
+        j >= s.n -> false
+        else -> {
+            x = at(s.kind, j)
+            f = at(s.in, j)
+            k = at(s.at, j)
+            if x == scan.END && (at(s.form, f) == scan.FORK || at(goal, f) > 0) || silent?(p, s, u, j) || x == scan.LEAVE && name(p, k) == "yield" && words.id(p, k + 2) >= 0 && at(yes, root(p, s, k + 2)) > 0 { again(j + 1) } else { false }
+        }
+    }
+}
+
+// ---- the kinds of an operation ------------------------------------------------
+
+// Of two whole numbers: an int's arithmetic where both of them and what comes of it are in an int's range, and else a long's.
+pub fn pair(p ∈ Text, s ∈ Scan, k ∈ Near) (types.Kind) {
+    a = own(p, s, operand(p, k, 0))
+    b = own(p, s, operand(p, k, 1))
+    case { a == types.LONG || b == types.LONG -> types.LONG; else -> a }
+}
+pub fn own(p ∈ Text, s ∈ Scan, k ∈ Near) (types.Kind) { i = words.id(p, k); x = if i < 0 { 0 } else { at(s.like, i) }; if x <= 4 { x } else { 0 } }
+pub fn kind_of(s ∈ Scan, v ∈ Near) (types.Kind) { x = at(s.like, at(s.root, v)); if x <= 4 { x } else { 0 } }
+// The program's function that is named so, or 0.
+pub fn function(p ∈ Text, s ∈ Scan, o ∈ String) (Near) { loop f = 1 invariant 1 <= f { f >= s.m -> 0; at(s.form, f) == scan.FUNC && words.w(p, at(s.op, f) + 2) == o -> at(s.op, f); else -> again(f + 1) } }
+pub fn results(p ∈ Text, k ∈ Near) (Near) { words.past(p, k + 3) }
+fn table_letter(p ∈ Text, s ∈ Scan, k ∈ Near) (0..255) { types.letter(types.desc(p, at(s.type, root(p, s, k))), 1) }
+
+// What the operation at k leaves on the stack, whose answer is the value v.
+pub fn leaves(p ∈ Text, s ∈ Scan, k ∈ Near, v ∈ Near) (types.Kind) {
+    o = name(p, k)
+    case {
+        arith(o) > 0 && words.w(p, k + 2) == "trap" -> types.LONG
+        arith(o) > 0 && o != "neg" -> { a = pair(p, s, k); if at(s.like, v) == types.LONG { types.LONG } else { a } }
+        arith(o) > 0 -> if own(p, s, operand(p, k, 0)) == types.LONG || at(s.like, v) == types.LONG { types.LONG } else { types.INT }
+        o == "len"   -> types.INT
+        o == "index" -> types.kind_of(table_letter(p, s, operand(p, k, 0)))
+        o == "new"   -> types.REF
+        o == "set"   -> types.NONE
+        o == "call"  -> { g = function(p, s, words.w(p, k + 2)); if g > 0 { r = results(p, g); if words.w(p, r + 2) == ")" { types.NONE } else { types.kind(p, r + 2) } } else { types.answer(types.host(p, words.w(p, k + 2))) } }
+        else -> types.NONE
+    }
+}
+
+// ---- the items ----------------------------------------------------------------
+
+fn mark(t ∈ Nats inout, k ∈ Int, x ∈ Int) () { if 0 <= k && k < len(t) { t[k] := x } else { () } }
+
+pub fn items(p ∈ Text, s ∈ Scan, u ∈ Uses) {
+    room = 6 * len(p.t) + 64
+    var what := array { 0 : _ ∈ 0..room - 1 }
+    var arg := array { 0 : _ ∈ 0..room - 1 }
+    var slot := array { 0 : _ ∈ 0..len(s.root) - 1 }       // where a value is
+    var yes := array { 0 : _ ∈ 0..len(s.root) - 1 }        // a truth that is no value: the labels it goes to
+    var no := array { 0 : _ ∈ 0..len(s.root) - 1 }
+    var goal := array { 0 : _ ∈ 0..len(s.form) - 1 }       // of a frame that answers such a truth, the choice that asks it, and its labels
+    var then := array { 0 : _ ∈ 0..len(s.form) - 1 }
+    var other := array { 0 : _ ∈ 0..len(s.form) - 1 }
+    var keep := array { 0 : _ ∈ 0..len(s.form) - 1 }       // of a frame, the first local that was free
+    var n := 0
+    var free := 0
+    emit = fn(o, a) { if n < room { what[n] := o; arg[n] := a; n := n + 1 } else { () } }
+    // the values bound from k on, each its local
+    bind = fn(k) {
+        loop k = k invariant 0 <= k && 0 <= free {
+            words.w(p, k) != "(" || words.id(p, k + 1) < 0 -> ()
+            else -> { i = words.id(p, k + 1); if 0 <= i && i < len(slot) { slot[i] := free } else { () }; free := (free + types.size(kind_of(s, i))) % 2^24; again(words.past(p, k)) }
+        }
+    }
+    // what stands from k on is given to what is bound from g on, all of it at once; as: a loop's parameters, which may be given themselves
+    give = fn(k, g, same) {
+        count = loop j = k, c = 0 invariant 0 <= j && 0 <= c && c <= 2^24 {
+            words.id(p, j) < 0 || c >= 2^24 -> c
+            else -> {
+                v = bound(p, g, c)
+                if v < 0 || at(u.n, v) == 0 || same && root(p, s, j) == v || same && step(p, s, u, j, v) != 0 { () } else { emit(VAL + kind_of(s, v), words.id(p, j)) }
+                again(j + 1, c + 1)
+            }
+        }
+        loop c = count invariant 0 <= c && c <= 2^24 {
+            c <= 0 -> ()
+            else -> {
+                v = bound(p, g, c - 1)
+                if v < 0 || at(u.n, v) == 0 || same && root(p, s, k + c - 1) == v || same && step(p, s, u, k + c - 1, v) != 0 { () } else { emit(STORE + kind_of(s, v), v) }
+                again(c - 1)
+            }
+        }
+        if same {
+            loop c = 0 invariant 0 <= c { c >= count -> (); else -> { v = bound(p, g, c); d = if v < 0 { 0 } else { step(p, s, u, k + c, v) }; if d == 0 || at(u.n, v) == 0 { () } else { emit(INC, v * 1024 + d + 512) }; again(c + 1) } }
+        } else { () }
+    }
+    label = fn(f, i) { 4 * f + i }              // of a frame: 1 its other region, or a loop's beginning; 2 behind it; 3 a table's next
+    test = fn(v, l, sense) { emit(TEST, (v * 2^27 + l) * 2 + if sense { 1 } else { 0 }) }
+    ask = fn(k, l, sense) { emit(ASK, (k * 2^27 + l) * 2 + if sense { 1 } else { 0 }) }
+
+    loop e = 0 invariant 0 <= e && e <= 2^25 && 0 <= n && 0 <= free {
+        e >= s.n -> ()
+        else -> {
+            x = at(s.kind, e)
+            k = at(s.at, e)
+            q = at(s.stm, e)
+            f = at(s.in, e)
+            o = name(p, k)
+            case {
+                x == scan.SIMPLE && silent?(p, s, u, e) -> ()
+                x == scan.SIMPLE -> {
+                    v = bound(p, q + 2, 0)
+                    answers = v >= 0 && name(p, q) == "val"
+                    case {
+                        answers && bound(p, q + 2, 1) >= 0 -> emit(REFUSE, k)
+                        answers && (o == "not" || relation(o) < 6) -> {
+                            l = 4 * s.m + e + 1
+                            bind(q + 2)
+                            emit(3, 0); emit(STORE + types.INT, v)
+                            ask(k, l, false)
+                            emit(4, 0); emit(STORE + types.INT, v)
+                            emit(LABEL, l)
+                        }
+                        answers && (o == "array" || o == "global" && words.w(p, k + 4) == "array") -> {
+                            // a table written out: of values, or of literals, `(global NAME (array 3 1 4))`, which is made each time it is asked for
+                            whole = o == "global"
+                            from = if whole { k + 5 } else { k + 2 }
+                            bind(q + 2)
+                            kd = types.kind_of(types.letter(types.desc(p, q + 4), 1))
+                            m = loop j = from invariant 0 <= j && j <= 2^25 + 5 { words.w(p, j) == ")" || words.w(p, j) == "(" || words.w(p, j) == "" -> j - from; else -> again(j + 1) }
+                            if words.w(p, from + m) == "(" { emit(REFUSE, k) } else { () }
+                            emit(CONST + types.NONE, m); emit(MAKE, q + 4); emit(STORE + types.REF, v)
+                            loop j = 0 invariant 0 <= j {
+                                j >= m -> ()
+                                else -> { emit(PEEK + types.REF, v); emit(CONST + types.NONE, j); if whole { emit(CONST + kd, from + j) } else { emit(VAL + kd, words.id(p, from + j)) }; emit(types.load(types.letter(types.desc(p, q + 4), 1)) + 33, 0); again(j + 1) }
+                            }
+                        }
+                        else -> {
+                            w = if v >= 0 { v } else { 0 }
+                            emit(OP, k * 2^25 + w)
+                            z = leaves(p, s, k, w)
+                            case {
+                                z == 0 -> ()
+                                answers && at(s.own, v) == 1 && at(u.n, v) > 0 -> { bind(q + 2); emit(CONV + 5 * z + kind_of(s, v), 0); emit(STORE + kind_of(s, v), v) }
+                                else -> emit(86 + types.size(z), 0)
+                            }
+                        }
+                    }
+                }
+                x == scan.HEAD && o == "func" -> { free := 0; emit(BEGIN, k); bind(k + 5); mark(keep, at(s.in, e + 1), free) }
+                x == scan.HEAD && o == "if" -> {
+                    g = e + 1                                          // its first region's event, and its frame's number is there
+                    i = at(s.in, g)
+                    v = bound(p, q + 2, 0)
+                    w = if v >= 0 && bound(p, q + 2, 1) < 0 && words.w(p, q + 4) == "bool" { asker(p, s, u, at(s.last, i) + 1, v) } else { 0 }
+                    if w > 0 {
+                        b = at(s.in, w)
+                        if at(s.kind, w) != scan.LEAVE { mark(goal, i, w); mark(then, i, label(i, 3)); mark(other, i, label(i, 4)) } else {
+                            a = answered(s, b)
+                            if at(goal, a) > 0 { mark(goal, i, at(goal, a)); mark(then, i, at(then, a)); mark(other, i, at(other, a)) } else { () }
+                        }
+                    } else { () }
+                    if at(goal, i) > 0 { mark(yes, v, at(then, i)); mark(no, v, at(other, i)) } else { bind(q + 2) }
+                    mark(keep, i, free)
+                    c = root(p, s, k + 2)
+                    if at(yes, c) == 0 { test(c, label(i, 1), false) } else { () }
+                }
+                x == scan.BRANCH -> {
+                    i = at(s.in, e + 1)
+                    mark(keep, i, free)
+                    c = root(p, s, k + 2)
+                    if at(yes, c) == 0 { test(c, label(i, 1), false) } else { () }
+                }
+                x == scan.HEAD && o == "loop" -> {
+                    i = at(s.in, e + 1)
+                    bind(q + 2)
+                    mark(keep, i, free)
+                    bind(params(p, k))
+                    give(operand(p, k, 0), params(p, k), false)
+                    emit(LABEL, label(i, 1))
+                }
+                x == scan.HEAD -> {                                    // a table's rule: make the table, and for each place work out what is there
+                    i = at(s.in, e + 1)
+                    v = bound(p, q + 2, 0)
+                    j = bound(p, params(p, k), 0)
+                    if v < 0 || j < 0 || words.w(p, k + 2) == "store" { emit(REFUSE, k) } else {
+                        bind(q + 2)
+                        emit(VAL + types.INT, words.id(p, operand(p, k, 0)))
+                        emit(MAKE, q + 4); emit(STORE + types.REF, v)
+                        mark(keep, i, free)
+                        bind(params(p, k))
+                        emit(3, 0); emit(STORE + types.INT, j)
+                        emit(LABEL, label(i, 1))
+                        emit(PEEK + types.INT, j); emit(PEEK + types.REF, v); emit(190, 0)
+                        emit(162, label(i, 2))
+                    }
+                }
+                x == scan.FIRST || x == scan.SECOND -> {
+                    if at(s.form, f) == scan.LOOP || at(s.form, f) == scan.TABLE { () } else { free := at(keep, f) }      // a loop's parameters are its region's
+                    c = if at(s.form, f) == scan.IF || at(s.form, f) == scan.FORK { root(p, s, at(s.op, f) + 2) } else { 0 }
+                    asked = (at(s.form, f) == scan.IF || at(s.form, f) == scan.FORK) && at(yes, c) > 0
+                    case {
+                        asked && x == scan.FIRST   -> emit(LABEL, at(yes, c))
+                        asked                      -> emit(LABEL, at(no, c))
+                        x == scan.SECOND           -> emit(LABEL, label(f, 1))
+                        else -> ()
+                    }
+                }
+                x == scan.END -> {
+                    m = at(s.form, f)
+                    case {
+                        m == scan.FUNC -> emit(FIN, at(s.op, f))
+                        m == scan.FORK || at(goal, f) > 0 -> ()
+                        m == scan.TABLE -> { j = bound(p, params(p, at(s.op, f)), 0); emit(LABEL, label(f, 3)); if j >= 0 { emit(INC, j * 1024 + 513) } else { () }; emit(167, label(f, 1)); emit(LABEL, label(f, 2)) }
+                        else -> emit(LABEL, label(f, 2))
+                    }
+                    if m == scan.FUNC { () } else { free := at(keep, f) }
+                }
+                o == "yield" -> {
+                    a = answered(s, f)
+                    m = at(s.form, a)
+                    v = if words.id(p, k + 2) >= 0 { root(p, s, k + 2) } else { 0 }
+                    case {
+                        m == scan.FUNC -> {
+                            r = results(p, at(s.op, a))
+                            case {
+                                words.w(p, k + 2) == ")" -> emit(177, 0)
+                                words.w(p, k + 3) != ")" -> emit(REFUSE, k)
+                                else -> { z = types.kind(p, r + 2); emit(VAL + z, words.id(p, k + 2)); emit(case { z == types.LONG -> 173; z == types.DOUBLE -> 175; z == types.REF -> 176; else -> 172 }, 0) }
+                            }
+                        }
+                        words.id(p, k + 2) >= 0 && at(yes, v) > 0 -> ()
+                        at(goal, a) > 0 && name(p, at(s.def, v)) == "const" && at(s.def, v) > 0 -> {
+                            l = if words.w(p, at(s.def, v) + 2) == "true" { at(then, a) } else { at(other, a) }
+                            if l == at(then, a) && falls?(p, s, u, goal, yes, e, at(goal, a)) { () } else { emit(167, l) }
+                        }
+                        at(goal, a) > 0 -> if falls?(p, s, u, goal, yes, e, at(goal, a)) { test(v, at(other, a), false) } else { test(v, at(then, a), true); emit(167, at(other, a)) }
+                        m == scan.TABLE -> {
+                            t = bound(p, at(s.of, a) + 2, 0)
+                            j = bound(p, params(p, at(s.op, a)), 0)
+                            if t < 0 || j < 0 { () } else {
+                                c = types.letter(types.desc(p, at(s.type, t)), 1)
+                                emit(PEEK + types.REF, t); emit(PEEK + types.INT, j); emit(VAL + types.kind_of(c), words.id(p, k + 2)); emit(types.load(c) + 33, 0)
+                                if falls?(p, s, u, goal, yes, e, at(s.last, a)) { () } else { emit(167, label(a, 3)) }
+                            }
+                        }
+                        words.id(p, k + 2) >= 0 && asked?(p, s, u, v) -> {
+                            l = 4 * s.m + e + 1
+                            r = bound(p, at(s.of, a) + 2, 0)
+                            if r < 0 { () } else { emit(3, 0); emit(STORE + types.INT, r); ask(at(s.def, v), l, false); emit(4, 0); emit(STORE + types.INT, r); emit(LABEL, l); emit(167, label(a, 2)) }
+                        }
+                        else -> { give(k + 2, at(s.of, a) + 2, false); if falls?(p, s, u, goal, yes, e, at(s.last, a)) { () } else { emit(167, label(a, 2)) } }
+                    }
+                }
+                o == "break" -> { a = around(s, f); give(k + 2, at(s.of, a) + 2, false); if falls?(p, s, u, goal, yes, e, at(s.last, a)) { () } else { emit(167, label(a, 2)) } }
+                o == "continue" -> { a = around(s, f); give(k + 2, params(p, at(s.op, a)), true); emit(167, label(a, 1)) }
+                o == "unreachable" -> { emit(1, 0); emit(191, 0) }
+                else -> emit(REFUSE, k)
+            }
+            again(e + 1)
+        }
+    }
+    record { n : n, what : alloc(what), arg : alloc(arg), slot : alloc(slot) }
+}
+
+// What is added where the value at j is the parameter v and a small number, worked out there alone, and v an int: then it is one instruction, and the last of those that go round. 0 where it is not so.
+fn step(p ∈ Text, s ∈ Scan, u ∈ Uses, j ∈ Near, v ∈ Near) (-255..255) {
+    a = root(p, s, j)
+    k = at(s.def, a)
+    o = name(p, k)
+    if k == 0 || kind_of(s, v) != types.INT || kind_of(s, a) != types.INT || o != "add" && o != "sub" || words.w(p, k + 2) != "exact" || !late?(p, s, u, a) { 0 } else {
+        b = at(s.def, root(p, s, operand(p, k, 1)))
+        (c, ok) = words.magnitude(words.w(p, b + 2))
+        if root(p, s, operand(p, k, 0)) == v && b > 0 && name(p, b) == "const" && ok && c <= 127 && !words.minus?(words.w(p, b + 2)) { if o == "add" { c } else { 0 - c } } else { 0 }
+    }
+}

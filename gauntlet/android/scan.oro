@@ -1,0 +1,120 @@
+// scan: the program as a row of events, one for each thing that is done, in the order of the text, and what is known of each value.
+//
+// The text is brackets inside brackets, and a statement may hold whole regions. Here it is flat: a choice, a loop and a table's rule are a FRAME, which has a head, one region or two and an end, and every event knows its
+// frame. What follows reads the row forwards or backwards and keeps no stack of its own.
+use words
+use types
+
+// what is in them is asked where it is read, and nothing of it is to be proven where they are made
+pub set Nats = Array(Int)
+pub set Text = words.Text
+
+// the events
+pub SIMPLE = 0      // an operation that holds no region
+pub HEAD = 1        // an `if`, a `loop` or a `tabulate` that answers something, before its first region
+pub FIRST = 2       // a region begins, a frame's first or only
+pub SECOND = 3      // and its other
+pub END = 4         // behind a frame
+pub LEAVE = 5       // a yield, a break, a continue, or a place that is not reached
+pub BRANCH = 6      // a choice that is the last thing in its region
+// the frames
+pub FUNC = 0
+pub IF = 1
+pub LOOP = 2
+pub TABLE = 3
+pub FORK = 4
+
+pub set Scan = record {
+    n ∈ words.Near, kind ∈ Nats, at ∈ Nats, stm ∈ Nats, in ∈ Nats,                 // the events: what, where its operation stands, where its statement, and in which frame. An END is in its own frame
+    m ∈ words.Near, form ∈ Nats, op ∈ Nats, of ∈ Nats, up ∈ Nats, ring ∈ Nats, last ∈ Nats,   // the frames: which, where the operation, where the statement, the frame around it, the loop it is in, and its END among the events
+    root ∈ Nats, def ∈ Nats, type ∈ Nats, like ∈ Nats, loop ∈ Nats, own ∈ Nats          // the values: the one it is another name of, the operation that makes it or 0, where its set stands, its kind, the loop it is made in, whether it is a thing of its own
+}
+
+pub fn index(t ∈ Nats, k ∈ words.Near) (words.Near) { if k < len(t) && 0 <= t[k] && t[k] <= 2^25 { t[k] } else { abandon("a place past the end of a table") } }
+
+// How many values the text has.
+fn size(p ∈ Text) (0..2^24 + 1) { loop k = 0, m = 0 invariant 0 <= k && 0 <= m && m <= 2^24 + 1 { k >= len(p.t) -> m; words.id(p, k) >= m -> again(k + 1, words.id(p, k) + 1); else -> again(k + 1, m) } }
+// The first value named from k on, before h, or -1.
+pub fn first(p ∈ Text, k ∈ words.Near, h ∈ words.Near) (-1..2^24) { loop k = k invariant 0 <= k { k >= h || k >= len(p.t) -> -1; words.id(p, k) >= 0 -> words.id(p, k); else -> again(k + 1) } }
+
+// Whether the operation at k answers the first thing it is given, itself: the same table, written or whole, and a host's call that leaves nothing.
+pub fn same?(p ∈ Text, k ∈ words.Near) (Bool) {
+    o = words.w(p, k + 1)
+    o == "freeze" || o == "restrict" || o == "set" || o == "the" || o == "call" && { h = types.host(p, words.w(p, k + 2)); h != "" && types.answer(h) == 0 }
+}
+
+pub fn read(p ∈ Text) (Scan) {
+    n = len(p.t)
+    nv = size(p)
+    var kind := array { 0 : _ ∈ 0..n }
+    var at := array { 0 : _ ∈ 0..n }
+    var stm := array { 0 : _ ∈ 0..n }
+    var in := array { 0 : _ ∈ 0..n }
+    var form := array { 0 : _ ∈ 0..n }
+    var op := array { 0 : _ ∈ 0..n }
+    var of := array { 0 : _ ∈ 0..n }
+    var up := array { 0 : _ ∈ 0..n }
+    var ring := array { 0 : _ ∈ 0..n }
+    var last := array { 0 : _ ∈ 0..n }
+    var seen := array { 0 : _ ∈ 0..n }
+    var root := array { 0 : _ ∈ 0..nv }
+    var def := array { 0 : _ ∈ 0..nv }
+    var type := array { 0 : _ ∈ 0..nv }
+    var like := array { 0 : _ ∈ 0..nv }
+    var loop_ := array { 0 : _ ∈ 0..nv }
+    var own := array { 0 : _ ∈ 0..nv }
+    var c := 0      // events
+    var m := 1      // frames: 0 is none
+    var f := 0      // the frame that is open
+    var s := 0      // the statement whose operation has not come yet
+    var v := 0      // the value named last
+    event = fn(x, k, g) { if c <= n { kind[c] := x; at[c] := k; stm[c] := s; in[c] := g; c := c + 1 } else { () } }
+    open = fn(x, k, lp) { if m <= n { form[m] := x; op[m] := k; of[m] := s; up[m] := f; ring[m] := if lp { m } else { ring[f] }; f := m; m := m + 1 } else { () } }
+    loop k = 0 invariant 0 <= k && k <= 2^25 && 0 <= c && c <= n + 1 && 0 < m && m <= n + 1 && 0 <= f && f <= n && 0 <= s && s <= n && 0 <= v && v <= nv {
+        k >= n -> ()
+        f > 0 && k + 1 == words.past(p, op[f]) -> { last[f] := c; event(END, k, f); f := if up[f] <= n { up[f] } else { 0 }; again(k + 1) }
+        p.t[k] != "(" -> again(k + 1)
+        words.id(p, k + 1) >= 0 -> {
+            i = words.id(p, k + 1)
+            if i <= nv { root[i] := i; def[i] := 0; type[i] := k + 2; like[i] := types.kind(p, k + 2); loop_[i] := ring[f]; own[i] := 1; v := i } else { () }
+            again(words.past(p, k))
+        }
+        else -> {
+            h = words.w(p, k + 1)
+            case {
+                h == "ir" || h == "params" -> again(k + 2)
+                h == "func" -> { open(FUNC, k, false); event(HEAD, k, f); again(k + 2) }
+                h == "val" || h == "do" -> { s := k; again(k + 2) }
+                h == "pi" -> {
+                    i = words.id(p, k + 2)
+                    r = words.past(p, k + 3)
+                    j = first(p, r, words.past(p, r))
+                    if 0 <= i && i <= nv && 0 <= j && j <= nv { root[i] := root[j]; type[i] := k + 3; like[i] := types.kind(p, k + 3); loop_[i] := ring[f] } else { () }
+                    again(words.past(p, k))
+                }
+                h == "region" -> { event(if seen[f] == 0 { FIRST } else { SECOND }, k, f); seen[f] := 1; again(k + 2) }
+                h == "branch" -> { s := 0; event(BRANCH, k, f); open(FORK, k, false); again(k + 2) }
+                h == "yield" || h == "break" || h == "continue" || h == "unreachable" -> { s := 0; event(LEAVE, k, f); again(words.past(p, k)) }
+                s > 0 -> {
+                    if words.w(p, s + 1) == "val" && v <= nv { def[v] := k } else { () }
+                    if h == "if" || h == "loop" || h == "tabulate" {
+                        event(HEAD, k, f)
+                        open(if h == "if" { IF } else { if h == "loop" { LOOP } else { TABLE } }, k, h != "if")
+                        s := 0
+                        again(k + 2)
+                    } else {
+                        event(SIMPLE, k, f)
+                        if words.w(p, s + 1) == "val" && v <= nv && same?(p, k) {
+                            j = first(p, k + 2, words.past(p, k))
+                            if 0 <= j && j <= nv { root[v] := root[j]; own[v] := 0 } else { () }
+                        } else { () }
+                        s := 0
+                        again(words.past(p, k))
+                    }
+                }
+                else -> again(words.past(p, k))
+            }
+        }
+    }
+    record { n : c, kind : alloc(kind), at : alloc(at), stm : alloc(stm), in : alloc(in), m : m, form : alloc(form), op : alloc(op), of : alloc(of), up : alloc(up), ring : alloc(ring), last : alloc(last), root : alloc(root), def : alloc(def), type : alloc(type), like : alloc(like), loop : alloc(loop_), own : alloc(own) }
+}

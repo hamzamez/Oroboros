@@ -1,0 +1,157 @@
+// expand: the items as instructions. An item that is several is rewritten to them, its operands first, until each is one: a rewriting whose only state is the row of what is still to be done, the next one last.
+use words
+use types
+use scan
+use lower
+
+set Text = words.Text
+set Scan = scan.Scan
+set Uses = lower.Uses
+set Near = words.Near
+set Items = record { n ∈ Int, what ∈ Array(Int), arg ∈ Array(Int), slot ∈ Array(Int) }
+
+fn at(t ∈ Array(Int), k ∈ Int) (0..2^60) { if 0 <= k && k < len(t) && 0 <= t[k] && t[k] <= 2^60 { t[k] } else { abandon("a place past the end of a table") } }
+
+// the instruction of a comparison's jump, r of lower.relation, or its opposite
+fn turned(r ∈ 0..6, sense ∈ Bool) (0..7) { if sense { r } else { if r % 2 == 0 { r + 1 } else { r - 1 } } }
+
+pub fn all(p ∈ Text, s ∈ Scan, u ∈ Uses, c ∈ Items) {
+    room = if len(c.what) > 2^30 { abandon("too many items") } else { 8 * len(p.t) + 4 * len(c.what) + 64 }
+    var what := array { 0 : _ ∈ 0..room - 1 }
+    var arg := array { 0 : _ ∈ 0..room - 1 }
+    var todo := array { 0 : _ ∈ 0..len(p.t) + 63 }
+    var with := array { 0 : _ ∈ 0..len(p.t) + 63 }
+    var n := 0
+    var d := 0
+    out = fn(o, a) { if n < room { what[n] := o; arg[n] := a; n := n + 1 } else { () } }
+    push = fn(o, a) { if d < len(todo) && d < len(with) { todo[d] := o; with[d] := a; d := d + 1 } else { () } }
+    value = fn(k, kd) { push(lower.VAL + kd, words.id(p, k)) }              // the value named at k, as the kind kd
+    loop i = 0, turn = 0 invariant 0 <= i && i <= 2^40 && 0 <= n && n <= room && 0 <= d && 0 <= turn && turn <= 2^40 {
+        d == 0 && (i >= c.n || n >= room) || turn >= 2^40 || i >= 2^40 -> ()
+        else -> {
+            more = d > 0
+            (o, a) = if more { d := d - 1; (at(todo, d), at(with, d)) } else { (at(c.what, i), at(c.arg, i)) }
+            case {
+                lower.VAL <= o && o <= lower.VAL + 4 -> {
+                    v = lower.at(s.root, a)
+                    k = lower.at(s.def, v)
+                    own = lower.kind_of(s, v)
+                    kd = if o == lower.VAL { own } else { o - lower.VAL }
+                    case {
+                        k > 0 && lower.name(p, k) == "const" -> out(lower.CONST + kd, k + 2)
+                        lower.late?(p, s, u, v) -> { push(lower.CONV + 5 * lower.leaves(p, s, k, v) + kd, 0); push(lower.OP, k * 2^25 + v) }
+                        else -> { out(lower.LOAD + own, v); push(lower.CONV + 5 * own + kd, 0) }
+                    }
+                }
+                lower.CONV <= o -> {
+                    from = (o - lower.CONV) / 5
+                    to = (o - lower.CONV) % 5
+                    case { from == to -> (); from == types.INT && to == types.LONG -> out(133, 0); from == types.LONG && to == types.INT -> out(136, 0); else -> out(lower.REFUSE, 0) }
+                }
+                o == lower.OP -> operation(p, s, a / 2^25, a % 2^25, push, out)
+                o == lower.PART -> {
+                    x = words.id(p, lower.near(a / 64 + 3))
+                    ty = if x < 0 { 0 } else { lower.at(s.type, x) }
+                    h = types.said(p, types.host(p, lower.word(p, a / 64 + 2)), a % 64, ty)
+                    if h == "" { () } else {
+                        t = types.token(h, 0)
+                        push(lower.PART, a + 1)
+                        case { t == "push" -> (); types.member?(t) || types.class?(t) -> push(lower.MEMBER, a % 2^34 * 2^25 + ty); types.opcode(t) > 0 -> push(types.opcode(t), 0); else -> push(lower.REFUSE, a / 64) }
+                        from = case { types.member?(t) -> 3; types.class?(t) -> 2; else -> 1 }
+                        m = loop m = 0 invariant 0 <= m && m <= 99 { m >= 99 || types.token(h, from + m) == "" -> m; else -> again(m + 1) }
+                        loop j = m invariant 0 <= j && j <= 99 {
+                            j <= 0 -> ()
+                            else -> {
+                                y = words.hole(types.token(h, from + j - 1))
+                                if y < 0 { push(lower.REFUSE, a / 64) } else { push(lower.VAL + types.asked(h, j - 1, m), words.id(p, lower.near(a / 64 + 3 + y))) }
+                                again(j - 1)
+                            }
+                        }
+                    }
+                }
+                o == lower.TEST -> {
+                    v = lower.at(s.root, a / 2^28)
+                    l = a / 2 % 2^27
+                    sense = a % 2 == 1
+                    k = lower.at(s.def, v)
+                    case {
+                        k > 0 && lower.name(p, k) == "const" -> if (words.w(p, k + 2) == "true") == sense { out(167, l) } else { () }
+                        lower.asked?(p, s, u, v) -> push(lower.ASK, k * 2^28 + a % 2^28)
+                        else -> { push(if sense { 154 } else { 153 }, l); push(lower.VAL + types.INT, v) }
+                    }
+                }
+                o == lower.ASK -> {
+                    k = lower.near(a / 2^28)
+                    l = a / 2 % 2^27
+                    sense = a % 2 == 1
+                    r = lower.relation(lower.name(p, k))
+                    x = lower.operand(p, k, 0)
+                    y = lower.operand(p, k, 1)
+                    kd = if r == 6 { types.INT } else { lower.pair(p, s, k) }
+                    b = if r == 6 { 0 } else { lower.at(s.def, lower.root(p, s, y)) }
+                    case {
+                        r == 6 -> push(lower.TEST, lower.root(p, s, x) * 2^28 + l * 2 + if sense { 0 } else { 1 })
+                        kd == types.DOUBLE -> { push(153 + turned(r, sense), l); push(if r == 2 || r == 5 { 152 } else { 151 }, 0); value(y, kd); value(x, kd) }
+                        kd == types.LONG -> { push(153 + turned(r, sense), l); push(148, 0); value(y, kd); value(x, kd) }
+                        kd == types.INT && b > 0 && words.w(p, b + 2) == "0" -> { push(153 + turned(r, sense), l); value(x, kd) }
+                        kd == types.INT -> { push(159 + turned(r, sense), l); value(y, kd); value(x, kd) }
+                        else -> out(lower.REFUSE, k)
+                    }
+                }
+                else -> out(o, a)
+            }
+            again(if more { i } else { i + 1 }, turn + 1)
+        }
+    }
+    record { n : n, what : alloc(what), arg : alloc(arg) }
+}
+
+// The operation at k, which makes the value v: what it is given is put on the stack, and then it is done. What is to be first is pushed last.
+fn operation(p, s, at_, w, push, out) {
+    k = lower.near(at_)
+    v = lower.near(w)
+    o = lower.name(p, k)
+    x = lower.operand(p, k, 0)
+    y = lower.operand(p, k, 1)
+    value = fn(k, kd) { push(lower.VAL + kd, words.id(p, k)) }
+    table = fn(k) { types.desc(p, lower.at(s.type, lower.root(p, s, k))) }
+    mode = words.w(p, k + 2)
+    b = lower.arith(o)
+    case {
+        b > 0 && mode == "trap" && b <= 104 -> { push(lower.EXACT, (b - 96) / 4); value(y, types.LONG); value(x, types.LONG) }
+        b > 0 && mode != "exact" -> out(lower.REFUSE, k)
+        b > 0 -> {
+            kd = lower.leaves(p, s, k, v)
+            push(b + case { kd == types.LONG -> 1; kd == types.DOUBLE -> 3; else -> 0 }, 0)
+            if o == "neg" { () } else { value(y, if b == 120 || b == 122 { types.INT } else { kd }) }
+            value(x, kd)
+        }
+        o == "len" && types.letter(table(x), 0) == 91 -> { push(190, 0); value(x, types.REF) }
+        o == "index" && types.letter(table(x), 0) == 91 -> {
+            if types.unsigned?(p, lower.at(s.type, lower.root(p, s, x))) { push(126, 0); push(lower.CONST, 255) } else { () }
+            push(types.load(types.letter(table(x), 1)), 0)
+            value(y, types.INT)
+            value(x, types.REF)
+        }
+        o == "set" && types.letter(table(x), 0) == 91 -> {
+            c = types.letter(table(x), 1)
+            push(types.load(c) + 33, 0)
+            value(lower.operand(p, k, 2), types.kind_of(c))
+            value(y, types.INT)
+            value(x, types.REF)
+        }
+        o == "new" && types.code_of(types.letter(types.desc(p, lower.at(s.type, v)), 1)) > 0 -> { push(lower.MAKE, lower.at(s.type, v)); value(x, types.INT) }
+        o == "call" -> {
+            g = lower.function(p, s, words.w(p, k + 2))
+            if g == 0 { if types.host(p, words.w(p, k + 2)) == "" { out(lower.REFUSE, k) } else { push(lower.PART, k * 64) } } else {
+                push(lower.FN, g)
+                m = loop m = 0 invariant 0 <= m && m <= 255 { m >= 255 || words.id(p, k + 3 + m) < 0 -> m; else -> again(m + 1) }
+                loop j = m invariant 0 <= j && j <= 255 {
+                    j <= 0 -> ()
+                    else -> { i = lower.bound(p, g + 5, j - 1); if i < 0 { push(lower.REFUSE, k) } else { value(k + 2 + j, lower.kind_of(s, i)) }; again(j - 1) }
+                }
+            }
+        }
+        else -> out(lower.REFUSE, k)
+    }
+}

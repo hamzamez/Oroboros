@@ -1,0 +1,2 @@
+public class H_natSmooth { static void p(double[] a) { System.out.println(java.util.Arrays.toString(a)); }
+ public static void main(String[] a) { for (int i = 0; i < 3000; i++) { int n = Gen.r.nextInt(i % 50 + 1) + 3; double[] x = Gen.ds(n); p(Main.natSmoothSmoothAlloc(x)); p(Main.natSmoothSmoothBuild(x)); double[] d = Gen.ds(n + Gen.r.nextInt(3) - 2 + 2); p(Main.natSmoothSmoothInto(d, x)); p(d); } } }

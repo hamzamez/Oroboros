@@ -1,0 +1,174 @@
+// toclass: THE PRINTER OF THE TARGET `android`: the compiler's last text of a program, as a class file, version 50, which a machine reads without a table of what is on the stack at each label.
+//
+//   words    the text as a table of words, where each bracket ends, and what is written
+//   types    what a value is in a class file, and what a host's call says
+//   scan     the program as a row of events, and what is known of each value
+//   lower    what each value is used for, its local, and the events as items
+//   expand   the items as instructions
+//   code     the instructions' bytes, the stack's height at each, the jumps, and the entries of the constant pool that they speak of
+//   here     the file: the pool, the class and its methods, one behind the other
+//
+// EACH IS A FUNCTION OF THE ONES BEFORE IT, and none changes what another made. The class is always `Main`, for the text does not say what the program's class is to be called.
+//
+// WHAT IS NOT WRITTEN is refused by its name: a map, a whole number past 64 bits, a constant table of tables, a function given to the host, a function of more than one answer, arithmetic that wraps.
+use result
+use words
+use scan
+use lower
+use expand
+use code
+
+set Text = words.Text
+set Near = words.Near
+set Bytes = Array(0..255)
+set Code = record { n ∈ Int, bytes ∈ Bytes, ks ∈ Int, names ∈ Array(String), place ∈ Array(Int), next ∈ Int, m ∈ 0..2^26, func ∈ Array(Int), start ∈ Array(Int), stop ∈ Array(Int), most ∈ Array(Int), locals ∈ Array(Int), why ∈ String }
+set Pool = record { n ∈ Int, names ∈ Array(String), place ∈ Array(Int), next ∈ Int }
+
+fn u2(x ∈ Int) (Bytes) { alloc(array { x mod 65536 / 256, x mod 256 }) }
+
+// ---- the pool ------------------------------------------------------------------
+
+// The i-th of what the class needs besides its instructions: its own name, its parent's, its methods' names and types.
+fn needed(p ∈ Text, c ∈ Code, i ∈ 0..2^28) (String) {
+    k = if i >= 3 { lower.near(code.at(c.func, (i - 3) / 2)) } else { 0 }
+    case { i == 0 -> "cMain"; i == 1 -> "cjava/lang/Object"; i == 2 -> "uCode"; i % 2 == 1 -> "u" ++ code.host_name(words.w(p, k + 2)); else -> "u" ++ code.method_type(p, k) }
+}
+// The i-th word of a key between blanks, and all of it from there on.
+fn token(s ∈ String, i ∈ 0..2, rest ∈ Bool) (String) {
+    b = words.bytes(s)
+    a = loop a = 1, i = i invariant 0 <= a && a <= 2^28 + 1 && 0 <= i { a >= len(b) || i == 0 -> a; else -> again(a + 1, if b[a] == 32 { i - 1 } else { i }) }
+    e = if rest { len(b) } else { loop e = a invariant 0 <= e && e <= 2^28 + 1 { e >= len(b) || b[e] == 32 -> e; else -> again(e + 1) } }
+    words.part(b, a, e)
+}
+// The entries an entry speaks of: a class its name, a method its class, and its name and type.
+fn child(s ∈ String, i ∈ 0..1) (String) {
+    h = letter(s)
+    case {
+        h == 99 || h == 115 -> if i == 0 { "u" ++ token(s, 0, true) } else { "" }
+        h == 110 -> "u" ++ token(s, i, false)
+        h == 109 || h == 73 || h == 102 -> if i == 0 { "c" ++ token(s, 0, false) } else { "n" ++ token(s, 1, true) }
+        else -> ""
+    }
+}
+fn letter(s ∈ String) (0..255) { b = words.bytes(s); if len(b) > 0 { b[0] } else { 0 } }
+
+// The pool closed: whatever an entry speaks of is one.
+fn closed(p ∈ Text, c ∈ Code) {
+    first = 3 + 2 * c.m
+    room = 4 * len(c.names) + first + 8
+    var names := array { if i < len(c.names) { c.names[i] } else { "" } : i ∈ 0..room - 1 }
+    var place := array { if i < len(c.place) { c.place[i] } else { 0 } : i ∈ 0..room - 1 }
+    var n := if 0 <= c.ks && c.ks <= len(c.names) { c.ks } else { 0 }
+    var next := if 0 <= c.next && c.next <= 65536 { c.next } else { 65536 }
+    loop i = 0 invariant 0 <= i && 0 <= n && n <= room && 0 <= next && next <= 65536 {
+        i >= first + 2 * n || i >= 2^30 -> ()
+        else -> {
+            s = if i < first { needed(p, c, i) } else { j = (i - first) / 2; if j < len(names) { child(names[j], (i - first) % 2) } else { "" } }
+            if s == "" || code.find(names, n, s) >= 0 { () } else { if n < room && next < 65535 { names[n] := s; place[n] := next; n := n + 1; next := next + 1 } else { abandon("more than 65,535 entries in the constant pool") } }
+            again(i + 1)
+        }
+    }
+    record { n : n, names : alloc(names), place : alloc(place), next : next }
+}
+fn at(q ∈ Pool, s ∈ String) (Int) { code.at(q.place, code.find(q.names, q.n, s)) }
+
+// A text as the class file writes one (4.4.7): UTF-8, but that NUL is two bytes, and a character past U+FFFF its two surrogates, of three bytes each.
+fn modified(s ∈ String) (Bytes) {
+    b = words.bytes(s)
+    var out := array { 0 : _ ∈ 0..2 * len(b) + 2 }
+    put = fn(k, y) { if k < len(out) { out[k] := y } else { () } }
+    three = fn(k, x) { put(k, 224 + x / 4096 % 16); put(k + 1, 128 + x / 64 % 64); put(k + 2, 128 + x % 64) }
+    n = loop i = 0, n = 3 invariant 0 <= i && 0 <= n && n <= 3 + 2 * i {
+        i >= len(b) -> n
+        b[i] == 0 -> { put(n, 192); put(n + 1, 128); again(i + 1, n + 2) }
+        b[i] >= 240 && i + 3 < len(b) -> {
+            x = (b[i] % 8) * 262144 + (b[i + 1] % 64) * 4096 + (b[i + 2] % 64) * 64 + b[i + 3] % 64
+            y = (x + 2^20 - 65536) % 2^20
+            three(n, 0xD800 + y / 1024)
+            three(n + 3, 0xDC00 + y % 1024)
+            again(i + 4, n + 6)
+        }
+        else -> { put(n, b[i]); again(i + 1, n + 1) }
+    }
+    if n - 3 > 65535 || n > len(out) { abandon("a text of more than 65,535 bytes") } else {
+        put(0, 1); put(1, (n - 3) / 256); put(2, (n - 3) % 256)
+        alloc(out[0:n])
+    }
+}
+// The entry i as its bytes.
+fn entry(q ∈ Pool, i ∈ 0..2^40) (Bytes) {
+    s = if i < len(q.names) { q.names[i] } else { "" }
+    h = letter(s)
+    two = fn(tag) { x = at(q, child(s, 0)); y = at(q, child(s, 1)); alloc(array { tag, x / 256 % 256, x % 256, y / 256 % 256, y % 256 }) }
+    case {
+        h == 117 -> modified(token(s, 0, true))
+        h == 99 || h == 115 -> { x = at(q, child(s, 0)); alloc(array { if h == 99 { 7 } else { 8 }, x / 256 % 256, x % 256 }) }
+        h == 105 -> { (x, _) = words.magnitude(token(s, 0, false)); alloc(array { 3, x / 2^24 % 256, x / 65536 % 256, x / 256 % 256, x % 256 }) }
+        h == 108 || h == 100 -> { (x, _) = words.magnitude(token(s, 0, false)); alloc(array { if h == 108 { 5 } else { 6 }, x / 2^56, x / 2^48 % 256, x / 2^40 % 256, x / 2^32 % 256, x / 2^24 % 256, x / 65536 % 256, x / 256 % 256, x % 256 }) }
+        h == 110 -> two(12)
+        h == 109 -> two(10)
+        h == 73 -> two(11)
+        else -> two(9)
+    }
+}
+
+// ---- the file ------------------------------------------------------------------
+
+// The i-th piece of it: the head, the pool's entries, the class, three for each method, and the end.
+fn piece(p ∈ Text, c ∈ Code, q ∈ Pool, i ∈ 0..2^40) (Bytes) {
+    case {
+        i == 0 -> alloc(array { 0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 50, q.next mod 65536 / 256, q.next mod 256 })
+        i <= q.n -> entry(q, i - 1)
+        i == q.n + 1 -> {
+            this = at(q, "cMain")
+            over = at(q, "cjava/lang/Object")
+            alloc(array { 0, 33, this mod 65536 / 256, this mod 256, over mod 65536 / 256, over mod 256, 0, 0, 0, 0, c.m / 256 % 256, c.m % 256 })
+        }
+        i < q.n + 2 + 3 * c.m -> {
+            j = (i - q.n - 2) / 3
+            a = code.at(c.start, j)
+            b = code.at(c.stop, j)
+            k = lower.near(code.at(c.func, j))
+            n = b - a
+            case {
+                (i - q.n - 2) % 3 == 0 -> {
+                    name = at(q, "u" ++ code.host_name(words.w(p, k + 2)))
+                    ty = at(q, "u" ++ code.method_type(p, k))
+                    x = at(q, "uCode")
+                    s = code.at(c.most, j)
+                    l = code.at(c.locals, j)
+                    alloc(array { 0, 9, name / 256 % 256, name % 256, ty / 256 % 256, ty % 256, 0, 1, x / 256 % 256, x % 256, 0, (n + 12) mod 2^24 / 65536, (n + 12) mod 65536 / 256, (n + 12) mod 256,
+                        s / 256 % 256, s % 256, l / 256 % 256, l % 256, 0, 0, n mod 65536 / 256, n mod 256 })
+                }
+                (i - q.n - 2) % 3 == 1 -> if a <= b && b <= len(c.bytes) { alloc(c.bytes[a:b]) } else { abandon("the printer's fault: a method past the end of the instructions") }
+                else -> alloc(array { 0, 0, 0, 0 })
+            }
+        }
+        else -> alloc(array { 0, 0 })
+    }
+}
+
+fn file(p ∈ Text, c ∈ Code) (Bytes) {
+    q = closed(p, c)
+    pieces = if 0 <= q.n && q.n <= 65536 { q.n + 3 + 3 * c.m } else { 0 }
+    size = loop i = 0, n = 0 invariant 0 <= i && 0 <= n && n <= 2^40 { i >= pieces || n >= 2^39 -> n; else -> { b = piece(p, c, q, i); again(i + 1, if len(b) <= 2^30 { n + len(b) } else { 2^39 }) } }
+    if size > 2^30 { abandon("a class file of more than 2^30 bytes") } else {
+        var out := array { 0 : _ ∈ 0..size - 1 }
+        loop i = 0, n = 0 invariant 0 <= i && 0 <= n && n <= size {
+            i >= pieces -> ()
+            else -> { b = piece(p, c, q, i); again(i + 1, loop j = 0, n = n invariant 0 <= j && 0 <= n && n <= size { j >= len(b) || n >= size -> n; else -> { out[n] := b[j]; again(j + 1, n + 1) } }) }
+        }
+        out
+    }
+}
+
+pub fn print(ir ∈ String) (result.Result(Array(0..255), String)) {
+    p = words.read(ir)
+    s = scan.read(p)
+    u = lower.uses(p, s)
+    l = lower.items(p, s, u)
+    c = expand.all(p, s, u, l)
+    m = loop f = 1, m = 0 invariant 1 <= f && 0 <= m && m <= 2^25 { f >= s.m || m >= 2^25 -> m; else -> again(f + 1, if lower.at(s.form, f) == scan.FUNC { m + 1 } else { m }) }
+    r = code.all(p, m, u.n, l.slot, c, 4 * s.m + s.n + 8)
+    if r.why != "" { result.'err(r.why) } else { result.'ok(file(p, r)) }
+}

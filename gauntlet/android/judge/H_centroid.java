@@ -1,0 +1,1 @@
+public class H_centroid { public static void main(String[] a) { for (int i = 0; i < 5000; i++) { int n = Gen.r.nextInt(i % 50 + 1); System.out.println(Double.doubleToRawLongBits(Main.centroidCentroid(Gen.ds(n), Gen.ds(n)))); } } }

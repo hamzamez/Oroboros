@@ -1,0 +1,1 @@
+public class H_natWordcount { public static void main(String[] a) { for (int i = 0; i < 4000; i++) { String s = Gen.text(); System.out.println(new java.util.TreeMap<String,Long>(Main.natWordcountTally(s))); System.out.println(new java.util.TreeMap<String,Long>(Main.natWordcountTallyMerge(s))); } } }

@@ -1,0 +1,297 @@
+// code: the instructions' bytes (JVM specification, 6.5), and with each of them how deep the stack then is.
+//
+// THE ALGEBRA. An instruction adds what it pushes and takes what it pops, so the stack's height is a homomorphism of the instructions' words into ℤ, and `max_stack` is the greatest height of a beginning of the word: it is
+// found by the walk that writes the bytes. EVERY LABEL HAS AN EMPTY STACK, which is asked at each: what a statement leaves for another is in a local. What a loop's turns add to the stack is so nothing.
+//
+// A JUMP says how far it goes, in two bytes. Its label may not be met yet, so the bytes are written first with nothing there, the jumps are kept, and each is told at the end.
+//
+// A value that is stored and then loaded by the next instruction, and nowhere else, stays on the stack: neither instruction is written.
+use words
+use types
+use scan
+use lower
+use double/exact
+
+set Text = words.Text
+set Near = words.Near
+set Nats = scan.Nats
+set Items = record { n ∈ Int, what ∈ Array(Int), arg ∈ Array(Int) }
+set Keys = Array(String)
+
+pub fn at(t ∈ Array(Int), k ∈ Int) (0..2^60) { if 0 <= k && k < len(t) && 0 <= t[k] && t[k] <= 2^60 { t[k] } else { abandon("a place past the end of a table") } }
+fn slot_of(slot ∈ Array(Int), v ∈ Int) (0..65535) { x = at(slot, v); if x <= 65533 { x } else { abandon("a method of more than 65,535 locals") } }
+
+// ---- the constant pool's names --------------------------------------------------
+//
+// An entry is known by a text: a letter for its kind, and what is in it. `u` a text, `c` a class, `s` a string, `i` an int, `l` a long and `d` a double by their bits, `n` a name and its type, `m` a method, `I` an interface's,
+// and `f` a field, each its owner, its name and its type with blanks between.
+
+pub fn find(names ∈ Keys, n ∈ Int, key ∈ String) (-1..2^40) { loop i = 0 invariant 0 <= i && i <= 2^40 { i >= n || i >= len(names) || i >= 2^40 -> -1; names[i] == key -> i; else -> again(i + 1) } }
+
+// A name as the host writes one: `dot-product` is dotProduct there.
+pub fn host_name(s ∈ String) (String) {
+    b = words.bytes(words.unquoted(s))
+    var out := array { 0 : _ ∈ 0..len(b) - 1 }
+    n = loop i = 0, n = 0, up = false invariant 0 <= i && 0 <= n && n <= i {
+        i >= len(b) -> n
+        b[i] == 45 || b[i] == 46 || b[i] == 47 -> again(i + 1, n, true)
+        else -> { out[n] := case { b[i] == 35 -> 95; b[i] == 63 -> 80; b[i] == 33 -> 66; up && 97 <= b[i] && b[i] <= 122 -> b[i] - 32; else -> b[i] }; again(i + 1, n + 1, false) }
+    }
+    f = alloc(out[0:n])
+    if utf8_valid(f) { utf8_decode(f) } else { "?" }
+}
+// The type of the program's function at k: its parameters' sets, and its answer's.
+pub fn method_type(p ∈ Text, k ∈ Near) (String) {
+    r = lower.results(p, k)
+    a = loop j = k + 5, d = "(" invariant 0 <= j && j <= 2^25 + 5 { words.w(p, j) != "(" -> d; else -> again(words.past(p, j), d ++ types.desc(p, j + 2)) }
+    a ++ ")" ++ if words.w(p, r + 2) == ")" { "V" } else { types.desc(p, r + 2) }
+}
+fn function_key(p ∈ Text, k ∈ Near) (String) { "mMain " ++ host_name(words.w(p, k + 2)) ++ " " ++ method_type(p, k) }
+
+// The instruction of a host's call that a says, as it is written, and its key.
+fn said(p ∈ Text, a ∈ 0..2^60) (String) { x = a / 2^25; types.said(p, types.host(p, lower.word(p, x / 64 + 2)), x % 64, lower.near(a % 2^25)) }
+fn member_key(h ∈ String) (String) {
+    t = types.token(h, 0)
+    x = types.token(h, 1)
+    if types.class?(t) { "c" ++ x } else {
+        b = words.bytes(x)
+        dot = loop i = 0, d = 0 invariant 0 <= i && i <= 2^28 && 0 <= d && d <= 2^28 { i >= len(b) -> d; else -> again(i + 1, if b[i] == 46 { i } else { d }) }
+        owner = words.part(b, 0, dot)
+        name = words.part(b, dot + 1, len(b))
+        (if t == "invokeinterface" { "I" } else { if types.letter(t, 0) == 105 { "m" } else { "f" } }) ++ owner ++ " " ++ name ++ " " ++ types.token(h, 2)
+    }
+}
+fn own_key(a ∈ 0..2^60) (String) { case { a == 0 -> "mjava/lang/Math addExact (JJ)J"; a == 1 -> "mjava/lang/Math subtractExact (JJ)J"; else -> "mjava/lang/Math multiplyExact (JJ)J" } }
+
+// ---- literals ------------------------------------------------------------------
+
+// The whole number at k, a truth's 0 or 1 among them, as its 64 bits are read.
+fn whole(p ∈ Text, k ∈ Near) (-2^63..2^63 - 1) {
+    s = words.w(p, k)
+    (n, ok) = words.magnitude(s)
+    case { s == "true" -> 1; s == "false" -> 0; !ok || n >= 2^63 -> if n == 2^63 && words.minus?(s) { -2^63 } else { abandon("a number that is no long") }; words.minus?(s) -> 0 - n; else -> n }
+}
+// The 64 bits of the double at k.
+fn double_bits(p ∈ Text, k ∈ Near) (0..2^64 - 1) {
+    b = words.bytes(words.w(p, k))
+    minus = words.minus?(words.w(p, k))
+    from = if minus { 1 } else { 0 }
+    n = if from <= len(b) { exact.bits(b, from, len(b)) } else { 2^63 }
+    if n >= 2^63 { abandon("a number that is no double") } else { if minus { n + 2^63 } else { n } }
+}
+
+// ---- what an instruction is ----------------------------------------------------
+
+// The entry of the pool that it speaks of, or nothing.
+fn key(p ∈ Text, o ∈ Int, a ∈ 0..2^60) (String) {
+    case {
+        o == lower.CONST + types.NONE -> if a <= 32767 { "" } else { "i" ++ decimal(a % 2^32) }
+        o == lower.CONST + types.INT -> { n = whole(p, lower.near(a)); if -32768 <= n && n <= 32767 { "" } else { "i" ++ decimal(n mod 2^32) } }
+        o == lower.CONST + types.LONG -> { n = whole(p, lower.near(a)); if -32768 <= n && n <= 32767 { "" } else { "l" ++ decimal(if n < 0 { n + 2^64 } else { n }) } }
+        o == lower.CONST + types.DOUBLE -> { n = double_bits(p, lower.near(a)); if n == 0 { "" } else { "d" ++ decimal(n) } }
+        o == lower.CONST + types.REF -> "s" ++ words.unquoted(words.w(p, lower.near(a)))
+        o == lower.MAKE -> { d = types.desc(p, lower.near(a)); if types.code_of(types.letter(d, 1)) > 0 { "" } else { "c" ++ inner(d) } }
+        o == lower.FN -> function_key(p, lower.near(a))
+        o == lower.MEMBER -> member_key(said(p, a))
+        o == lower.EXACT -> own_key(a)
+        else -> ""
+    }
+}
+// the class of a table's things, of the table's type: a class by its name, a table by its type
+fn inner(d ∈ String) (String) { b = words.bytes(d); if types.letter(d, 1) == 76 && len(b) > 3 { words.part(b, 2, len(b) - 1) } else { words.part(b, 1, len(b)) } }
+
+fn small(n ∈ -32768..32767) (1..3 × 0..2^24 - 1) { case { -1 <= n && n <= 5 -> (1, n + 3); -128 <= n && n <= 127 -> (2, 16 * 256 + n mod 256); else -> (3, 17 * 65536 + n mod 65536) } }
+
+// Its bytes, as how many and the number they are, where x is its entry's place: a literal's.
+fn literal(p ∈ Text, o ∈ Int, a ∈ 0..2^60, x ∈ 0..65535) (1..4 × 0..2^32 - 1) {
+    kd = o - lower.CONST
+    case {
+        x > 0 && (kd == types.LONG || kd == types.DOUBLE) -> (3, 20 * 65536 + x)
+        x > 0 && x < 256 -> (2, 18 * 256 + x)
+        x > 0 -> (3, 19 * 65536 + x)
+        kd == types.DOUBLE -> (1, 14)
+        else -> {
+            n = if kd == types.NONE { a % 32768 } else { whole(p, lower.near(a)) }
+            (c, y) = if -32768 <= n && n <= 32767 { small(n) } else { (1, 0) }
+            if kd == types.LONG { if n == 0 || n == 1 { (1, n + 9) } else { (c + 1, y * 256 + 133) } } else { (c, y) }
+        }
+    }
+}
+// where the instructions of a kind stand among those of five: int, long, float, double, reference
+fn column(k ∈ Int) (0..4) { case { k == 2 -> 1; k == 3 -> 3; k == 4 -> 4; else -> 0 } }
+// a local read or written, whose first instruction is first, and first of those that say the local themselves is short
+fn local(k ∈ Int, l ∈ 0..65535, first ∈ 21..54, short ∈ 26..59) (1..4 × 0..2^32 - 1) {
+    case { l < 4 -> (1, short + 4 * column(k) + l); l < 256 -> (2, (first + column(k)) * 256 + l); else -> (4, 196 * 2^24 + (first + column(k)) * 65536 + l) }
+}
+// And any other, of up to six.
+fn others(p ∈ Text, slot ∈ Array(Int), o ∈ Int, a ∈ 0..2^60, x ∈ 0..65535) (0..6 × 0..2^48 - 1) {
+    case {
+        0 <= o && o < 153 || 172 <= o && o < 256 -> (1, o)
+        153 <= o && o < 172 -> (3, o * 65536)
+        o == lower.INC -> {
+            l = slot_of(slot, a / 1024)
+            d = a % 1024 - 512
+            if l < 256 && -128 <= d && d <= 127 { (3, 132 * 65536 + l * 256 + d mod 256) } else { (6, (196 * 256 + 132) * 2^32 + l * 65536 + d mod 65536) }
+        }
+        o == lower.MAKE -> if x == 0 { (2, 188 * 256 + types.code_of(types.letter(types.desc(p, lower.near(a)), 1))) } else { (3, 189 * 65536 + x) }
+        o == lower.FN || o == lower.EXACT -> (3, 184 * 65536 + x)
+        o == lower.MEMBER -> {
+            h = said(p, a)
+            c = types.opcode(types.token(h, 0))
+            if c == 185 { (5, (185 * 65536 + x) * 65536 + (types.words_taken(types.token(h, 2)) + 1) % 256 * 256) } else { (3, c * 65536 + x) }
+        }
+        else -> (0, 0)
+    }
+}
+
+// How much higher the stack is for it.
+fn rise(p ∈ Text, o ∈ Int, a ∈ 0..2^60) (-520..2) {
+    size = fn(c) { types.size(types.kind_of(c)) }
+    case {
+        o < 256 -> plain(o)
+        lower.LOAD <= o && o <= lower.LOAD + 4 -> types.size(kind(o - lower.LOAD))
+        lower.PEEK <= o && o <= lower.PEEK + 4 -> types.size(kind(o - lower.PEEK))
+        lower.STORE <= o && o <= lower.STORE + 4 -> 0 - types.size(kind(o - lower.STORE))
+        o == lower.CONST -> 1
+        lower.CONST < o && o <= lower.CONST + 4 -> types.size(kind(o - lower.CONST))
+        o == lower.EXACT -> -2
+        o == lower.FN -> { d = method_type(p, lower.near(a)); size(types.gives(d)) - types.words_taken(d) }
+        o == lower.MEMBER -> {
+            h = said(p, a)
+            c = types.opcode(types.token(h, 0))
+            d = types.token(h, 2)
+            case {
+                c == 184 -> size(types.gives(d)) - types.words_taken(d)
+                182 <= c && c <= 185 -> size(types.gives(d)) - types.words_taken(d) - 1
+                c == 178 -> size(types.gives(d))
+                c == 179 -> 0 - size(types.gives(d))
+                c == 180 -> size(types.gives(d)) - 1
+                c == 181 -> 0 - size(types.gives(d)) - 1
+                c == 187 -> 1
+                else -> 0
+            }
+        }
+        else -> 0
+    }
+}
+fn kind(k ∈ Int) (types.Kind) { if 0 <= k && k <= 4 { k } else { 0 } }
+fn plain(o ∈ Int) (-4..2) {
+    case {
+        o == 1 || 2 <= o && o <= 8 || o == 89 -> 1
+        o == 9 || o == 10 || o == 14 || o == 15 -> 2
+        o == 47 || o == 49 -> 0
+        46 <= o && o <= 53 -> -1
+        o == 80 || o == 82 -> -4
+        79 <= o && o <= 86 -> -3
+        o == 87 || o == 191 -> -1
+        o == 88 -> -2
+        96 <= o && o <= 115 -> if o % 2 == 0 { -1 } else { -2 }
+        120 <= o && o <= 125 -> -1
+        126 <= o && o <= 131 -> if o % 2 == 0 { -1 } else { -2 }
+        o == 133 || o == 135 -> 1
+        o == 136 || o == 142 -> -1
+        o == 148 || o == 151 || o == 152 -> -3
+        153 <= o && o <= 158 -> -1
+        159 <= o && o <= 166 -> -2
+        o == 172 || o == 176 -> -1
+        o == 173 || o == 175 -> -2
+        else -> 0
+    }
+}
+
+// ---- the methods ----------------------------------------------------------------
+
+pub fn all(p ∈ Text, m ∈ 0..2^26, n_of ∈ Nats, slot ∈ Nats, c ∈ Items, labels ∈ 0..2^30) {
+    room = if len(c.what) > 2^30 { abandon("too many instructions") } else { 6 * len(c.what) + 64 }
+    var b := array { 0 : _ ∈ 0..room - 1 }
+    var names := array { "" : _ ∈ 0..len(c.what) }
+    var place := array { 0 : _ ∈ 0..len(c.what) }
+    var label := array { 0 : _ ∈ 0..labels }                       // where a label is, and one
+    var jump := array { 0 : _ ∈ 0..len(c.what) }                   // where a jump stands, and its label
+    var goal := array { 0 : _ ∈ 0..len(c.what) }
+    var func := array { 0 : _ ∈ 0..m }                             // of each method: where its function stands, where its bytes begin and end, its stack and its locals
+    var start := array { 0 : _ ∈ 0..m }
+    var stop := array { 0 : _ ∈ 0..m }
+    var most := array { 0 : _ ∈ 0..m }
+    var locals := array { 0 : _ ∈ 0..m }
+    var n := 0
+    var ks := 0
+    var next := 1
+    var js := 0
+    var f := 0
+    var depth := 0      // the stack now, and at its highest, and how many locals there are
+    var high := 0
+    var wide := 0
+    var kept := 0
+    var from := 0
+    var upto := 0
+    var why := ""
+    refuse = fn(s) { if why == "" { why := s } else { () } }
+    loop i = 0 invariant 0 <= i && 0 <= n && n <= room && 0 <= ks && ks <= len(names) && 0 < next && next <= 65536 && 0 <= js && js <= len(jump) && 0 <= f && f <= m && -600 <= depth && depth <= 2^17 && 0 <= high && high <= 2^17 && 0 <= wide && wide <= 2^17 && 0 <= kept && kept <= 2^61 && 0 <= from && from <= n && 0 <= upto && upto <= room {
+        i >= c.n || why != "" || i >= 2^30 -> ()
+        else -> {
+            o = at(c.what, i)
+            a = at(c.arg, i)
+            if depth > 65000 || depth < 0 { refuse("the printer's fault: an instruction takes more of the stack than there is"); depth := 0 } else { () }
+            case {
+                o == lower.BEGIN -> { if f < m { func[f] := a; start[f] := n } else { () }; depth := 0; kept := 0; high := 0; wide := types.words_taken(method_type(p, lower.near(a))) }
+                o == lower.FIN -> { if f < m { stop[f] := n; most[f] := high; locals[f] := wide } else { () }; if depth != 0 { refuse("the printer's fault: a method ends with something on the stack") } else { () }; f := if f < m { f + 1 } else { f } }
+                o == lower.LABEL -> { if a < len(label) { label[a] := n + 1 } else { () }; kept := 0; if depth != 0 { refuse("the printer's fault: a label where the stack is not empty") } else { () } }
+                o == lower.REFUSE -> refuse("this printer does not write `" ++ words.w(p, lower.near(a) + 1) ++ "` as it stands at word " ++ decimal(a) ++ " of the program's text")
+                lower.LOAD <= o && o <= lower.LOAD + 4 && kept == a + 1 && upto == n && a < len(n_of) && n_of[a] == 1 -> { n := from; kept := 0; depth := depth + types.size(kind(o - lower.LOAD)) }
+                else -> {
+                    e = key(p, o, a)
+                    x = if e == "" { 0 } else {
+                        h = find(names, ks, e)
+                        if h >= 0 { at(place, h) % 65536 } else {
+                            w = if types.letter(e, 0) == 108 || types.letter(e, 0) == 100 { 2 } else { 1 }
+                            g = next
+                            if g + w > 65535 || ks >= len(names) { refuse("more than 65,535 entries in the constant pool"); 1 } else { names[ks] := e; place[ks] := g; ks := ks + 1; next := g + w; g }
+                        }
+                    }
+                    store = lower.STORE <= o && o <= lower.STORE + 4
+                    (z, y) = case {
+                        store -> local(o - lower.STORE, slot_of(slot, a), 54, 59)
+                        lower.LOAD <= o && o <= lower.LOAD + 4 -> local(o - lower.LOAD, slot_of(slot, a), 21, 26)
+                        lower.PEEK <= o && o <= lower.PEEK + 4 -> local(o - lower.PEEK, slot_of(slot, a), 21, 26)
+                        lower.CONST <= o && o <= lower.CONST + 4 -> literal(p, o, a, x)
+                        else -> others(p, slot, o, a, x)
+                    }
+                    if store {
+                        kept := a + 1
+                        from := n
+                        h = slot_of(slot, a) + types.size(kind(o - lower.STORE)); if h > wide { wide := h } else { () }
+                    } else { () }
+                    if 153 <= o && o < 172 && js < len(jump) && js < len(goal) { jump[js] := n; goal[js] := a; js := js + 1 } else { () }
+                    loop j = z invariant 0 <= j && j <= 6 && 0 <= n && n <= room && from <= n { j <= 0 -> (); else -> { if n < room { b[n] := y / 256 ^ (j - 1) % 256; n := n + 1 } else { () }; again(j - 1) } }
+                    if store { upto := n } else { () }
+                    depth := depth + rise(p, o, a)
+                    if depth > high { high := depth } else { () }
+                    if (153 <= o && o < 172 || 172 <= o && o <= 177 || o == 191) && depth != 0 { refuse("the printer's fault: a jump where the stack is not empty") } else { () }
+                }
+            }
+            again(i + 1)
+        }
+    }
+    loop i = 0 invariant 0 <= i {
+        i >= m || i >= f || why != "" -> ()
+        at(stop, i) - at(start, i) > 65535 -> refuse(words.w(p, lower.near(at(func, i) + 2)) ++ " is " ++ decimal(at(stop, i) - at(start, i)) ++ " bytes of instructions, and a method has 65,535 at most")
+        else -> again(i + 1)
+    }
+    loop i = 0 invariant 0 <= i {
+        i >= js || why != "" -> ()
+        else -> {
+            h = at(jump, i)
+            to = at(label, at(goal, i))
+            by = to - 1 - h
+            case {
+                to == 0 -> refuse("the printer's fault: a jump to a label that is nowhere")
+                by < -32768 || by > 32767 -> refuse("a jump over more than 32,767 bytes")
+                h + 2 < room -> { b[h + 1] := by mod 65536 / 256; b[h + 2] := by mod 256 }
+                else -> ()
+            }
+            again(i + 1)
+        }
+    }
+    record { n : n, bytes : alloc(b), ks : ks, names : alloc(names), place : alloc(place), next : next, m : m, func : alloc(func), start : alloc(start), stop : alloc(stop), most : alloc(most), locals : alloc(locals), why : why }
+}

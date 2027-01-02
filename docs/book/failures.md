@@ -498,11 +498,7 @@ use result
 fn digit(c ∈ 0..255) { if 48 <= c && c <= 57 { result.'ok(c - 48) } else { result.'err(c) } }
 
 fn sum(a ∈ 0..255, b ∈ 0..255) {
-    try result.'ok(x) = digit(a) {
-        try result.'ok(y) = digit(b) {
-            result.'ok(x + y)
-        }
-    }
+    try result.'ok(x) = digit(a), result.'ok(y) = digit(b) { result.'ok(x + y) }
 }
 
 fn show(r) {
@@ -524,7 +520,7 @@ export fn main() {
 not a digit: 120
 ```
 
-`sum` says `try` at each of the two places it can leave early, and says nothing of failure
+`sum` names in its `try` the two places it can leave early, and says nothing of failure
 anywhere else.
 
 ---

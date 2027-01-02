@@ -359,11 +359,7 @@ use result
 fn digit(c ∈ 0..255) { if 48 <= c && c <= 57 { result.'ok(c - 48) } else { result.'err(c) } }
 
 fn sum(a ∈ 0..255, b ∈ 0..255) {
-    try result.'ok(x) = digit(a) {
-        try result.'ok(y) = digit(b) {
-            result.'ok(x + y)
-        }
-    }
+    try result.'ok(x) = digit(a), result.'ok(y) = digit(b) { result.'ok(x + y) }
 }
 
 fn show(r) {
@@ -386,7 +382,8 @@ not a digit: 120
 ```
 
 There are no exceptions. A function that can fail answers `'ok` or `'err`, and `try` passes a
-failure on: each place a function can leave early says so. [Chapter 23](failures.md).
+failure on: its steps run from left to right, and the first that is not `'ok` is the answer. Each
+place a function can leave early says so. [Chapter 23](failures.md).
 
 ## 1.10 Many at once
 

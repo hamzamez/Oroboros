@@ -41,7 +41,9 @@ func (p *Program) invariantsRun() {
 			msg := ""
 			run := func() bool {
 				InvariantsRun.Inc()
-				if p.led != nil && !PlantRunReaches { // it asks nothing, and reaches nothing that is to be asked
+				if PlantRunReaches {
+					defer p.led.apart()()
+				} else if p.led != nil { // it asks nothing, and reaches nothing that is to be asked
 					defer p.led.back(p.led.at())
 				}
 				f, err := p.stagedAtUnknowns(n)

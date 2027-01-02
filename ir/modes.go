@@ -174,7 +174,7 @@ func (c *relCtx) callModes(s *Stmt, at loc, m *modes, all func(mode), first func
 			}
 		}
 		lent := p.Lends()
-		if p.LendArg+lent > len(s.Args) || lent > len(s.Res) || PlantLentToABodyBorrowed {
+		if p.LendArg+lent > len(s.Args) || lent > len(s.Res) || PlantLentToABodyBorrowed && !c.w11 {
 			lent = 0
 		}
 		for k := 0; k < lent; k++ { // WHAT A BODY IS LENT TO WRITE IT ANSWERS FIRST, and the storage is the answer's (ADR 0336), as a host's statement's is below

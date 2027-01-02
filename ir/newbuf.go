@@ -100,12 +100,12 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 					continue
 				}
 				p, known := a.tg.Prims.Get(s.Name)
-				if known && p.Pure && (!p.Program || p.Lends() == 0 || PlantLentWritesUnseen) { // what a body writes of one it is lent is its answer, and the call pure
+				if known && p.Pure {
 					continue
 				}
 				for j, x := range s.Args {
-					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() && (!p.Program || PlantLentWritesUnseen) {
-						continue // written by the λ it is lent to, which stands here; a body's stores are in the body
+					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
+						continue
 					}
 					// A FUNCTION OF THE PROGRAM WRITES THE TABLE IT IS LENT, AND NO TABLE IT IS GIVEN TO READ: taken for a host that may write it, one that compared a table of bytes with another
 					// had put any integer in it, and was then declared of words while its caller held bytes.
@@ -130,9 +130,6 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 	w, ok := a.written[a.roots(b)]
 	return w, ok
 }
-
-// PlantLentWritesUnseen does not see what a body stores in a table it is lent (TestABodyLentATableIsCompiledOnce).
-var PlantLentWritesUnseen bool
 
 // PlantBodyWritesWhatItReads has a function of the program write every table it is given (TestAFunctionWritesNoTableItReads).
 var PlantBodyWritesWhatItReads bool

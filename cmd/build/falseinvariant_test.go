@@ -56,8 +56,8 @@ func TestARunForInvariantsReachesNothing(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantRunReaches = true
-	defer func() { eval.PlantRunReaches = false }()
+	eval.PlantRunReaches, eval.ToldUnderPlants = true, true
+	defer func() { eval.PlantRunReaches, eval.ToldUnderPlants = false, false }()
 	if err := compile(); err == nil || !strings.Contains(err.Error(), "asked of nobody") {
 		t.Errorf("PlantRunReaches: want a claim asked of nobody, and got %v", err)
 	}

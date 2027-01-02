@@ -1,0 +1,5 @@
+use pair/pong
+
+pub fn start(n) { pong.answer(n) + 1 }
+
+pub fn base(n) { n * 10 }

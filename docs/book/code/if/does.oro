@@ -1,0 +1,14 @@
+use io
+
+fn report(n) {
+    if n < 0 {
+        io.print_line("below zero")
+    } else {
+        io.print_line("zero or more")
+    }
+}
+
+export fn main() {
+    report(5)
+    report(0 - 5)
+}

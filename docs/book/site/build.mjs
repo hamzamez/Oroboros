@@ -3,10 +3,13 @@
 //   - a fenced block gets its label and, where the chapter left it untagged, its language
 //     (Oroboros source is tagged `oro` in the chapters themselves);
 //   - a link that leaves the book points at the repository;
+//   - a `##` heading gets the address contents.mjs gives it, which does not change with its number;
+//   - a page at each chapter's old address sends its reader to the new one;
 //   - text that the site's template engine would read as its own is escaped.
 // Usage: node build.mjs [BOOK_DIR] [REPO_URL]
 import fs from 'node:fs'
 import path from 'node:path'
+import { readBook, sections } from './contents.mjs'
 
 const BOOK = path.resolve(process.argv[2] ?? process.env.BOOK_DIR ?? '..')
 const REPO = (process.argv[3] ?? process.env.REPO_URL ?? 'https://github.com/hamzamez/Oroboros').replace(/\/$/, '')
@@ -15,7 +18,8 @@ const OUT = path.resolve('src')
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
 
-const chapters = fs.readdirSync(BOOK).filter(f => /^\d\d-.*\.md$/.test(f)).sort()
+const { contents, chapters } = readBook(BOOK)
+const names = new Set(chapters.map(c => c.name))
 
 // Which language a fenced block is in, from the checker's directive just above it.
 function langFor(directive, lang, body) {
@@ -83,7 +87,7 @@ function caption(directive, lang, body) {
 function rewriteLink(target, file) {
   if (/^(https?:|#|mailto:)/.test(target)) return target
   const [p, hash] = target.split('#')
-  if (/^\d\d-[\w-]+\.md$/.test(p)) return target                 // another chapter
+  if (p === '' || (/^[\w-]+\.md$/.test(p) && names.has(p.slice(0, -3)))) return target   // this chapter, or another
   if (p === 'README.md') return './' + (hash ? '#' + hash : '')
   const abs = path.posix.normalize(path.posix.join('docs/book', p))
   const kind = /\.[A-Za-z0-9]+$/.test(abs) ? 'blob' : 'tree'
@@ -92,6 +96,7 @@ function rewriteLink(target, file) {
 
 function transform(text, file) {
   const lines = text.split('\n')
+  const ids = new Map(sections(text).map(s => [s.at, s.id]))
   const out = []
   let directive = null
   for (let i = 0; i < lines.length; i++) {
@@ -112,6 +117,7 @@ function transform(text, file) {
       continue
     }
     if (line.trim() !== '') directive = null
+    if (ids.has(i)) { out.push(`${escapeProse(line)} {#${ids.get(i)}}`); continue }
     out.push(escapeProse(line.replace(/\]\(([^)\s]+)\)/g, (_, t) => `](${rewriteLink(t, file)})`)))
   }
   return out.join('\n')
@@ -125,23 +131,32 @@ function escapeProse(line) {
   }).join('')
 }
 
-const sidebar = []
-for (const f of chapters) {
-  const text = fs.readFileSync(path.join(BOOK, f), 'utf8')
-  const title = (text.match(/^#\s+(.*)$/m)?.[1] ?? f).replace(/`/g, '')
-  fs.writeFileSync(path.join(OUT, f), transform(text, f))
-  sidebar.push({ text: title, link: '/' + f.replace(/\.md$/, '') })
+// The sidebar is contents.json's parts, in its order.
+const grouped = [...contents.parts, ...(contents.reference ? [contents.reference] : [])].map(part => ({ text: part.title, collapsed: false, items: [] }))
+for (const c of chapters) {
+  fs.writeFileSync(path.join(OUT, c.name + '.md'), transform(c.text, c.name + '.md'))
+  grouped.find(g => g.text === c.part).items.push({ text: (c.number === null ? c.title : `${c.number}. ${c.title}`).replace(/`/g, ''), link: '/' + c.name })
 }
-
-// The parts of the book, as the README's table of chapters has them.
-const parts = [
-  ['Before the bricks', 0, 1], ['I. How a program is run before its inputs exist', 2, 6],
-  ['II. What a program computes with', 7, 12], ['III. Repetition and state', 13, 16],
-  ['IV. Being right', 17, 20], ['V. Languages and machines', 21, 22], ['VI. The world outside', 23, 25], ['VII. Many at once', 26, 26],
-  ['VIII. Whole programs', 27, 28],
-]
-const grouped = parts.map(([text, a, b]) => ({ text, collapsed: false, items: sidebar.slice(a, b + 1) }))
 fs.writeFileSync(path.join(OUT, 'sidebar.json'), JSON.stringify(grouped, null, 2))
+
+// A chapter's address was its number and its name until 2027-01-01, and those addresses are in
+// other people's pages. Each still answers, and sends its reader on.
+for (const [old, name] of Object.entries(contents.moved ?? {})) {
+  const c = chapters.find(c => c.name === name)
+  if (!c) throw new Error(`contents.json: ${old} moved to ${name}, which is no chapter`)
+  fs.writeFileSync(path.join(OUT, old + '.md'), `---
+title: ${JSON.stringify(c.title.replace(/`/g, ''))}
+sidebar: false
+aside: false
+head:
+  - - meta
+    - http-equiv: refresh
+      content: 0; url=./${name}
+---
+
+This chapter has moved: [${c.title}](./${name}.md).
+`)
+}
 
 fs.writeFileSync(path.join(OUT, 'index.md'), `---
 layout: home
@@ -152,10 +167,10 @@ hero:
   actions:
     - theme: brand
       text: Start with the tour
-      link: /01-tour
+      link: /tour
     - theme: alt
       text: From a file to a program
-      link: /00-compiling
+      link: /compiling
     - theme: alt
       text: Windows programming, a tutorial
       link: https://hamzamez.github.io/tinyretropad/

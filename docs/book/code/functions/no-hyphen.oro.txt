@@ -1,0 +1,5 @@
+use io
+
+half-day = 12
+
+export fn main() { io.print_int(1) }

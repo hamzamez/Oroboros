@@ -1,0 +1,7 @@
+use io
+
+fn at_least_zero(n) { if n < 0 { 0 } }
+
+export fn main() {
+    io.print_int(at_least_zero(4))
+}

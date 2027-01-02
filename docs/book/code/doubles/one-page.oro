@@ -1,0 +1,12 @@
+use double
+use io
+
+fn average(a ∈ 0..1000, b ∈ 0..1000, c ∈ 0..1000) (F64) {
+    round(F64, (a + b + c) ÷ 3)
+}
+
+export fn main() {
+    io.print_line(double.decimal(average(1, 2, 2)))
+    io.print_line(double.decimal(round(F64, 0.1)))
+    io.print_line(double.decimal(round(F64) { 0.1 + 0.2 }))
+}

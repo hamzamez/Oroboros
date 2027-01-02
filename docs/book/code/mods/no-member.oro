@@ -1,0 +1,6 @@
+use geometry
+use io
+
+export fn main() {
+    io.print_int(geometry.volume(3, 4, 5))
+}

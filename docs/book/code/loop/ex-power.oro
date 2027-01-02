@@ -1,0 +1,14 @@
+use io
+
+fn power(base ∈ 0..10, e ∈ 0..9) (0..10^9) {
+    loop i = 0, p = 1 {
+        i < e -> again(i + 1, p * base)
+        else -> p
+    }
+}
+
+export fn main() {
+    io.print_int(power(2, 8))
+    io.print_int(power(10, 9))
+    io.print_int(power(7, 0))
+}

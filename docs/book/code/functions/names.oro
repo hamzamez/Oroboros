@@ -1,0 +1,11 @@
+use io
+
+fn double(Δ) { Δ * 2 }
+fn second(_, b) { b }
+fn sub_total(price_1, price_2) { price_1 + price_2 }
+
+export fn main() {
+    io.print_int(double(21))
+    io.print_int(second(1, 2))
+    io.print_int(sub_total(30, 12))
+}

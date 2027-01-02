@@ -1,0 +1,9 @@
+use io
+
+export fn main() {
+    io.print_int(weeks(2))
+}
+
+fn weeks(n) { n * days }
+
+days = 7

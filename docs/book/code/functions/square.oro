@@ -1,0 +1,7 @@
+use io
+
+fn square(n) { n * n }
+
+export fn main() {
+    io.print_int(square(7))
+}

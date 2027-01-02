@@ -1,0 +1,9 @@
+use io
+
+fn helper(n) { n + dayz }
+
+days = 7
+
+export fn main() {
+    io.print_int(days)
+}

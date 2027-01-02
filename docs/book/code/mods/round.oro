@@ -1,0 +1,8 @@
+use geometry as g
+use io
+use shapes/circle
+
+export fn main() {
+    io.print_int(circle.area(2))
+    io.print_int(g.area(2, 2))
+}

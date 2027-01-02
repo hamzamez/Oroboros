@@ -1,0 +1,6 @@
+use io
+
+days = 7
+days = 5
+
+export fn main() { io.print_int(days) }

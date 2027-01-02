@@ -1,0 +1,13 @@
+use io
+
+fn largest(t ∈ Array(0..1000)) (0..1000) where 1 <= len(t) {
+    loop i = 1, m = t[0] {
+        i < len(t) -> again(i + 1, if t[i] > m { t[i] } else { m })
+        else -> m
+    }
+}
+
+export fn main() {
+    io.print_int(largest(array { 3, 9, 4 }))
+    io.print_int(largest(array { 7 }))
+}

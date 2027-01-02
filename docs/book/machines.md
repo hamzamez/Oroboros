@@ -1,0 +1,617 @@
+# 55. State machines
+
+The programs so far computed an answer and stopped. Many programs do not. They wait, something
+happens, they change what they remember, and they wait again. Most programs that matter are like
+that: a lift, a lock, a bank, a protocol between two computers. This chapter is about writing such a program so that
+the compiler can check *what it will never do*, on every run, however long.
+
+It needs no new word of the language. Everything here is chapters [11](data.md), [13](records.md) and [44](claims.md) to [54](sorted.md), used on
+one shape of program.
+
+> **A machine is a set of states and a step.** The step is a function from the state now, and what
+> happens, to the state next.
+>
+> **A claim that every step keeps is true for as long as the machine runs.**
+
+Every block below is checked: `go run docs/book/check.go docs/book/machines.md` re-runs it.
+Checked 2026-12-23.
+
+
+## 55.1 A state and a step
+
+A turnstile at a station is locked until someone pays. A coin opens it. A push lets one person
+through and locks it again. That is the whole machine, and it has two states and two things that
+can happen to it:
+
+<!-- file docs/book/code/machines/gate.oro -->
+```oro
+use io
+
+set Gate = 'locked ∪ 'open
+set Event = 'coin ∪ 'push
+
+// one step: where the gate is, what happens, where it is next
+fn step(g ∈ Gate, e ∈ Event) (Gate) {
+    case g {
+        'locked -> case e { 'coin -> 'open; 'push -> 'locked }
+        'open -> case e { 'coin -> 'open; 'push -> 'locked }
+    }
+}
+
+// how many people got through
+fn passed(events ∈ Array(Event)) (Int) where len(events) <= 1000 {
+    loop i = 0, g = 'locked, n = 0 {
+        i >= len(events) -> n
+        g == 'open && events[i] == 'push -> again(i + 1, step(g, events[i]), n + 1)
+        else -> again(i + 1, step(g, events[i]), n)
+    }
+}
+
+export fn main() {
+    io.print_int(passed(array { 'push, 'coin, 'push, 'push, 'coin, 'coin, 'push }))
+}
+```
+
+<!-- run go docs/book/code/machines/gate.oro -->
+```
+2
+```
+
+Seven things happened and two people got through. The first push met a locked gate. The second
+push followed a coin. The third met a gate that had locked again. Two coins in a row bought one
+passage, as they do at a real turnstile.
+
+Read `step` as a table with a row for each state and a column for each event. Each cell says
+where the machine goes. Engineers have drawn such tables since the 1950s: George Mealy's paper of
+1955, in the Bell System Technical Journal, gave a method for designing circuits from them, and
+Edward Moore's of 1956 studied what an observer can learn about such a machine from outside. A
+machine whose output depends on the state *and* the event, like `passed` counting a push only at an
+open gate, is still called a Mealy machine.
+
+Two things about this program are worth noticing before going on.
+
+**The machine is `step`, and `step` is an ordinary function.** It has no memory. The loop holds
+the state, in `g`, and hands it back each time round. So the machine can be run, as here, or
+reasoned about, as in the rest of the chapter, and it is the same text.
+
+**A cell left empty is refused.** [Chapter 11](data.md)'s rule that a `case` covers every tag means a state
+machine cannot forget a combination:
+
+<!-- file docs/book/code/machines/no-gate.oro -->
+```oro
+set Gate = 'locked ∪ 'open
+set Event = 'coin ∪ 'push
+
+fn step(g ∈ Gate, e ∈ Event) (Gate) {
+    case g {
+        'locked -> case e { 'coin -> 'open }
+        'open -> case e { 'coin -> 'open; 'push -> 'locked }
+    }
+}
+
+export fn main() (Bool) { step('locked, 'push) == 'locked }
+```
+
+<!-- gen go docs/book/code/machines/no-gate.oro -->
+```
+oro: step, line 5: case on Event is not exhaustive: push is unmatched. Add it a clause, or an `else`
+```
+
+"What if someone pushes a locked gate?" is the question whoever wrote this did not ask. In most
+languages the program would find out at the station.
+
+## 55.2 The states are a set, and the set is a claim
+
+Leslie Lamport's book on specifying systems (2002) opens its examples with a clock that shows
+only the hour. It is the smallest machine with a number in it, and it is enough to show the first
+thing a compiler can check: that a step never leaves the set of states.
+
+<!-- file docs/book/code/machines/no-hour.oro -->
+```oro
+set Hour = 1..12
+
+fn next(h ∈ Hour) (Hour) { h + 1 }
+
+export fn after(h ∈ 1..12) (Int) { next(h) }
+```
+
+<!-- gen go docs/book/code/machines/no-hour.oro -->
+```
+oro: next, line 3: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
+```
+
+There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and [chapter 44](claims.md)'s rule is
+that a header's result is a claim the compiler proves or refuses. The step after twelve was
+forgotten:
+
+<!-- file docs/book/code/machines/hour.oro -->
+```oro
+use io
+
+set Hour = 1..12
+
+fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
+
+export fn main() {
+    loop h = 10, k = 0 {
+        k >= 5 -> ()
+        else -> { io.print_int(h); again(next(h), k + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/machines/hour.oro -->
+```
+10
+11
+12
+1
+2
+```
+
+That one line, `(Hour)`, is already a statement about every run of the clock: start it at any
+hour, tick it a million times, and it shows an hour. Nobody ran it a million times. The argument is
+two steps long. The clock starts in the set. Every step from inside the set lands inside the set.
+So it never leaves.
+
+That argument has a name, **induction**, and [chapter 52](induction.md) used it on numbers. Here it is used on
+time. The rest of this chapter is the same argument with stronger claims in place of "is an hour".
+
+## 55.3 A choice from outside
+
+In the film *Die Hard with a Vengeance* (1995), John McClane and Zeus Carver stand at a fountain
+with a bomb, a 3-gallon jug and a 5-gallon jug. The bomb stops if exactly 4 gallons are put on its
+scale. Lamport uses the scene in his course on specifications, and it is a good second machine,
+because here the machine does not decide what happens next. The two men do.
+
+The state is two numbers, and there are six things one can do with two jugs and a fountain:
+
+<!-- file docs/book/code/machines/jugs.oro -->
+```oro
+use io
+
+set Jugs = record { small ∈ 0..3, big ∈ 0..5 }
+set Act = 'fill_small ∪ 'fill_big ∪ 'empty_small ∪ 'empty_big ∪ 'small_to_big ∪ 'big_to_small
+
+fn least(a ∈ Int, b ∈ Int) (Int) { if a < b { a } else { b } }
+
+fn step(s ∈ Jugs, a ∈ Act) (Jugs) {
+    case a {
+        'fill_small -> s with { small : 3 }
+        'fill_big -> s with { big : 5 }
+        'empty_small -> s with { small : 0 }
+        'empty_big -> s with { big : 0 }
+        'small_to_big -> { p = least(s.small, 5 - s.big); record { small : s.small - p, big : s.big + p } }
+        'big_to_small -> { p = least(s.big, 3 - s.small); record { small : s.small + p, big : s.big - p } }
+    }
+}
+
+export fn main() {
+    plan = array { 'fill_big, 'big_to_small, 'empty_small, 'big_to_small, 'fill_big, 'big_to_small }
+    loop i = 0, s = record { small : 0, big : 0 } {
+        i >= len(plan) -> ()
+        else -> {
+            t = step(s, plan[i])
+            io.print_line(decimal(t.small) ++ " and " ++ decimal(t.big))
+            again(i + 1, t)
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/machines/jugs.oro -->
+```
+0 and 5
+3 and 2
+0 and 2
+2 and 0
+2 and 5
+3 and 4
+```
+
+Six steps, and the big jug holds 4. `main` plays one plan. But `step` describes *every* plan: it
+takes any state and any of the six actions. **A choice the machine does not make is an argument of
+its step.** The same holds for a button a person may press, a message that may arrive, or which of
+two programs runs next.
+
+Pouring is the only action that needs thought: what moves is the lesser of what the one jug has
+and what the other has room for. Get it wrong, and the set of states catches it, as it caught
+thirteen o'clock:
+
+<!-- part docs/book/code/machines/no-pour.oro -->
+```oro
+        'small_to_big -> record { small : 0, big : s.big + s.small }
+```
+
+<!-- gen go docs/book/code/machines/no-pour.oro -->
+```
+oro: step, line 9: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
+```
+
+This pour empties the small jug into the big one whether or not it fits. With 3 gallons in the
+small and 4 in the big, the big jug would hold 7. The compiler did not try that state. It proved
+the correct `step` for all 24 states and all 6 actions at once, by arithmetic on `least`, and could
+not prove this one.
+
+## 55.4 Something every step keeps
+
+A set of states says where each number may be. The interesting claims say how the numbers stand
+*to each other*. A bank with two accounts moves money between them, and whatever else happens,
+moving money must not make any:
+
+<!-- file docs/book/code/machines/no-total.oro -->
+```oro
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+// move money from a to b, and take a fee of one on the way
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount - 1 } } else { s }
+}
+
+export fn main() (Int) { pay(record { a : 1000, b : 0 }, 300).b }
+```
+
+<!-- gen go docs/book/code/machines/no-total.oro -->
+```
+oro: pay, line 5: the body does not establish its `ensure`, result.a + result.b == 1000
+```
+
+The header is [chapter 46](proofs.md)'s, read in a new way. `where s.a + s.b == 1000` is what is true before
+the step. `ensure t.a + t.b == 1000` is the same sentence about the state after it. Together they
+say: **if the total was 1000, it still is.** A claim of that shape, the same before and after, is
+called an **invariant**. The fee breaks it, and the compiler says so.
+
+Without the fee:
+
+<!-- file docs/book/code/machines/total.oro -->
+```oro
+use io
+
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+// move money from a to b; a payment that a cannot make changes nothing
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount } } else { s }
+}
+
+export fn main() {
+    s = pay(pay(record { a : 1000, b : 0 }, 300), 900)
+    io.print_int(s.a)
+    io.print_int(s.b)
+}
+```
+
+<!-- run go docs/book/code/machines/total.oro -->
+```
+700
+300
+```
+
+The second payment, of 900, was more than `a` had, and changed nothing. Notice what the two sets
+of the record could not have said alone: `a ∈ 0..1000` and `b ∈ 0..1000` allow 1000 in each. Only
+the invariant knows there is one thousand in the bank and not two.
+
+Robert Floyd gave this method its form in 1967, in a paper called "Assigning meanings to
+programs": attach a statement to each point of a program, and show that each step carries the
+statement at one point to the statement at the next. His programs were flowcharts and his points
+were the arrows. Here the point is "between two steps" and there is one statement for it.
+
+### The first state
+
+An invariant proves nothing about a machine that starts in the wrong place. The other half of the
+induction is the first state, and it is checked where the machine is started, by the rule that a
+`where` is owed at every call:
+
+<!-- part docs/book/code/machines/no-start.oro -->
+```oro
+export fn main() {
+    io.print_int(pay(record { a : 600, b : 300 }, 100).b)
+}
+```
+
+<!-- gen go docs/book/code/machines/no-start.oro -->
+```
+oro: main, line 10: pay's `where` is false at a call: pay requires s.a + s.b == 1000, which is false
+```
+
+### A day of payments nobody has seen
+
+`main` above made two payments that the compiler could simply compute. The claim is about every
+sequence of payments, so here is a function that takes one from outside:
+
+<!-- file docs/book/code/machines/day.oro -->
+```oro
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount } } else { s }
+}
+
+// a day's payments, whatever they are: what is left in a
+export fn day(pays ∈ Array(1..1000)) (0..1000) {
+    loop i = 0, s = record { a : 1000, b : 0 } {
+        i >= len(pays) -> s.a
+        else -> again(i + 1, pay(s, pays[i]))
+    }
+}
+```
+
+<!-- gen go docs/book/code/machines/day.oro -->
+```go
+note: day: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+func MachinesDay(v0 []uint16) int {
+    var v5 int = 0
+    var v6 int = 1000
+    for ; ; v5 = (v5 + 1) {
+        if (v5 >= len(v0)) {
+            break
+        }
+        v15 := int(v0[v5])
+        var v17 int
+        if (v15 <= v6) {
+            v17 = (v6 - v15)
+        } else {
+            v17 = v6
+        }
+        v6 = v17
+        continue
+    }
+    return v6
+}
+```
+
+Two things happened that the source does not show.
+
+**The compiler found the loop's invariant itself.** Each trip calls `pay`, and `pay` requires the
+total to be 1000. The loop never says it is. [Chapter 44](claims.md) [§45.2](facts.md#where-facts-come-from) showed the compiler looking for a
+fact that holds at a loop's start and is kept by each trip; here the fact it needed was written on
+`pay`'s own header, on both sides, so it tried that and it held. You may write `invariant s.a +
+s.b == 1000` on the loop, and where the fact a loop needs is on no header you will have to.
+
+**Account `b` is gone.** The Go has one number, `v6`, which is `a`. Nothing reads `b`, so nothing
+computes it. The invariant was used to prove the program and then, like every claim, it was erased.
+A checked machine costs what an unchecked one costs.
+
+## 55.5 True, and still not kept
+
+Two programs share a printer, or a file, or a beam of radiation. Only one may use it at a time.
+Edsger Dijkstra posed this problem in 1965, in a paper of a single page, and it has been called
+*mutual exclusion* since. The stretch of a program that uses the shared thing is its *critical
+section*.
+
+It matters outside computer science. Between June 1985 and January 1987 a radiation therapy
+machine, the Therac-25, gave six patients massive overdoses. Nancy Leveson and Clark Turner's
+investigation (1993) traced accidents to the machine's software: among its faults, one part of the
+program could act on settings that another part was still changing, when the operator edited them
+quickly. An earlier model had hardware that stopped the beam in such a case. The Therac-25 relied
+on the program alone.
+
+Here is the simplest cure, a lock, as a machine. Each of two processes, `a` and `b`, is idle,
+waiting, or in its critical section. A process asks; it enters if the lock is free, and takes it;
+it leaves, and frees it. Which process moves next is not the machine's choice, so by [§55.3](#a-choice-from-outside) it is an
+argument, `who`.
+
+The claim wanted is that the two are never in their critical sections together. Write it as [§55.4](#something-every-step-keeps)
+wrote the bank's:
+
+<!-- file docs/book/code/machines/no-lock.oro -->
+```oro
+set Pc = 'idle ∪ 'waiting ∪ 'critical
+set State = record { a ∈ Pc, b ∈ Pc, locked ∈ Bool }
+set Turn = 'a_moves ∪ 'b_moves
+
+// one process's move: ask, enter if the lock is free, leave and free it
+fn move(pc ∈ Pc, locked ∈ Bool) (Pc, Bool) {
+    case pc {
+        'idle -> ('waiting, locked)
+        'waiting -> if locked { ('waiting, locked) } else { ('critical, true) }
+        'critical -> ('idle, false)
+    }
+}
+
+fn step(s ∈ State, who ∈ Turn) (t ∈ State)
+    where !(s.a == 'critical && s.b == 'critical)
+    ensure !(t.a == 'critical && t.b == 'critical)
+{
+    case who {
+        'a_moves -> { (pc, l) = move(s.a, s.locked); s with { a : pc, locked : l } }
+        'b_moves -> { (pc, l) = move(s.b, s.locked); s with { b : pc, locked : l } }
+    }
+}
+
+export fn main() (Bool) { step(record { a : 'idle, b : 'idle, locked : false }, 'a_moves).locked }
+```
+
+<!-- gen go docs/book/code/machines/no-lock.oro -->
+```
+oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+```
+
+Refused. And yet the machine is right: this lock does keep the two apart. What went wrong is in
+the question.
+
+The `where` says only "not both inside". The compiler must prove the `ensure` for *every* state
+that satisfies it. One such state has `a` inside, `b` waiting, and the lock free. From there `b`
+sees a free lock and walks in, and both are inside. The machine can never be in that state, since
+whoever is inside holds the lock. But nothing written says so. **The claim is true of every state
+the machine reaches, and is not kept by every state that satisfies it.**
+
+This is the usual experience of proving a machine, and its remedy is always the same. Say more.
+Write down the fact that made you believe the claim in the first place:
+
+> the lock is taken exactly when someone is inside.
+
+<!-- file docs/book/code/machines/lock.oro -->
+```oro
+use io
+
+set Pc = 'idle ∪ 'waiting ∪ 'critical
+set State = record { a ∈ Pc, b ∈ Pc, locked ∈ Bool }
+set Turn = 'a_moves ∪ 'b_moves
+
+// one process's move: ask, enter if the lock is free, leave and free it
+fn move(pc ∈ Pc, locked ∈ Bool) (Pc, Bool) {
+    case pc {
+        'idle -> ('waiting, locked)
+        'waiting -> if locked { ('waiting, locked) } else { ('critical, true) }
+        'critical -> ('idle, false)
+    }
+}
+
+fn step(s ∈ State, who ∈ Turn) (t ∈ State)
+    where !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
+    ensure !(t.a == 'critical && t.b == 'critical) && t.locked == (t.a == 'critical || t.b == 'critical)
+{
+    case who {
+        'a_moves -> { (pc, l) = move(s.a, s.locked); s with { a : pc, locked : l } }
+        'b_moves -> { (pc, l) = move(s.b, s.locked); s with { b : pc, locked : l } }
+    }
+}
+
+fn name(pc ∈ Pc) (String) { case pc { 'idle -> "idle"; 'waiting -> "waiting"; 'critical -> "critical" } }
+
+export fn main() {
+    turns = array { 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'a_moves, 'b_moves, 'b_moves }
+    loop i = 0, s = record { a : 'idle, b : 'idle, locked : false } {
+        i >= len(turns) -> ()
+        else -> {
+            t = step(s, turns[i])
+            io.print_line(name(t.a) ++ ", " ++ name(t.b))
+            again(i + 1, t)
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/machines/lock.oro -->
+```
+waiting, idle
+waiting, waiting
+critical, waiting
+critical, waiting
+idle, waiting
+idle, critical
+idle, idle
+```
+
+Accepted, and the run shows the fourth line doing its work: `b` moved, found the lock taken, and
+stayed waiting. The stronger sentence rules out the state that broke the weaker one, and it is
+itself kept by every step, so the pair is an invariant. The claim that was wanted is half of it.
+
+The loop in `main` does not state the invariant, and need not. Each trip calls `step`, and `step`
+requires it of the state it is given. As with the bank, the compiler takes what `step` requires,
+whole, two sentences about three fields, and tries it as the loop's invariant: it holds of the
+first state, where both are idle and the lock is free, and `step`'s `ensure` gives it of the next.
+So the full argument is there, though you wrote it once: the first state satisfies the invariant,
+`step` keeps it, and the loop that runs the machine carries it from one trip to the next. An
+`invariant` line is for a fact no header states, as in [§56.1](runs.md#every-run-at-once)'s ledger.
+
+### Three bugs
+
+A proof that accepts everything proves nothing, so here are three locks that are wrong. Each
+changes one line of the program above.
+
+A process that enters without looking at the lock:
+
+<!-- part docs/book/code/machines/no-enter.oro -->
+```oro
+        'waiting -> ('critical, true)
+```
+
+<!-- gen go docs/book/code/machines/no-enter.oro -->
+```
+oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+```
+
+A machine started with someone inside and the lock free:
+
+<!-- part docs/book/code/machines/no-first.oro -->
+```oro
+export fn main() (Bool) { step(record { a : 'critical, b : 'waiting, locked : false }, 'b_moves).locked }
+```
+
+<!-- gen go docs/book/code/machines/no-first.oro -->
+```
+oro: main, line 24: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
+```
+
+The third bug is a process that leaves without freeing the lock. It does not break this
+invariant's first half at all: nobody is ever inside together, because after the first visit nobody
+is ever inside again. That is a different kind of fault, and the next section's.
+
+## 55.6 Nothing gets stuck
+
+"Never both inside" is satisfied by a machine that does nothing. A lock must also let someone
+through. The least one can ask is that the machine is never *stuck*: in every state it can be in,
+some move changes something. A machine with no such move is in **deadlock**.
+
+That is one more function with a claim. It tries both moves and says whether either changed its
+process:
+
+<!-- part docs/book/code/machines/moves.oro -->
+```oro
+// in every state the invariant allows, somebody can move
+fn somebody(s ∈ State) (r ∈ Bool)
+    where !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
+    ensure r
+{
+    (pa, la) = move(s.a, s.locked)
+    (pb, lb) = move(s.b, s.locked)
+    pa != s.a || pb != s.b
+}
+
+export fn main() (Bool) { somebody(record { a : 'idle, b : 'idle, locked : false }) }
+```
+
+<!-- gen go docs/book/code/machines/moves.oro -->
+```go
+…
+func MachinesMain() bool {
+    return true
+}
+```
+
+`ensure r` says the answer is always true, and it is proven: wherever the invariant holds, at
+least one of the two can move.
+
+Now the process that forgets to free the lock. Its machine has a weaker invariant, since the lock
+can be taken with nobody inside, so the `where` is changed to the one that is true of it:
+
+<!-- part docs/book/code/machines/no-release.oro -->
+```oro
+        'critical -> ('idle, locked)
+```
+
+<!-- part docs/book/code/machines/no-release.oro -->
+```oro
+    where !(s.a == 'critical && s.b == 'critical) && (s.locked || !(s.a == 'critical || s.b == 'critical))
+```
+
+<!-- gen go docs/book/code/machines/no-release.oro -->
+```
+oro: somebody, line 19: the body does not establish its `ensure`, r
+```
+
+Both waiting, the lock taken, nobody inside to free it: neither can move, and the claim that
+somebody can is refused.
+
+## What to remember
+
+- **A machine is a set of states and a step function.** A loop holds the state and hands it back.
+  A choice made from outside, an event, a button, whose turn it is, is an argument of the step.
+- **The set of states is a claim** on the step's result, and so is proven for every state and
+  every event at once. A `case` must cover every combination.
+- **An invariant is a claim written the same way on both sides of a step**: `where` before,
+  `ensure` after. With a first state that satisfies it, it holds for as long as the machine runs.
+  The loop that runs the machine need not repeat it: the compiler tries what the step requires.
+- **A true claim may not be kept.** The compiler proves the step from every state the `where`
+  allows, reachable or not. Add the fact that made you believe the claim.
+- **Not stuck** is a function that tries every move, with `ensure` that one of them changes
+  something.
+
+---
+
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines). What other languages do about it is in [Coming from another language](languages.md#state-machines).
+
+Next: [chapter 56](runs.md), Every run at once.

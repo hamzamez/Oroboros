@@ -1,0 +1,8 @@
+use io
+
+fn shown(n) { io.print_int(n); n }
+fn twice_shown(n) { shown(n); shown(n) }
+
+export fn main() {
+    io.print_int(twice_shown(6) + 1)
+}

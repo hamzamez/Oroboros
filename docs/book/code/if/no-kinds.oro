@@ -1,0 +1,7 @@
+use io
+
+fn name(n) { if n == 1 { "one" } else { n } }
+
+export fn main() {
+    io.print_line(name(2))
+}

@@ -1,0 +1,7 @@
+use io
+
+fn word(b) { if b { "yes" } else { "no" } }
+
+export fn main() {
+    io.print_line(word(true == 1))
+}

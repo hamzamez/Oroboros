@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    io.print("no end")
+    io.print(" of line")
+    io.print_line(", and now one")
+    io.print_int(42)
+}

@@ -1,0 +1,10 @@
+use io
+
+fn word(b) { if b { "yes" } else { "no" } }
+fn seen(tag, b) { io.print_line(tag); b }
+
+export fn main() {
+    io.print_line(word(seen("left", false) && seen("right", true)))
+    io.print_line(word(seen("left", true) && seen("right", true)))
+    io.print_line(word(seen("left", true) || seen("right", false)))
+}

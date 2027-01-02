@@ -1,0 +1,3 @@
+use pair/ping
+
+pub fn answer(n) { ping.base(n) * 2 }

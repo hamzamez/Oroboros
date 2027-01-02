@@ -1,0 +1,11 @@
+use io
+
+fn sum_of_squares(a, b) {
+    aa = a * a
+    bb = b * b
+    aa + bb
+}
+
+export fn main() {
+    io.print_int(sum_of_squares(3, 4))
+}

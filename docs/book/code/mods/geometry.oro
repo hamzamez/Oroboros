@@ -1,0 +1,5 @@
+pub fn area(w, h) { w * h }
+
+pub fn perimeter(w, h) { twice(w + h) }
+
+fn twice(n) { 2 * n }

@@ -1,0 +1,8 @@
+use io
+
+fn area(r) { r.w * r.h }
+
+export fn main() {
+    io.print_int(area(record { w : 3, h : 4 }))
+    io.print_int(area(record { h : 10, w : 2 }))
+}

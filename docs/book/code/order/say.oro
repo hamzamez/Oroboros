@@ -1,0 +1,16 @@
+use io
+
+fn say(n) { io.print_int(n); n }
+fn sum(a, b) { a + b }
+fn second(a, b) { b }
+
+export fn main() {
+    io.print_line("a call:")
+    io.print_int(sum(say(1), say(2)))
+    io.print_line("an addition:")
+    io.print_int(say(10) + say(20))
+    io.print_line("an argument nobody uses:")
+    io.print_int(second(say(7), say(8)))
+    io.print_line("a call inside a call:")
+    io.print_int(sum(say(say(1) + say(2)), say(4)))
+}

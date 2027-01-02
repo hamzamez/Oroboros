@@ -1,0 +1,21 @@
+use io
+
+fn position(t ∈ Array(0..1000), x ∈ 0..1000) {
+    loop i = 0 {
+        i >= len(t) -> 'none
+        t[i] == x -> 'some(i)
+        else -> again(i + 1)
+    }
+}
+
+fn show(p) {
+    case p {
+        'some(i) -> io.print_int(i)
+        'none -> io.print_line("not there")
+    }
+}
+
+export fn main() {
+    show(position(array { 30, 10, 20 }, 20))
+    show(position(array { 30, 10, 20 }, 5))
+}

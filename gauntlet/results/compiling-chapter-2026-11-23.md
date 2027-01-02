@@ -19,7 +19,7 @@ directory*.
 
 ## What was built
 
-1. **[00-compiling.md](../../docs/book/00-compiling.md)**, 36 checked blocks, its sources in
+1. **[compiling.md](../../docs/book/compiling.md)**, 36 checked blocks, its sources in
    `docs/book/code/compile/` (12 files):
    - §0.1: what each target needs;
    - §0.2: the five tools on one file, `build` run on four targets;

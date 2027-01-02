@@ -1,0 +1,7 @@
+use io
+
+fn cube(n) { n * n * n }
+
+export fn main() {
+    io.print_int(cube(3))
+}

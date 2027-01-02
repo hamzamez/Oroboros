@@ -1,0 +1,11 @@
+use io
+
+fn sign(n) {
+    case {
+        n < 0 -> "negative"
+        n == 0 -> "zero"
+        n > 0 -> "positive"
+    }
+}
+
+export fn main() { io.print_line(sign(3)) }

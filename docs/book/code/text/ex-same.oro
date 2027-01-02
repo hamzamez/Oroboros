@@ -1,0 +1,8 @@
+use io
+
+fn word(b) { if b { "the same" } else { "different" } }
+
+export fn main() {
+    io.print_line(word("Zoë" == "Zoe"))
+    io.print_line(word("a" ++ "b" == "ab"))
+}

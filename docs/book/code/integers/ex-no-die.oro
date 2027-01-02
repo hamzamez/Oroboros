@@ -1,0 +1,9 @@
+use io
+
+set Die = 1..6
+
+fn next(d ∈ Die) (Die) { d + 1 }
+
+export fn main() {
+    io.print_int(next(2))
+}

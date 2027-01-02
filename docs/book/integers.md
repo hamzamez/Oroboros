@@ -59,7 +59,7 @@ export fn main() {
 - A literal is decimal, or hexadecimal after `0x`. A minus sign in front makes it negative, and
   so does one in front of a name or a parenthesis: `-n`, `-(a + b)`.
 - **`^` is a power**, as in mathematics, and it binds tighter than `*`: `2 * 3^2` is 18. Its
-  exponent is a natural number, and x⁰ is 1, 0⁰ included. With both sides known, `2^10`, `10^6`,
+  exponent here is a natural number, and x⁰ is 1, 0⁰ included. With both sides known, `2^10`, `10^6`,
   `2^63-1`, the compiler computes it, as here; otherwise the program does. (In C and its
   descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 38](bits.md) is
   about it.)
@@ -94,8 +94,9 @@ oro: power, line 1: `^` requires n >= 0, which does not follow here
 ```
 
 There is no digit separator (the long literals measured were powers): a million
-is `1000000` or `10^6`. And a power's exponent cannot be
-negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call,
+is `1000000` or `10^6`. And where an exponent is known only when the program runs, it may not be
+negative: 2⁻¹ is a half, which is no integer. (Where both are known, `2^-1` *is* a half, and
+[chapter 7](numbers.md) has numbers that are no integers.) The exponent is owed at the call,
 as a divisor's
 being nonzero is ([§5.2](#division-and-what-is-left-over)), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
 compiles, and its result, 1 to 1024, is decided like any other operation's ([§5.4](#the-machine-s-integer)):
@@ -560,7 +561,7 @@ In C the second line prints −2147483648, which a calendar reads as a Friday in
 - **An integer is an integer.** `Int` is ℤ, everywhere, an `export` included. An operation
   computes the integer it means; a value that must be held in a set it is not proven in is
   refused.
-- **Literals** are decimal or `0x` hexadecimal; `^` is a power, its exponent a natural number.
+- **Literals** are decimal or `0x` hexadecimal; `^` is a power, its exponent a natural number where the program runs it.
   `* / %` bind tighter than `+ -`, and equal strengths group from the left.
 - **`/` rounds toward zero, `%` has the sign of its left side, and `(a / b) * b + a % b` is
   `a`.** `mod` is the remainder that is never negative.

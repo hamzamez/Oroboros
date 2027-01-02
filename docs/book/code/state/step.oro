@@ -1,0 +1,3 @@
+export fn step(n ∈ 0..9 inout, by ∈ 1..3) (Bool) {
+    if n + by <= 9 { n := n + by; true } else { n := 0; false }
+}

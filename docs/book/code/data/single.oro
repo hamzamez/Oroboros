@@ -1,0 +1,12 @@
+use io
+
+set Metres = 'metres(0..10000)
+set Feet = 'feet(0..40000)
+
+fn in_feet(m ∈ Metres) (Feet) {
+    case m { 'metres(n) -> 'feet(n * 3281 / 1000) }
+}
+
+export fn main() {
+    case in_feet('metres(100)) { 'feet(n) -> io.print_int(n) }
+}

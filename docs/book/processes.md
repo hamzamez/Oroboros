@@ -382,6 +382,64 @@ A `receive` need not have an arm for every message of the set, as a `case` must
 ([chapter 11](data.md)). A `case` looks at one value that is there; a `receive` looks at a
 queue and may wait. A message that no `receive` of the process ever takes simply stays.
 
+### A helper that waits for you
+
+`receive` may stand in a helper, and the helper's header says what it takes, as a process's does.
+It is the same process that waits: a helper has no mailbox of its own, so what it takes must be what its
+caller takes. Written over a set, like the functions of [chapter 15](table-work.md), one helper serves every
+process:
+
+<!-- file docs/book/code/processes/newest.oro -->
+```oro
+use io
+
+fn newest(M, first ∈ M, n ∈ 1..100) (M) receive M {
+    loop i = 0, x = first {
+        i >= n -> x
+        else -> receive { m -> again(i + 1, m) }
+    }
+}
+
+fn count(to ∈ Address(Int)) () {
+    send(to, 1)
+    send(to, 2)
+    send(to, 3)
+}
+
+export fn main() () receive Int {
+    ignore(start(count(self)))
+    io.print_int(newest(Int, 0, 3))
+}
+```
+
+<!-- run go docs/book/code/processes/newest.oro -->
+```
+3
+```
+
+Ask it for messages that `main` does not take, and the call is refused:
+
+<!-- file docs/book/code/processes/no-newest.oro -->
+```oro
+use io
+
+fn newest(M, first ∈ M, n ∈ 1..100) (M) receive M {
+    loop i = 0, x = first {
+        i >= n -> x
+        else -> receive { m -> again(i + 1, m) }
+    }
+}
+
+export fn main() () receive Int {
+    io.print_line(newest(String, "", 3))
+}
+```
+
+<!-- gen go docs/book/code/processes/no-newest.oro -->
+```
+oro: docs/book/code/processes/no-newest.oro: main, line 11: newest is given String, whose messages it takes, and is called in main, which takes Int (ADR 0272)
+```
+
 ## 57.5 An answer needs an address
 
 Two processes can talk both ways when each has the other's address. An address is a value, so

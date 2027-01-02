@@ -47,9 +47,8 @@ keeps the delay in a signed word of 32 bits, and a page that asks for a longer o
 browsers, called back at once. Here the same mistake does not compile. With `ms ∈ 0..60000` in
 the header, `nap` is accepted.
 
-`Wake` has a second message that nothing sends, because a variant of one constructor is refused:
-one alone says nothing. A process that only waits needs a message that says nothing, and there
-is a set for that, the one whose single element is `()`:
+`Wake` has a second message that nothing here sends. A process that only waits needs one message,
+and one that says nothing: there is a set for that, whose single element is `()`:
 
 <!-- file docs/book/code/processes/wake.oro -->
 ```oro

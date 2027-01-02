@@ -130,6 +130,7 @@ go	docs/book/code/claims/no-chain.oro	1	oro: gen-chain: t[i] is an indexing, and
 go	docs/book/code/claims/no-combine.oro	1	oro: gen-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow   known: assumed -len(t) + x + y + +1 <= 0, assumed -x <= 0, assumed x + -100 <= 0, assumed -y <= 0, assumed y + -100 <= 0
 go	docs/book/code/claims/no-digits.oro	1	oro: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 
 go	docs/book/code/claims/no-entry.oro	1	oro: gen-walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's rule (j.md §2.8): I holds on entry and
+go	docs/book/code/claims/no-every.oro	1	oro: below, line 4: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20   false at: n = 10
 go	docs/book/code/claims/no-fill.oro	1	oro: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`   known: assumed -v <= 0, as
 go	docs/book/code/claims/no-gap-fact.oro	1	oro: gen-gap: the claim d ∈ 0..100 is not proven: 0 <= b - a does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0   A binder's claim, `b ∈ S = e`, is
 go	docs/book/code/claims/no-idle.oro	1	oro: gen-f: the claim k ∈ 0..5 is not proven: 0 <= n && n <= 5 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the pr
@@ -209,6 +210,7 @@ go	docs/book/code/data/no-guard-cover.oro	1	oro: gen-sign: a case is not proven 
 go	docs/book/code/data/no-missing.oro	1	oro: docs/book/code/data/no-missing.oro: stop: case on light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
 go	docs/book/code/data/no-named.oro	1	oro: divmod: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 00
 go	docs/book/code/data/no-nested-cover.oro	1	oro: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+go	docs/book/code/data/no-single.oro	1	oro: main, line 10: twice's m: an integer literal is Int, but Metres is required here
 go	docs/book/code/data/no-sum-param.oro	1	oro: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
 go	docs/book/code/data/no-switch.oro	1	oro: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
 go	docs/book/code/data/no-tag.oro	1	oro: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
@@ -219,6 +221,7 @@ go	docs/book/code/data/payloads.oro	0
 go	docs/book/code/data/same.oro	0	
 go	docs/book/code/data/shape.oro	0	
 go	docs/book/code/data/shapes.oro	0	
+go	docs/book/code/data/single.oro	0	
 go	docs/book/code/data/sum-param.oro	0	
 go	docs/book/code/data/tag-in-tag.oro	0	
 go	docs/book/code/data/uses-shapes.oro	0	
@@ -611,6 +614,8 @@ go	docs/book/code/order/once.oro	0
 go	docs/book/code/order/prints.oro	0	
 go	docs/book/code/order/say.oro	0	
 go	docs/book/code/order/two-lines.oro	0	
+go	docs/book/code/processes/newest.oro	0	
+go	docs/book/code/processes/no-newest.oro	1	oro: docs/book/code/processes/no-newest.oro: main, line 11: newest is given String, whose messages it takes, and is called in main, which takes Int (ADR 0272)
 go	docs/book/code/processes/room-in-order.oro	0	
 go	docs/book/code/records/box.oro	0	
 go	docs/book/code/records/equal.oro	0	
@@ -688,6 +693,7 @@ go	docs/book/code/state/rotate.oro	0
 go	docs/book/code/state/same-map.oro	0	
 go	docs/book/code/state/sieve.oro	0	
 go	docs/book/code/state/squares.oro	0	
+go	docs/book/code/state/step.oro	0	
 go	docs/book/code/state/sum.oro	0	
 go	docs/book/code/state/tally.oro	0	
 go	docs/book/code/state/twice-cell.oro	0	
@@ -923,6 +929,7 @@ windows	docs/book/code/claims/no-chain.oro	1	oro: gen-chain: its parameter t ∈
 windows	docs/book/code/claims/no-combine.oro	1	oro: gen-combine: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a rang
 windows	docs/book/code/claims/no-digits.oro	1	oro: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 
 windows	docs/book/code/claims/no-entry.oro	1	oro: gen-walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's rule (j.md §2.8): I holds on entry and
+windows	docs/book/code/claims/no-every.oro	1	oro: below, line 4: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20   false at: n = 10
 windows	docs/book/code/claims/no-fill.oro	1	oro: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`   known: assumed -v <= 0, as
 windows	docs/book/code/claims/no-gap-fact.oro	1	oro: gen-gap: the claim d ∈ 0..100 is not proven: 0 <= b - a does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0   A binder's claim, `b ∈ S = e`, is
 windows	docs/book/code/claims/no-idle.oro	1	oro: gen-f: the claim k ∈ 0..5 is not proven: 0 <= n && n <= 5 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the pr
@@ -1002,6 +1009,7 @@ windows	docs/book/code/data/no-guard-cover.oro	1	oro: gen-sign: a case is not pr
 windows	docs/book/code/data/no-missing.oro	1	oro: docs/book/code/data/no-missing.oro: stop: case on light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
 windows	docs/book/code/data/no-named.oro	1	oro: divmod: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 00
 windows	docs/book/code/data/no-nested-cover.oro	1	oro: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+windows	docs/book/code/data/no-single.oro	1	oro: main, line 10: twice's m: an integer literal is Int, but Metres is required here
 windows	docs/book/code/data/no-sum-param.oro	1	oro: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
 windows	docs/book/code/data/no-switch.oro	1	oro: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
 windows	docs/book/code/data/no-tag.oro	1	oro: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
@@ -1012,6 +1020,7 @@ windows	docs/book/code/data/payloads.oro	0
 windows	docs/book/code/data/same.oro	0	
 windows	docs/book/code/data/shape.oro	0	
 windows	docs/book/code/data/shapes.oro	0	
+windows	docs/book/code/data/single.oro	0	
 windows	docs/book/code/data/sum-param.oro	0	
 windows	docs/book/code/data/tag-in-tag.oro	0	
 windows	docs/book/code/data/uses-shapes.oro	0	
@@ -1404,6 +1413,8 @@ windows	docs/book/code/order/once.oro	0
 windows	docs/book/code/order/prints.oro	0	
 windows	docs/book/code/order/say.oro	0	
 windows	docs/book/code/order/two-lines.oro	0	
+windows	docs/book/code/processes/newest.oro	0	
+windows	docs/book/code/processes/no-newest.oro	1	oro: docs/book/code/processes/no-newest.oro: main, line 11: newest is given String, whose messages it takes, and is called in main, which takes Int (ADR 0272)
 windows	docs/book/code/processes/room-in-order.oro	0	
 windows	docs/book/code/records/box.oro	0	
 windows	docs/book/code/records/equal.oro	0	
@@ -1481,6 +1492,7 @@ windows	docs/book/code/state/rotate.oro	0
 windows	docs/book/code/state/same-map.oro	0	
 windows	docs/book/code/state/sieve.oro	0	
 windows	docs/book/code/state/squares.oro	0	
+windows	docs/book/code/state/step.oro	0	
 windows	docs/book/code/state/sum.oro	0	
 windows	docs/book/code/state/tally.oro	0	
 windows	docs/book/code/state/twice-cell.oro	0	

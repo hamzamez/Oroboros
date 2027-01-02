@@ -696,6 +696,29 @@ gets it back, written in place, with no copy. (`uint16`: every element is proven
 so Go stores two bytes each.) Inside a program the handing back goes without saying, as `sort`
 showed; at an export the caller is a host, and the header is what it reads.
 
+A single number may be lent at the edge too. Go has no place of this language to lend, so it gives
+what the place held and is answered what is left in it, before the function's own answer:
+
+<!-- file docs/book/code/state/step.oro -->
+```oro
+export fn step(n ∈ 0..9 inout, by ∈ 1..3) (Bool) {
+    if n + by <= 9 { n := n + by; true } else { n := 0; false }
+}
+```
+
+<!-- gen go docs/book/code/state/step.oro -->
+```go
+func StateStep(v0 int, v1 int) (int, bool) {
+    if ((v0 + v1) <= 9) {
+        return (v0 + v1), true
+    }
+    return 0, false
+}
+```
+
+That is what `inout` means everywhere: a function from what was there to what is left. There is no
+pointer in it, here or on any target.
+
 ## What to remember
 
 - **A buffer is written through one name.** `d = b` is the contents at that moment, and reading

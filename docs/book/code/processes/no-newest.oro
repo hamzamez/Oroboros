@@ -1,0 +1,12 @@
+use io
+
+fn newest(M, first ∈ M, n ∈ 1..100) (M) receive M {
+    loop i = 0, x = first {
+        i >= n -> x
+        else -> receive { m -> again(i + 1, m) }
+    }
+}
+
+export fn main() () receive Int {
+    io.print_line(newest(String, "", 3))
+}

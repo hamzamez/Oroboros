@@ -544,6 +544,35 @@ oro: walk, line 2: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 *
 
 The message has put the starting values in for you: `s` is 0, and 1 is not at most 0.
 
+**An invariant is a statement about the function, not about today's calls of it.** This sum of the
+numbers below `n` is called once, with 3, and there it is true that `s` never passes 20:
+
+<!-- file docs/book/code/claims/no-every.oro -->
+```oro
+use io
+
+fn below(n ∈ 0..10) (Int) {
+    loop i = 0, s = 0 invariant s <= 20 {
+        i >= n -> s
+        else -> again(i + 1, s + i)
+    }
+}
+
+export fn main() {
+    io.print_int(below(3))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-every.oro -->
+```
+oro: below, line 4: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20
+  false at: n = 10
+```
+
+The header allows 10, and there `s` reaches 45. Somebody reading `below` would believe the line, and
+the next call might lean on it. So the compiler tries it at values the header allows, and refuses it
+where it is written.
+
 Finding the invariant is the hard part of proving anything about a loop, and it is a skill.
 The statement must be *weak enough to be true at the start*, *strong enough to give what
 you want at the end*, and *of a shape each step preserves*. Robert Floyd in 1967 and Tony

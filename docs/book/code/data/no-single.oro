@@ -1,0 +1,11 @@
+use io
+
+set Metres = 'metres(0..10000)
+
+fn twice(m ∈ Metres) (Int) {
+    case m { 'metres(n) -> n * 2 }
+}
+
+export fn main() {
+    io.print_int(twice(100))
+}

@@ -193,47 +193,47 @@ func GenMain() {
 			break
 		}
 		v363 := (GenSortSwap(v342, v340, (v340 + ((v341 - v340) >> 1))))
-		v367 := int(v363[v340])
-		var v373 int = v340
-		var v374 int = (v340 + 1)
-		var v375 int = v341
-		v376 := v363
+		v369 := int(v363[v340])
+		var v375 int = v340
+		var v376 int = (v340 + 1)
+		var v377 int = v341
+		v378 := v363
 		for {
-			if (v374 >= v375) {
+			if (v376 >= v377) {
 				break
 			}
-			v389 := int(v376[v374])
-			if (v389 < v367) {
-				v373, v374, v376 = (v373 + 1), (v374 + 1), (GenSortSwap(v376, v373, v374))
+			v391 := int(v378[v376])
+			if (v391 < v369) {
+				v375, v376, v378 = (v375 + 1), (v376 + 1), (GenSortSwap(v378, v375, v376))
 				continue
 			}
-			if (v389 == v367) {
-				v374 = (v374 + 1)
+			if (v391 == v369) {
+				v376 = (v376 + 1)
 				continue
 			}
-			v375, v376 = (v375 - 1), (GenSortSwap(v376, v374, (v375 - 1)))
+			v377, v378 = (v377 - 1), (GenSortSwap(v378, v376, (v377 - 1)))
 			continue
 		}
-		if ((500000 < v373) && (v373 < v341)) {
-			v341, v342 = v373, v376
+		if ((500000 < v375) && (v375 < v341)) {
+			v341, v342 = v375, v378
 			continue
 		}
-		if ((500000 >= v375) && (v375 > v340)) {
-			v340, v342 = v375, v376
+		if ((500000 >= v377) && (v377 > v340)) {
+			v340, v342 = v377, v378
 			continue
 		}
-		v339 = v376
+		v339 = v378
 		break
 	}
 	fmt.Println(("median: " + (GenMoney(int(v339[500000])))))
-	v449 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
-	var v450 int = 0
-	for ; ; v450 = (v450 + 1) {
-		if (v450 >= len(v105)) {
+	v455 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
+	var v456 int = 0
+	for ; ; v456 = (v456 + 1) {
+		if (v456 >= len(v105)) {
 			break
 		}
-		v457 := int(v105[v450])
-		fmt.Println((((((((strconv.Itoa((v450 + 1))) + ". sale ") + (strconv.Itoa(v457))) + ", ") + v449[int(v27[v457])]) + ", ") + (GenMoney(int(v26[v457])))))
+		v463 := int(v105[v456])
+		fmt.Println((((((((strconv.Itoa((v456 + 1))) + ". sale ") + (strconv.Itoa(v463))) + ", ") + v455[int(v27[v463])]) + ", ") + (GenMoney(int(v26[v463])))))
 		continue
 	}
 	return 
@@ -356,9 +356,9 @@ func GenNumPlaces(v0 int, v1 int) string {
 }
 
 func GenSortSwap(v0 []uint32, v1 int, v2 int) []uint32 {
-	v6 := int(v0[v1])
+	v11 := int(v0[v1])
 	v0[v1] = uint32(int(v0[v2]))
-	v0[v2] = uint32(v6)
+	v0[v2] = uint32(v11)
 	return v0
 }
 

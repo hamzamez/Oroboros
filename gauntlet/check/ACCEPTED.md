@@ -20540,3 +20540,103 @@ The initial compile-time baseline, the minimum of two sweeps.
 - compiler output changed — `lib/num/u128.oro go`
 - compiler output changed — `lib/num/u128.oro java`
 - compiler output changed — `lib/num/u128.oro windows`
+
+## 2027-01-02 — on 24da02070, with uncommitted changes
+
+**Reason:** a function lent a table knows its header's set and its length, so more bodies stand once; the book after L238
+
+2900 runs: 1544 emitted, 1356 refused; 33374 of 33376 integer operations bounded, 11277 of 11470 loops proven. compiler pass, differential pass, tooling pass.
+
+91 change(s):
+
+- emitted text changed — `examples/containers/network.oro browser`
+- emitted text changed — `examples/containers/network.oro go`
+- emitted text changed — `examples/containers/network.oro windows`
+- compiler output changed — `examples/containers/network.oro windows`
+- emitted text changed — `examples/containers/sched.oro browser`
+- emitted text changed — `examples/containers/sched.oro go`
+- emitted text changed — `examples/containers/sched.oro windows`
+- emitted text changed — `examples/containers/schedule.oro go`
+- emitted text changed — `examples/containers/schedule.oro windows`
+- compiler output changed — `examples/containers/schedule.oro windows`
+- emitted text changed — `examples/files/copy.oro go`
+- emitted text changed — `examples/files/copy.oro windows`
+- compiler output changed — `examples/files/copy.oro windows`
+- emitted text changed — `examples/graph/freight.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- compiler output changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- compiler output changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro go`
+- compiler output changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/cmp.oro windows`
+- compiler output changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/hexd.oro windows`
+- compiler output changed — `examples/io/hexd.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- compiler output changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- compiler output changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/fleet.oro windows`
+- compiler output changed — `examples/json/fleet.oro windows`
+- emitted text changed — `examples/json/tasks.oro windows`
+- compiler output changed — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/report-win.oro go`
+- emitted text changed — `examples/native/report-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- compiler output changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/net/pages.oro go`
+- emitted text changed — `examples/net/pages.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/num/lights.oro windows`
+- compiler output changed — `examples/num/lights.oro windows`
+- emitted text changed — `examples/page/chart.oro browser`
+- emitted text changed — `examples/page/links.oro browser`
+- emitted text changed — `examples/pe/pe.oro go`
+- compiler output changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/report/sales.oro go`
+- emitted text changed — `examples/report/sales.oro windows`
+- emitted text changed — `examples/text/expenses.oro go`
+- emitted text changed — `examples/text/expenses.oro windows`
+- compiler output changed — `examples/text/expenses.oro windows`
+- emitted text changed — `examples/text/uses.oro go`
+- emitted text changed — `examples/win/asked.oro windows`
+- emitted text changed — `examples/win/chart.oro windows`
+- emitted text changed — `examples/win/fetch.oro windows`
+- compiler output changed — `examples/win/fetch.oro windows`
+- emitted text changed — `examples/win/keeper.oro windows`
+- compiler output changed — `examples/win/keeper.oro windows`
+- emitted text changed — `examples/win/numbered.oro windows`
+- compiler output changed — `examples/win/numbered.oro windows`
+- emitted text changed — `examples/win/recorded.oro windows`
+- compiler output changed — `examples/win/recorded.oro windows`
+- emitted text changed — `examples/win/sealed.oro windows`
+- compiler output changed — `examples/win/sealed.oro windows`
+- emitted text changed — `examples/win/secret.oro windows`
+- compiler output changed — `examples/win/secret.oro windows`
+- emitted text changed — `examples/win/serves.oro windows`
+- compiler output changed — `examples/win/serves.oro windows`
+- emitted text changed — `examples/win/squeeze.oro windows`
+- compiler output changed — `examples/win/squeeze.oro windows`
+- emitted text changed — `examples/win/timed.oro windows`
+- compiler output changed — `examples/win/timed.oro windows`
+- emitted text changed — `examples/win/traced.oro windows`
+- emitted text changed — `examples/win/uncovered.oro windows`
+- compiler output changed — `examples/win/uncovered.oro windows`
+- emitted text changed — `examples/win/vault.oro windows`
+- compiler output changed — `examples/win/vault.oro windows`
+- emitted text changed — `examples/win/voice.oro windows`
+- compiler output changed — `examples/win/voice.oro windows`
+- emitted text changed — `examples/win/vouched.oro windows`
+- compiler output changed — `examples/win/vouched.oro windows`
+- emitted text changed — `examples/win/web.oro windows`
+- compiler output changed — `examples/win/web.oro windows`
+- emitted text changed — `examples/win/words.oro windows`
+- compiler output changed — `examples/win/words.oro windows`

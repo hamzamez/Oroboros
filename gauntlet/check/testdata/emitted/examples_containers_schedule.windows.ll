@@ -55,16 +55,16 @@ define internal nonnull dereferenceable(8) align 8 ptr @"gen_heap_swap#[int 0 43
 entry:
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds i64, ptr %.d1, i64 %v1
-  %v8 = load i64, ptr %.e2
+  %v13 = load i64, ptr %.e2
   %.d3 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e4 = getelementptr inbounds i64, ptr %.d3, i64 %v2
-  %v9 = load i64, ptr %.e4
+  %v14 = load i64, ptr %.e4
   %.d5 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e6 = getelementptr inbounds i64, ptr %.d5, i64 %v1
-  store i64 %v9, ptr %.e6
+  store i64 %v14, ptr %.e6
   %.d7 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e8 = getelementptr inbounds i64, ptr %.d7, i64 %v2
-  store i64 %v8, ptr %.e8
+  store i64 %v13, ptr %.e8
   ret ptr %v0
 }
 
@@ -73,18 +73,18 @@ entry:
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds i16, ptr %.d1, i64 %v1
   %.b3 = load i16, ptr %.e2
-  %v8 = zext i16 %.b3 to i64
+  %v13 = zext i16 %.b3 to i64
   %.d4 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e5 = getelementptr inbounds i16, ptr %.d4, i64 %v2
   %.b6 = load i16, ptr %.e5
-  %v9 = zext i16 %.b6 to i64
+  %v14 = zext i16 %.b6 to i64
   %.d7 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e8 = getelementptr inbounds i16, ptr %.d7, i64 %v1
-  %.z9 = trunc i64 %v9 to i16
+  %.z9 = trunc i64 %v14 to i16
   store i16 %.z9, ptr %.e8
   %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e11 = getelementptr inbounds i16, ptr %.d10, i64 %v2
-  %.z12 = trunc i64 %v8 to i16
+  %.z12 = trunc i64 %v13 to i16
   store i16 %.z12, ptr %.e11
   ret ptr %v0
 }
@@ -836,94 +836,92 @@ entry:
   store ptr %v0, ptr %.s6
   br label %.head1
 .head1:
-  %v8 = load i64, ptr %.s3
-  %v9 = load i64, ptr %.s4
-  %v10 = load i64, ptr %.s5
-  %v11 = load ptr, ptr %.s6
-  %v17 = icmp eq i64 %v10, 0
-  br i1 %v17, label %.then8, label %.else9
+  %v11 = load i64, ptr %.s3
+  %v12 = load i64, ptr %.s4
+  %v13 = load i64, ptr %.s5
+  %v14 = load ptr, ptr %.s6
+  %v20 = icmp eq i64 %v13, 0
+  br i1 %v20, label %.then8, label %.else9
 .then8:
-  %v20 = icmp eq i64 %v9, 0
-  br i1 %v20, label %.then11, label %.else12
+  %v23 = icmp eq i64 %v12, 0
+  br i1 %v23, label %.then11, label %.else12
 .then11:
   store i1 true, ptr %.s14
   br label %.join13
 .else12:
-  %v25 = load i64, ptr %v11
-  %v26 = icmp samesign sge i64 %v8, %v25
-  store i1 %v26, ptr %.s14
+  %v28 = load i64, ptr %v14
+  %v29 = icmp samesign sge i64 %v11, %v28
+  store i1 %v29, ptr %.s14
   br label %.join13
 .join13:
-  %v21 = load i1, ptr %.s14
-  br i1 %v21, label %.then16, label %.else17
+  %v24 = load i1, ptr %.s14
+  br i1 %v24, label %.then16, label %.else17
 .then16:
-  store i64 %v8, ptr %.s18
+  store i64 %v11, ptr %.s18
   store i64 0, ptr %.s19
-  store ptr %v11, ptr %.s20
+  store ptr %v14, ptr %.s20
   br label %.exit2
 .else17:
-  %v29 = load i64, ptr %v11
-  %v30 = sub nsw i64 %v29, %v8
-  %v32 = icmp samesign sgt i64 %v30, 1073741824
-  %v38 = icmp samesign slt i64 %v30, 1
-  %.sel24 = select i1 %v38, i64 0, i64 %v30
+  %v32 = load i64, ptr %v14
+  %v33 = sub nsw i64 %v32, %v11
+  %v35 = icmp samesign sgt i64 %v33, 1073741824
+  %v41 = icmp samesign slt i64 %v33, 1
+  %.sel24 = select i1 %v41, i64 0, i64 %v33
   store i64 %.sel24, ptr %.s25
-  %v39 = load i64, ptr %.s25
-  %.sel26 = select i1 %v32, i64 1073741824, i64 %v39
+  %v42 = load i64, ptr %.s25
+  %.sel26 = select i1 %v35, i64 1073741824, i64 %v42
   store i64 %.sel26, ptr %.s27
-  %v33 = load i64, ptr %.s27
-  %v43 = add nuw nsw i64 %v8, %v33
+  %v36 = load i64, ptr %.s27
+  %v46 = add nuw nsw i64 %v11, %v36
   store i32 0, ptr %.cell29
-  %v44 = getelementptr i8, ptr %.cell29, i64 0
-  %.c30 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.c31 = getelementptr inbounds i8, ptr %.c30, i64 %v8
-  %.c32 = sub i64 %v43, %v8
+  %v47 = getelementptr i8, ptr %.cell29, i64 0
+  %.c30 = getelementptr inbounds i8, ptr %v14, i64 8
+  %.c31 = getelementptr inbounds i8, ptr %.c30, i64 %v11
+  %.c32 = sub i64 %v46, %v11
   %.c33 = trunc i64 %.c32 to i32
-  %.c34 = call i32 @ReadFile(ptr %v1, ptr %.c31, i32 %.c33, ptr %v44, ptr null)
-  %v45 = sext i32 %.c34 to i64
-  %.c35 = load i32, ptr %v44
-  %v46 = zext i32 %.c35 to i64
-  %v48 = icmp eq i64 %v45, 0
-  br i1 %v48, label %.then37, label %.else38
+  %.c34 = call i32 @ReadFile(ptr %v1, ptr %.c31, i32 %.c33, ptr %v47, ptr null)
+  %v48 = sext i32 %.c34 to i64
+  %.c35 = load i32, ptr %v47
+  %v49 = zext i32 %.c35 to i64
+  %v51 = icmp eq i64 %v48, 0
+  br i1 %v51, label %.then37, label %.else38
 .then37:
   %.c40 = call i32 @GetLastError()
-  %v51 = zext i32 %.c40 to i64
-  %v53 = icmp eq i64 %v51, 0
-  %.sel42 = select i1 %v53, i64 31, i64 %v51
+  %v54 = zext i32 %.c40 to i64
+  %v56 = icmp eq i64 %v54, 0
+  %.sel42 = select i1 %v56, i64 31, i64 %v54
   store i64 %.sel42, ptr %.s43
-  %v54 = load i64, ptr %.s43
-  store i64 %v54, ptr %.s44
+  %v57 = load i64, ptr %.s43
+  store i64 %v57, ptr %.s44
   br label %.join39
 .else38:
   store i64 0, ptr %.s44
   br label %.join39
 .join39:
-  %v49 = load i64, ptr %.s44
-  %v60 = icmp samesign sgt i64 %v46, %v33
-  %.sel46 = select i1 %v60, i64 %v33, i64 %v46
+  %v52 = load i64, ptr %.s44
+  %v63 = icmp samesign sgt i64 %v49, %v36
+  %.sel46 = select i1 %v63, i64 %v36, i64 %v49
   store i64 %.sel46, ptr %.s47
-  %v61 = load i64, ptr %.s47
-  %v66 = add nuw nsw i64 %v8, %v61
-  store i64 %v66, ptr %.s3
-  store i64 %v61, ptr %.s4
-  store i64 %v49, ptr %.s5
-  store ptr %v11, ptr %.s6
+  %v64 = load i64, ptr %.s47
+  %v69 = add nuw nsw i64 %v11, %v64
+  store i64 %v69, ptr %.s3
+  store i64 %v64, ptr %.s4
+  store i64 %v52, ptr %.s5
+  store ptr %v14, ptr %.s6
   br label %.head1
 .else9:
-  store i64 %v8, ptr %.s18
-  store i64 %v10, ptr %.s19
-  store ptr %v11, ptr %.s20
+  store i64 %v11, ptr %.s18
+  store i64 %v13, ptr %.s19
+  store ptr %v14, ptr %.s20
   br label %.exit2
 .exit2:
-  %v5 = load i64, ptr %.s18
-  %v6 = load i64, ptr %.s19
-  %v7 = load ptr, ptr %.s20
-  %v68 = getelementptr i8, ptr %v7, i64 0
-  %v69 = call i64 @"lang.table_share~60e0c5a375"(ptr %v68)
-  %.r50 = insertvalue { ptr, i64, i64 } undef, ptr %v7, 0
-  %.r51 = insertvalue { ptr, i64, i64 } %.r50, i64 %v5, 1
-  %.r52 = insertvalue { ptr, i64, i64 } %.r51, i64 %v6, 2
-  ret { ptr, i64, i64 } %.r52
+  %v8 = load i64, ptr %.s18
+  %v9 = load i64, ptr %.s19
+  %v10 = load ptr, ptr %.s20
+  %.r49 = insertvalue { ptr, i64, i64 } undef, ptr %v10, 0
+  %.r50 = insertvalue { ptr, i64, i64 } %.r49, i64 %v8, 1
+  %.r51 = insertvalue { ptr, i64, i64 } %.r50, i64 %v9, 2
+  ret { ptr, i64, i64 } %.r51
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_os_host_repair(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -2463,7 +2461,7 @@ entry:
   %.e271 = getelementptr inbounds i16, ptr %.d270, i64 %v279
   %.z272 = trunc i64 %v299 to i16
   store i16 %.z272, ptr %.e271
-  %v353 = call ptr @"heap.rise~e429af7643"(i64 %v279, ptr %v278, ptr %v111, ptr %v110)
+  %v353 = call ptr @"heap.rise~3de8107193"(i64 %v279, ptr %v278, ptr %v111, ptr %v110)
   %v355 = add nuw nsw i64 %v279, 1
   store ptr %v276, ptr %.s275
   store ptr %v353, ptr %.s276
@@ -2527,7 +2525,7 @@ entry:
   %v377 = load i1, ptr %.s298
   br i1 %v377, label %.then299, label %.else300
 .then299:
-  %.agg301 = call { i64, i64, ptr } @"heap.pop~158c7b6058"(ptr %v280, i64 %v281)
+  %.agg301 = call { i64, i64, ptr } @"heap.pop~d543928711"(ptr %v280, i64 %v281)
   %v387 = extractvalue { i64, i64, ptr } %.agg301, 0
   %v388 = extractvalue { i64, i64, ptr } %.agg301, 1
   %v389 = extractvalue { i64, i64, ptr } %.agg301, 2
@@ -2650,7 +2648,7 @@ entry:
   %.e370 = getelementptr inbounds i16, ptr %.d369, i64 %v279
   %.z371 = trunc i64 %v408 to i16
   store i16 %.z371, ptr %.e370
-  %v462 = call ptr @"heap.rise~e429af7643"(i64 %v279, ptr %v278, ptr %v111, ptr %v110)
+  %v462 = call ptr @"heap.rise~3de8107193"(i64 %v279, ptr %v278, ptr %v111, ptr %v110)
   %v464 = add nuw nsw i64 %v279, 1
   store ptr %v276, ptr %.s374
   store ptr %v462, ptr %.s375
@@ -2692,7 +2690,7 @@ entry:
   %v473 = load i1, ptr %.s383
   br i1 %v473, label %.then384, label %.else385
 .then384:
-  %.agg386 = call { i64, i64, ptr } @"heap.pop~14b69cf126"(ptr %v278, i64 %v279, ptr %v111, ptr %v110)
+  %.agg386 = call { i64, i64, ptr } @"heap.pop~3a98400ede"(ptr %v278, i64 %v279, ptr %v111, ptr %v110)
   %v481 = extractvalue { i64, i64, ptr } %.agg386, 0
   %v482 = extractvalue { i64, i64, ptr } %.agg386, 1
   %v483 = extractvalue { i64, i64, ptr } %.agg386, 2
@@ -2731,7 +2729,7 @@ entry:
   %.d412 = getelementptr inbounds i8, ptr %v280, i64 8
   %.e413 = getelementptr inbounds i64, ptr %.d412, i64 %v281
   store i64 %v503, ptr %.e413
-  %v505 = call ptr @"heap.rise~b0fef037d1"(i64 %v281, ptr %v280)
+  %v505 = call ptr @"heap.rise~d5a5db3a12"(i64 %v281, ptr %v280)
   %v507 = add nuw nsw i64 %v281, 1
   store ptr %v505, ptr %.s416
   store i64 %v507, ptr %.s417
@@ -3432,7 +3430,7 @@ entry:
   ret ptr %v5
 }
 
-define internal { i64, i64, ptr } @"heap.pop~14b69cf126"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { i64, i64, ptr } @"heap.pop~3a98400ede"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s12 = alloca ptr
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
@@ -3445,7 +3443,7 @@ entry:
   %v18 = icmp samesign sgt i64 %v16, 0
   br i1 %v18, label %.then8, label %.else9
 .then8:
-  %v21 = call ptr @"heap.sink~d75b9ae796"(ptr %v9, i64 %v16, ptr %v2, ptr %v3)
+  %v21 = call ptr @"heap.sink~1c242acbaa"(ptr %v9, i64 %v16, ptr %v2, ptr %v3)
   store ptr %v21, ptr %.s12
   br label %.join10
 .else9:
@@ -3459,7 +3457,7 @@ entry:
   ret { i64, i64, ptr } %.r15
 }
 
-define internal { i64, i64, ptr } @"heap.pop~158c7b6058"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 65) %v1) #0 {
+define internal { i64, i64, ptr } @"heap.pop~d543928711"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 65) %v1) #0 {
 entry:
   %.s11 = alloca ptr
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
@@ -3471,7 +3469,7 @@ entry:
   %v16 = icmp samesign sgt i64 %v14, 0
   br i1 %v16, label %.then7, label %.else8
 .then7:
-  %v19 = call ptr @"heap.sink~8649fded49"(ptr %v7, i64 %v14)
+  %v19 = call ptr @"heap.sink~4e43673011"(ptr %v7, i64 %v14)
   store ptr %v19, ptr %.s11
   br label %.join9
 .else8:
@@ -3485,57 +3483,7 @@ entry:
   ret { i64, i64, ptr } %.r14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"heap.rise~b0fef037d1"(i64 range(i64 0, 64) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.s3 = alloca i64
-  %.s4 = alloca ptr
-  %.s16 = alloca i1
-  %.s25 = alloca ptr
-  store i64 %v0, ptr %.s3
-  store ptr %v1, ptr %.s4
-  br label %.head1
-.head1:
-  %v4 = load i64, ptr %.s3
-  %v5 = load ptr, ptr %.s4
-  %v10 = icmp samesign sgt i64 %v4, 0
-  br i1 %v10, label %.then6, label %.else7
-.then6:
-  %.d9 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e10 = getelementptr inbounds i64, ptr %.d9, i64 %v4
-  %v13 = load i64, ptr %.e10
-  %v15 = sub nuw nsw i64 %v4, 1
-  %v17 = udiv i64 %v15, 2
-  %.d13 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e14 = getelementptr inbounds i64, ptr %.d13, i64 %v17
-  %v18 = load i64, ptr %.e14
-  %v20 = icmp samesign slt i64 %v13, %v18
-  store i1 %v20, ptr %.s16
-  br label %.join8
-.else7:
-  store i1 false, ptr %.s16
-  br label %.join8
-.join8:
-  %v11 = load i1, ptr %.s16
-  br i1 %v11, label %.then17, label %.else18
-.then17:
-  %v25 = sub nuw nsw i64 %v4, 1
-  %v27 = udiv i64 %v25, 2
-  %v29 = add nuw nsw i64 %v0, 1
-  %v30 = call ptr @"gen_heap_swap#[int 0 4398046511103999]"(ptr %v5, i64 %v27, i64 %v4, i64 %v29)
-  %v37 = sub nuw nsw i64 %v4, 1
-  %v39 = udiv i64 %v37, 2
-  store i64 %v39, ptr %.s3
-  store ptr %v30, ptr %.s4
-  br label %.head1
-.else18:
-  store ptr %v5, ptr %.s25
-  br label %.exit2
-.exit2:
-  %v3 = load ptr, ptr %.s25
-  ret ptr %v3
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"heap.rise~e429af7643"(i64 range(i64 0, 1000) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"heap.rise~3de8107193"(i64 range(i64 0, 1000) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
@@ -3622,48 +3570,57 @@ entry:
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"heap.sink~8649fded49"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 64) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"heap.rise~d5a5db3a12"(i64 range(i64 0, 64) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
-  %.s19 = alloca ptr
-  store i64 0, ptr %.s3
-  store ptr %v0, ptr %.s4
+  %.s16 = alloca i1
+  %.s25 = alloca ptr
+  store i64 %v0, ptr %.s3
+  store ptr %v1, ptr %.s4
   br label %.head1
 .head1:
   %v4 = load i64, ptr %.s3
   %v5 = load ptr, ptr %.s4
-  %v10 = mul nuw nsw i64 2, %v4
-  %v12 = add nuw nsw i64 %v10, 1
-  %v13 = icmp samesign slt i64 %v12, %v1
-  br i1 %v13, label %.then8, label %.else9
-.then8:
-  %v16 = call i64 @"heap.child~a8176e791e"(i64 %v4, i64 %v1, ptr %v5)
-  %.d11 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e12 = getelementptr inbounds i64, ptr %.d11, i64 %v16
-  %v17 = load i64, ptr %.e12
+  %v10 = icmp samesign sgt i64 %v4, 0
+  br i1 %v10, label %.then6, label %.else7
+.then6:
+  %.d9 = getelementptr inbounds i8, ptr %v5, i64 8
+  %.e10 = getelementptr inbounds i64, ptr %.d9, i64 %v4
+  %v13 = load i64, ptr %.e10
+  %v15 = sub nuw nsw i64 %v4, 1
+  %v17 = udiv i64 %v15, 2
   %.d13 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e14 = getelementptr inbounds i64, ptr %.d13, i64 %v4
+  %.e14 = getelementptr inbounds i64, ptr %.d13, i64 %v17
   %v18 = load i64, ptr %.e14
-  %v20 = icmp samesign slt i64 %v17, %v18
-  br i1 %v20, label %.then16, label %.else17
-.then16:
-  %v21 = call ptr @"gen_heap_swap#[int 0 4398046511103999]"(ptr %v5, i64 %v4, i64 %v16, i64 %v1)
-  store i64 %v16, ptr %.s3
-  store ptr %v21, ptr %.s4
+  %v20 = icmp samesign slt i64 %v13, %v18
+  store i1 %v20, ptr %.s16
+  br label %.join8
+.else7:
+  store i1 false, ptr %.s16
+  br label %.join8
+.join8:
+  %v11 = load i1, ptr %.s16
+  br i1 %v11, label %.then17, label %.else18
+.then17:
+  %v25 = sub nuw nsw i64 %v4, 1
+  %v27 = udiv i64 %v25, 2
+  %v29 = add nuw nsw i64 %v0, 1
+  %v30 = call ptr @"gen_heap_swap#[int 0 4398046511103999]"(ptr %v5, i64 %v27, i64 %v4, i64 %v29)
+  %v37 = sub nuw nsw i64 %v4, 1
+  %v39 = udiv i64 %v37, 2
+  store i64 %v39, ptr %.s3
+  store ptr %v30, ptr %.s4
   br label %.head1
-.else17:
-  store ptr %v5, ptr %.s19
-  br label %.exit2
-.else9:
-  store ptr %v5, ptr %.s19
+.else18:
+  store ptr %v5, ptr %.s25
   br label %.exit2
 .exit2:
-  %v3 = load ptr, ptr %.s19
+  %v3 = load ptr, ptr %.s25
   ret ptr %v3
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"heap.sink~d75b9ae796"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"heap.sink~1c242acbaa"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
@@ -3739,6 +3696,47 @@ entry:
 .exit2:
   %v5 = load ptr, ptr %.s44
   ret ptr %v5
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @"heap.sink~4e43673011"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 64) %v1) #0 {
+entry:
+  %.s3 = alloca i64
+  %.s4 = alloca ptr
+  %.s19 = alloca ptr
+  store i64 0, ptr %.s3
+  store ptr %v0, ptr %.s4
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load ptr, ptr %.s4
+  %v10 = mul nuw nsw i64 2, %v4
+  %v12 = add nuw nsw i64 %v10, 1
+  %v13 = icmp samesign slt i64 %v12, %v1
+  br i1 %v13, label %.then8, label %.else9
+.then8:
+  %v16 = call i64 @"heap.child~a8176e791e"(i64 %v4, i64 %v1, ptr %v5)
+  %.d11 = getelementptr inbounds i8, ptr %v5, i64 8
+  %.e12 = getelementptr inbounds i64, ptr %.d11, i64 %v16
+  %v17 = load i64, ptr %.e12
+  %.d13 = getelementptr inbounds i8, ptr %v5, i64 8
+  %.e14 = getelementptr inbounds i64, ptr %.d13, i64 %v4
+  %v18 = load i64, ptr %.e14
+  %v20 = icmp samesign slt i64 %v17, %v18
+  br i1 %v20, label %.then16, label %.else17
+.then16:
+  %v21 = call ptr @"gen_heap_swap#[int 0 4398046511103999]"(ptr %v5, i64 %v4, i64 %v16, i64 %v1)
+  store i64 %v16, ptr %.s3
+  store ptr %v21, ptr %.s4
+  br label %.head1
+.else17:
+  store ptr %v5, ptr %.s19
+  br label %.exit2
+.else9:
+  store ptr %v5, ptr %.s19
+  br label %.exit2
+.exit2:
+  %v3 = load ptr, ptr %.s19
+  ret ptr %v3
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

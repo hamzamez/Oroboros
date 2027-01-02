@@ -1078,48 +1078,48 @@ func GenNextCsvNoTextAt2(v0 []byte) int {
 }
 
 func GenNextCsvPlain2(v0 []byte, v1 []byte, v2 int, v3 int, v4 int) ([]byte, int, int) {
-	v14 := len(v1)
-	var v18 int = v3
-	var v19 int = v4
-	v20 := v0
-	for ; ; v18, v19 = (v18 + 1), (v19 + 1) {
-		if (v18 >= v14) {
-			break
-		}
-		if ((int(v1[v18]) == v2) || ((int(v1[v18]) == 10) || ((int(v1[v18]) == 13) || (int(v1[v18]) == 34)))) {
-			break
-		}
-		v20[v19] = byte(int(v1[v18]))
-		continue
-	}
-	return v20, v18, v19
-}
-
-func GenNextCsvQuoted2(v0 []byte, v1 []byte, v2 int, v3 int) ([]byte, int, int) {
-	v15 := len(v1)
-	var v21 int = (v2 + 1)
-	var v22 int = v3
+	v17 := len(v1)
+	var v21 int = v3
+	var v22 int = v4
 	v23 := v0
-	var v18 int
-	for ; ; v22 = (v22 + 1) {
-		if (v21 >= v15) {
-			v18 = v2
+	for ; ; v21, v22 = (v21 + 1), (v22 + 1) {
+		if (v21 >= v17) {
 			break
 		}
-		if (int(v1[v21]) == 34) {
-			if ((v21 < (v15 - 1)) && (int(v1[(v21 + 1)]) == 34)) {
-				v23[v22] = byte(34)
-				v21 = (v21 + 2)
-				continue
-			}
-			v18 = (v21 + 1)
+		if ((int(v1[v21]) == v2) || ((int(v1[v21]) == 10) || ((int(v1[v21]) == 13) || (int(v1[v21]) == 34)))) {
 			break
 		}
 		v23[v22] = byte(int(v1[v21]))
-		v21 = (v21 + 1)
 		continue
 	}
-	return v23, v18, v22
+	return v23, v21, v22
+}
+
+func GenNextCsvQuoted2(v0 []byte, v1 []byte, v2 int, v3 int) ([]byte, int, int) {
+	v18 := len(v1)
+	var v24 int = (v2 + 1)
+	var v25 int = v3
+	v26 := v0
+	var v21 int
+	for ; ; v25 = (v25 + 1) {
+		if (v24 >= v18) {
+			v21 = v2
+			break
+		}
+		if (int(v1[v24]) == 34) {
+			if ((v24 < (v18 - 1)) && (int(v1[(v24 + 1)]) == 34)) {
+				v26[v25] = byte(34)
+				v24 = (v24 + 2)
+				continue
+			}
+			v21 = (v24 + 1)
+			break
+		}
+		v26[v25] = byte(int(v1[v24]))
+		v24 = (v24 + 1)
+		continue
+	}
+	return v26, v21, v25
 }
 
 func GenNextCsvRowBy(v0 []string, v1 int) string {

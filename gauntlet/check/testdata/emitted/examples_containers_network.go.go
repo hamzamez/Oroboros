@@ -126,75 +126,80 @@ func GenMain() {
 		v79, v80, v81 = v198, v100, v80
 		continue
 	}
-	v209 := make([]uint16, 300)
-	var v212 int = 0
-	v213 := v209
-	for ; ; v212 = (v212 + 1) {
-		if (v212 >= 300) {
+	v210 := make([]uint16, 300)
+	var v213 int = 0
+	v214 := v210
+	for ; ; v213 = (v213 + 1) {
+		if (v213 >= 300) {
 			break
 		}
-		v213[v212] = uint16(v212)
+		v214[v213] = uint16(v213)
 		continue
 	}
-	var v226 int = 0
 	var v227 int = 0
 	var v228 int = 0
-	v229 := v213
-	for ; ; v226 = (v226 + 1) {
-		if (v226 >= 3000) {
+	var v229 int = 0
+	v230 := v214
+	for ; ; v227 = (v227 + 1) {
+		if (v227 >= 3000) {
 			break
 		}
-		v236 := int(v80[v226])
-		v238 := int(v14[v236])
-		var v241 int = int(v13[v236])
-		v242 := v229
-		var v239 int
-		for {
-			v246 := int(v242[v241])
-			v247 := int(v242[v246])
-			if (v247 < v246) {
-				v242[v241] = uint16(v247)
-				v241 = v247
-				continue
-			}
-			v239 = v246
-			break
-		}
-		var v256 int = v238
-		v257 := v242
-		var v254 int
-		for {
-			v261 := int(v257[v256])
-			v262 := int(v257[v261])
-			if (v262 < v261) {
-				v257[v256] = uint16(v262)
-				v256 = v262
-				continue
-			}
-			v254 = v261
-			break
-		}
-		var v270 bool
-		var v271 []uint16
-		if (v239 < v254) {
-			v257[v254] = uint16(v239)
-			v270, v271 = true, v257
-		} else {
-			if (v254 < v239) {
-				v257[v239] = uint16(v254)
-				v270, v271 = true, v257
-			} else {
-				v270, v271 = false, v257
-			}
-		}
-		if v270 {
-			v227, v228, v229 = (v227 + 1), (v228 + int(v15[v236])), v271
+		v237 := int(v80[v227])
+		v240, v241 := GenNextUnionJoin(v230, int(v13[v237]), int(v14[v237]))
+		if v241 {
+			v228, v229, v230 = (v228 + 1), (v229 + int(v15[v237])), v240
 			continue
 		}
-		v229 = v271
+		v230 = v240
 		continue
 	}
-	fmt.Println(((((((((strconv.Itoa(v227)) + " of ") + "3000") + " roads, ") + (strconv.Itoa(v228))) + " long, leave ") + (strconv.Itoa((300 - v227)))) + " piece(s)"))
+	fmt.Println(((((((((strconv.Itoa(v228)) + " of ") + "3000") + " roads, ") + (strconv.Itoa(v229))) + " long, leave ") + (strconv.Itoa((300 - v228)))) + " piece(s)"))
 	return 
+}
+
+func GenNextUnionFind(v0 []uint16, v1 int) ([]uint16, int) {
+	var v11 int = v1
+	v12 := v0
+	var v9 int
+	for {
+		v16 := int(v12[v11])
+		v17 := int(v12[v16])
+		if (v17 < v16) {
+			v11, v12 = v17, (GenNextUnionHalve(v12, v11, v17))
+			continue
+		}
+		v9 = v16
+		break
+	}
+	return v12, v9
+}
+
+func GenNextUnionHalve(v0 []uint16, v1 int, v2 int) []uint16 {
+	v0[v1] = uint16(v2)
+	return v0
+}
+
+func GenNextUnionJoin(v0 []uint16, v1 int, v2 int) ([]uint16, bool) {
+	v12, v13h := GenNextUnionFind(v0, v1)
+	v13 := int(v13h)
+	v19, v20h := GenNextUnionFind(v12, v2)
+	v20 := int(v20h)
+	v26, v27 := GenNextUnionTie(v19, v13, v20)
+	return v26, v27
+}
+
+func GenNextUnionLink(v0 []uint16, v1 int, v2 int) []uint16 {
+	v0[v1] = uint16(v2)
+	return v0
+}
+
+func GenNextUnionTie(v0 []uint16, v1 int, v2 int) ([]uint16, bool) {
+	if (v1 < v2) {
+		return (GenNextUnionLink(v0, v2, v1)), true
+	}
+	if (v2 < v1) {
+		return (GenNextUnionLink(v0, v1, v2)), true
+	}
+	return v0, false
 }
 

@@ -639,7 +639,7 @@ entry:
   %v67 = getelementptr i8, ptr %v29, i64 0
   %v68 = load i64, ptr %v29
   %v70 = call i1 @term.lang.release(ptr %v67, i64 %v68, i64 8)
-  %v72 = call ptr @"sort.least~3d2d01d87e"(ptr %v1)
+  %v72 = call ptr @"sort.least~d891ff2b05"(ptr %v1)
   %.d57 = getelementptr inbounds i8, ptr %v72, i64 8
   %.e58 = getelementptr inbounds i32, ptr %.d57, i64 500000
   %.b59 = load i32, ptr %.e58
@@ -1034,18 +1034,18 @@ entry:
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds i32, ptr %.d1, i64 %v1
   %.b3 = load i32, ptr %.e2
-  %v6 = zext i32 %.b3 to i64
+  %v11 = zext i32 %.b3 to i64
   %.d4 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e5 = getelementptr inbounds i32, ptr %.d4, i64 %v2
   %.b6 = load i32, ptr %.e5
-  %v7 = zext i32 %.b6 to i64
+  %v12 = zext i32 %.b6 to i64
   %.d7 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e8 = getelementptr inbounds i32, ptr %.d7, i64 %v1
-  %.z9 = trunc i64 %v7 to i32
+  %.z9 = trunc i64 %v12 to i32
   store i32 %.z9, ptr %.e8
   %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e11 = getelementptr inbounds i32, ptr %.d10, i64 %v2
-  %.z12 = trunc i64 %v6 to i32
+  %.z12 = trunc i64 %v11 to i32
   store i32 %.z12, ptr %.e11
   ret ptr %v0
 }
@@ -3659,7 +3659,7 @@ entry:
   ret { ptr, ptr } %.r47
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.least~3d2d01d87e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.least~d891ff2b05"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

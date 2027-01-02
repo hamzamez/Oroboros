@@ -102,80 +102,81 @@ export function genMain() {
 		v80 = v100;
 		continue;
 	}
-	const v209 = new Uint16Array(300);
-	let v212 = 0;
-	let v213 = v209;
-	for (;; v212 = (v212 + 1)) {
-		if ((v212 >= 300)) {
+	const v210 = new Uint16Array(300);
+	let v213 = 0;
+	let v214 = v210;
+	for (;; v213 = (v213 + 1)) {
+		if ((v213 >= 300)) {
 			break;
 		}
-		v213[v212] = v212;
+		v214[v213] = v213;
 		continue;
 	}
-	let v226 = 0;
 	let v227 = 0;
 	let v228 = 0;
-	let v229 = v213;
-	for (;; v226 = (v226 + 1)) {
-		if ((v226 >= 3000)) {
+	let v229 = 0;
+	let v230 = v214;
+	for (;; v227 = (v227 + 1)) {
+		if ((v227 >= 3000)) {
 			break;
 		}
-		const v236 = v80[v226];
-		const v238 = v14[v236];
-		let v241 = v13[v236];
-		let v242 = v229;
-		let v239;
-		for (;;) {
-			const v246 = v242[v241];
-			const v247 = v242[v246];
-			if ((v247 < v246)) {
-				v242[v241] = v247;
-				v241 = v247;
-				continue;
-			}
-			v239 = v246;
-			break;
-		}
-		let v256 = v238;
-		let v257 = v242;
-		let v254;
-		for (;;) {
-			const v261 = v257[v256];
-			const v262 = v257[v261];
-			if ((v262 < v261)) {
-				v257[v256] = v262;
-				v256 = v262;
-				continue;
-			}
-			v254 = v261;
-			break;
-		}
-		let v270;
-		let v271;
-		if ((v239 < v254)) {
-			v257[v254] = v239;
-			v270 = true;
-			v271 = v257;
-		} else {
-			if ((v254 < v239)) {
-				v257[v239] = v254;
-				v270 = true;
-				v271 = v257;
-			} else {
-				v270 = false;
-				v271 = v257;
-			}
-		}
-		if (v270) {
-			v227 = (v227 + 1);
-			v228 = (v228 + v15[v236]);
-			v229 = v271;
+		const v237 = v80[v227];
+		const {f0: v240, f1: v241} = genNextUnionJoin(v230, v13[v237], v14[v237]);
+		if (v241) {
+			v228 = (v228 + 1);
+			v229 = (v229 + v15[v237]);
+			v230 = v240;
 			continue;
 		}
-		v229 = v271;
+		v230 = v240;
 		continue;
 	}
-	console.log(((((((((String(v227)) + " of ") + "3000") + " roads, ") + (String(v228))) + " long, leave ") + (String((300 - v227)))) + " piece(s)"));
+	console.log(((((((((String(v228)) + " of ") + "3000") + " roads, ") + (String(v229))) + " long, leave ") + (String((300 - v228)))) + " piece(s)"));
 	return;
+}
+
+export function genNextUnionFind(v0, v1) {
+	let v11 = v1;
+	let v12 = v0;
+	let v9;
+	for (;;) {
+		const v16 = v12[v11];
+		const v17 = v12[v16];
+		if ((v17 < v16)) {
+			v12 = (genNextUnionHalve(v12, v11, v17));
+			v11 = v17;
+			continue;
+		}
+		v9 = v16;
+		break;
+	}
+	return {f0: v12, f1: v9};
+}
+
+export function genNextUnionHalve(v0, v1, v2) {
+	v0[v1] = v2;
+	return v0;
+}
+
+export function genNextUnionJoin(v0, v1, v2) {
+	const {f0: v12, f1: v13} = genNextUnionFind(v0, v1);
+	const {f0: v19, f1: v20} = genNextUnionFind(v12, v2);
+	const {f0: v26, f1: v27} = genNextUnionTie(v19, v13, v20);
+	return {f0: v26, f1: v27};
+}
+
+export function genNextUnionLink(v0, v1, v2) {
+	v0[v1] = v2;
+	return v0;
+}
+
+export function genNextUnionTie(v0, v1, v2) {
+	if ((v1 < v2)) {
+		return {f0: (genNextUnionLink(v0, v2, v1)), f1: true};
+	}
+	if ((v2 < v1)) {
+		return {f0: (genNextUnionLink(v0, v1, v2)), f1: true};
+	}
+	return {f0: v0, f1: false};
 }
 

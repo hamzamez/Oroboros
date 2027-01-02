@@ -20167,3 +20167,18 @@ The initial compile-time baseline, the minimum of two sweeps.
 - emitted text changed — `gauntlet/differential/cases/packet.oro windows`
 - emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+
+## 2027-01-02 — on 99d64c407, with uncommitted changes
+
+**Reason:** The book is 83 chapters in five parts, named and not numbered, its programs with it; the chat room waits for every member before it answers
+
+2900 runs: 1544 emitted, 1356 refused; 33456 of 33458 integer operations bounded, 11239 of 11432 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- emitted text changed — `examples/processes/room.oro browser`
+- compiler output changed — `examples/processes/room.oro browser`
+- emitted text changed — `examples/processes/room.oro go`
+- compiler output changed — `examples/processes/room.oro go`
+- emitted text changed — `examples/processes/room.oro windows`
+- compiler output changed — `examples/processes/room.oro windows`

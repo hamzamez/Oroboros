@@ -320,7 +320,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // 10087: examples/big/stein.oro brings 42 on windows, where its numbers said to be above 0 have their halving written out in `odd` and `gcd`: a digit read of a number of any size (ends-2027-01-01).
 // 10111: DirectX's three programs bring 72 on windows and os/without.oro 1 on Go, mostly a host's answer said to be of its C type where the call's own set is not in the text; the rest lost 49 to
 // lengths known after loops (storedlen-2027-01-01).
-const mostOwed = 10111
+// 10184: examples/processes/room.oro waits at three places where it waited at two, so that both screens are heard before either is printed: 73 more on its three targets, the counters of a queue and the lengths a text grown in
+// place writes, as those before (the book's reorganization, 2027-01-02).
+const mostOwed = 10184
 
 func countEmittedN(outs []outcome) int {
 	n := 0

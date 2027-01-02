@@ -1,4 +1,4 @@
-// docs/book/24-targets.md §24.6: a function the browser keeps.
+// docs/book/targets.md, "A function the host calls": a function the browser keeps.
 use browser
 use browser/document
 use browser/Node

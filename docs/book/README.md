@@ -19,47 +19,139 @@ step: its examples written, run and checked, and its "what is not here" made tru
 chapter teaches it yet, one is written or split, and the chapters renumbered. `cmd/check`'s book step
 runs every chapter, so a chapter that no longer says what the compiler gives fails the check.
 
+**A chapter's file is its name, and its number is written by a tool** (2027-01-01). A chapter's
+number is its place in [site/contents.json](site/contents.json), counting from 0. The
+number stands in three places only: the chapter's title, its numbered sections, and the text of a
+link to it, `[chapter 13](loop.md)` or `[§13.8](loop.md#does-it-stop)`. A reference is always such a
+link: where it points is the reference, and its text is written from the order. So to move a
+chapter, move its name in `contents.json`; to move a section, move its text; then, in `site/`,
+
+```
+node renumber.mjs          write every number again
+node renumber.mjs --link   and first turn a bare "chapter 13" or "§13.8" into a link
+node renumber.mjs --check  change nothing; fail on a wrong number, a link to nothing, a reference that is no link
+```
+
+A section's address is its title without its number (`#does-it-stop`), so it survives the move.
+The site is built from the same file ([site/build.mjs](site/build.mjs)), and a chapter's address of
+before 2027-01-01, `13-loop`, still answers and sends its reader on. The findings below are a log,
+written against the numbers of their day, and the tool leaves them alone.
+
+**The reorganization** (hamza, 2027-01-01; the outline is `exchange/book-outline-2027-01-01.md`). The book
+is 82 short chapters in six parts: writing programs, under the program, proving, many at once, larger
+designs, hosts and targets. It was done on the branch `book-part1`. Part 1 teaches with programs that run and print, each
+chapter ending with exercises whose answers the checker runs; four of its chapters were written new
+(Functions and names, Doing things in order, Choice, Modules) and the rest divided from the old chapters.
+Parts 2 to 5 were made by dividing the old chapters, with no text rewritten but openings, "Next:" lines and
+the stories that Part 1 now tells. The tour is eleven programs taken from the chapters. Processes have a part of their own (hamza, 2027-01-01), which ends with two
+whole programs read closely. **Finished on 2027-01-01**: the seven stages left "From a file to a program" for the chapter on staging,
+with a list of them kept; the two reference pages say under each heading which chapters it serves; a
+third, [edges.md](edges.md), holds what tuples, variants, records and maps do not do, with the refusals.
+Part 1 is about 68,000 words of prose, under the outline's 94,000, so nothing more was cut from it. In
+Part 2 some chapters show by staging what Part 1 shows by running: that is what the part is for.
+
+**The example files under `code/` are listed in `gauntlet/check/book-outcomes.txt`**, which the repository's
+check compiles and holds to its outcomes. So an example file that a chapter no longer quotes is not
+deleted here: it is left, and named to the compiler's session, whose list it is.
+
+**A chapter no longer ends with what is not built** (2027-01-01). Each chapter's "What other languages
+do", "Not built yet, and the decisions" and "What is not here" are its part of the reference's two
+pages, under the chapter's name: [languages.md](languages.md) and [not-built.md](not-built.md). So a
+change to the language that makes a "not built" untrue is mended there. The two sections that hold
+examples stay in their chapters for now, "What is not here" of Tuples and variants and of Maps.
+
 | | chapter | the one idea |
 |---|---|---|
-| 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository |
-| 1 | [A tour](01-tour.md) | the map |
-| | **I. How a program is run before its inputs exist** | |
-| 2 | [`fn`](02-fn.md) | applying a function; staging is compilation |
-| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation |
-| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it |
-| 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch |
-| 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
-| | **II. What a program computes with** | |
-| 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
-| 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it, which formats are sets and which are refused |
-| 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
-| 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
-| 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
-| | **III. Repetition and storage** | |
-| 13 | [`loop`](13-loop.md) | the one iteration; termination; a text that grows in a loop, written in place |
-| 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
-| 15 | [State](15-state.md) | `var`, buffers, `inout`; why a table never changes under you |
-| 16 | [Maps](16-maps.md) | a table with keys you choose, integers or text; a capacity is a promise; `remove(m, k)`, a function that is lent the map |
-| 17 | [Failures](17-failures.md) | `Result`, `try`, `expect`, `relevant` |
-| | **IV. Claims and proofs** | |
-| 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
-| 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
-| 20 | [Induction](20-induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
-| | **V. Sets, languages and machines** | |
-| 21 | [A function for every set](21-every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
-| 22 | [Notations](22-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 23 | [State machines](23-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
-| | **VI. Hosts** | |
-| 24 | [Targets](24-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 25 | [A target of your own](25-printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
-| 26 | [Memory](26-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 27 | [Calling C](27-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
-| | **VII. Many at once** | |
-| 28 | [Processes](28-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
-| | **VIII. Whole programs** | |
-| 29 | [A ledger](29-whole.md) | one real program read line by line |
-| 30 | [Counting words](30-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 0 | [From a file to a program](compiling.md) | the tools, the five commands, the seven stages as a list, the targets, working outside the repository |
+| 1 | [A tour](tour.md) | the map |
+| | **1. Writing programs** | |
+| 2 | [Functions and names](functions.md) | a function, a call, a block, a definition; a file's definitions are a set; no function calls itself |
+| 3 | [Doing things in order](order.md) | an effect; a statement; once, where it is written, left to right, on every target |
+| 4 | [Choice](choice.md) | `Bool`, `if`, `&&` and `||` whose right side waits, `==`, `case` with its `else`; an `if` with no `else` is a statement |
+| 5 | [Integers](integers.md) | ℤ; `/`, `%` and `mod`; a range is a set; the machine's word, and a claim of it proven or refused |
+| 6 | [Proven, or refused](refusals.md) | a condition is a fact; division needs a divisor that is not 0; how to read a refusal; a header carries claims; three ways to clear a refusal |
+| 7 | [Numbers with a point](numbers.md) | exact fractions; `÷`; `round`, the one place precision is lost, and where it stands; a double in one page |
+| 8 | [Text](text.md) | a string is a sequence of characters; `string_of`, `++`; why there is no length and no index; `==` |
+| 9 | [`loop`](loop.md) | the one iteration: variables, arms, `again`; several ways out; a text that grows in a loop; loops inside loops |
+| 10 | [A loop you can trust](loop-trust.md) | where `again` may stand; a loop's arithmetic proven to fit; whether it stops, counted and shown |
+| 11 | [Tuples and variants](data.md) | "and" and "or" of data; `case`, which answers for every case; a tag that carries a value |
+| 12 | [Something or nothing, and patterns](option.md) | `Option`; a pattern is a set; a loop that answers a pair or an `Option`; products and sums |
+| 13 | [Records](records.md) | a record is a function on its labels; `with`; the zero |
+| 14 | [Tables](tables.md) | a table is a function on `0..len-1`; a position is proven; walking one; a rule; a segment |
+| 15 | [Working with tables](table-work.md) | functions over tables, and one for tables of any kind; bytes are a table |
+| 16 | [Searching a table](search.md) | thirty steps to search a billion: binary search, and what is proven of it |
+| 17 | [Tables of records, and grids](rows.md) | rows, lists and grids held as positions, with no pointer |
+| 18 | [A cell](state.md) | `var`, and what a cell really is: a name for each state; a function over a cell; a loop with no variable |
+| 19 | [Buffers](buffers.md) | a table written one position at a time; freezing; the sieve; a buffer and a count |
+| 20 | [Lending a buffer](lending.md) | one name that writes; `inout` |
+| 21 | [Maps](maps.md) | a table with keys you choose, integers or text; a capacity is a promise; a lookup that may miss |
+| 22 | [A map as a value, and taking a key out](map-values.md) | a map handed on; `remove(m, k)`; a loop on what may be missing |
+| 23 | [Failures](failures.md) | a failure is a value; `try`; failure in a loop |
+| 24 | [Results that must be used, and giving up](results.md) | `relevant`; `expect`; the world can say no; failures of your own |
+| 25 | [Modules](modules.md) | a file is a module; `use`, and a name that says where it came from; `pub`; the file you run and the files it uses |
+| 26 | [A whole program](whole.md) | one real program read line by line |
+| 27 | [A second program: counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| | **2. Under the program** | |
+| 28 | [Staging](staging.md) | the seven stages, each with a program it stops; a function is a value, β, δ, what is computed and what waits, what reaches the host |
+| 29 | [Names and their scope](scope.md) | parameters; bound and free; shadowing; a name means what it meant where it was written; a block is a function applied |
+| 30 | [Functions as values](function-values.md) | functions as arguments and results; how often an argument is worked out; Ω; a λ's header; a function with an effect in it |
+| 31 | [Everything from nothing](church.md) | booleans, numbers and pairs made of functions alone |
+| 32 | [Definitions](def.md) | a file's definitions are a set; which meaning a name has; the target's own beats a definition; no definition mentions itself |
+| 33 | [Modules, staged](modules-staged.md) | where a name lives; the target can supply it |
+| 34 | [What the compiler may move: effects](effects.md) | what the compiler may not drop, copy or move; one word, `pure`, in the target's file |
+| 35 | [A choice made while compiling](choice-staged.md) | `if` is not a function; a choice moves to where it is needed; a choice made while compiling; staging in a loop |
+| 36 | [The machine's word](word.md) | intervals; what a test says of how a number is held; above the word; which word each target has |
+| 37 | [The other half of the word](unsigned.md) | the unsigned word, the double word and ℤ; the midpoint bug that cannot be written |
+| 38 | [Bits](bits.md) | the bits are the integer's: `&`, `|`, `⊕`, shifts, masks, sets of small numbers, packed fields |
+| 39 | [Wrapping, on purpose](wrap.md) | wrapping is `mod 2ⁿ`, written where it is meant; what the machine may do early; the same past the word |
+| 40 | [Doubles](doubles.md) | how a machine holds an exact number; a double is m × 2ᵉ; the processor's arithmetic as a rounding after every operation; what doubles may not do |
+| 41 | [A double's text, and C's float](double-text.md) | the shortest decimal that rounds back; `num.F32`, a set inside `F64` |
+| 42 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
+| 43 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
+| | **3. Proving** | |
+| 44 | [Claims](claims.md) | three ways of knowing; what gets proven; the first method, intervals |
+| 45 | [Facts, and where they come from](facts.md) | the second method, facts, and how they combine; where facts come from; an invariant you state; a claim on a binding |
+| 46 | [`ensure`, `∀` and `assert`](proofs.md) | `ensure`, `∀` and `∃`, `assert`; the set of what a function gives back; claims about a function |
+| 47 | [Does it stop?](stops.md) | what the compiler asks of a loop whose measure it does not see, and how an invariant or an `assert` answers |
+| 48 | [Claims about tables](table-claims.md) | a `∀` over a table's positions; the search, proven; a table a function fills, and what it leaves alone |
+| 49 | [Sets of functions](function-sets.md) | a set of functions by its arrow; a record of functions with its laws; a law said once |
+| 50 | [The edge of the method](edge.md) | what the methods cannot prove; sound and not complete; what a proof costs |
+| 51 | [A type is a set](type-set.md) | a type is a set; `∪`, `∩` and `∖` on sets; a set given to a call |
+| 52 | [Theorems with names](induction.md) | a theorem is a function that answers `()`; a function that calls itself is the logic's; saying what a thing is |
+| 53 | [The sum of a table](sums.md) | a loop and its meaning; a fact about every sum; any operation, once; a power, quickly |
+| 54 | [A sort and a sieve, proven](sorted.md) | what a sort promises; a sort that never compares; the sieve, with nothing to trust; what a proof may not do |
+| 55 | [State machines](machines.md) | a state and a step; the states are a set; a claim every step keeps; true and still not kept; not stuck |
+| 56 | [Every run at once](runs.md) | every run at once; one machine for another; every state searched, while compiling; it gets there |
+| | **4. Many at once** | |
+| 57 | [Processes](processes.md) | a function running on its own; `start`, `send`, `receive`; a death that touches no one else; a supervisor |
+| 58 | [Time](time.md) | a message for later; to wait is to send yourself a message; what time it is; a message from outside |
+| 59 | [What is proven of processes](process-proofs.md) | what is proven of a process; one meaning, many runs |
+| 60 | [Two programs of processes](process-programs.md) | one process for each prime; a chat room read a function at a time, and run in thirty orders |
+| | **5. Larger designs** | |
+| 61 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; the text of any value |
+| 62 | [Other functions for every set](every-set-more.md) | other functions for every set; a claim owed by each; what it costs, and what a set cannot say |
+| 63 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; a notation of your own; a text that is wrong |
+| 64 | [Grammars](grammars.md) | a grammar is a notation that makes notations; JSON in nine lines; a block that holds the program's names |
+| | **6. Hosts and targets** | |
+| 65 | [Targets](targets.md) | what `io.print_line` is; the anatomy of a declaration; writing one; one name on several hosts |
+| 66 | [A declaration is believed](declarations.md) | a declaration is believed, and what that has cost; `pure`; the four targets |
+| 67 | [A function the host calls](callbacks.md) | a function of the program's that a host calls during one call |
+| 68 | [Functions the host keeps, and objects](kept.md) | a function the host keeps; an object the host calls, a record of functions; Go's goroutines and channels |
+| 69 | [What else a target says](target-says.md) | a value whose type the host reads; a double that may be no number; a host that throws; options as a record |
+| 70 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; the IR's text as words; one line of C for one value |
+| 71 | [The printer, finished](printer-more.md) | what is open; a loop; the target's own names; running it; a printer is believed |
+| 72 | [Memory](memory.md) | a value that changed; nothing changes under a name; the cheapest memory is none; lending two parts of one buffer |
+| 73 | [Memory a host gives you](host-memory.md) | a host's answer is a window; what a host does with what you give it; an answer that holds what it was given |
+| 74 | [Reading `↦`](points-to.md) | reading `↦` on a declaration and on your own function; when memory is given back; the three questions |
+| 75 | [Calling C](c.md) | a C function by its prototype; a string for C; a handle is a type of its own |
+| 76 | [A struct is a record](structs.md) | a struct is a record with C's layout; a buffer, an array, a struct, a list of strings, a pointer that may be `NULL` inside one |
+| 77 | [Structs and tables that C writes](c-tables.md) | a struct C answers; C's `float`; a table is C's array, of numbers or of structs |
+| 78 | [Functions Windows calls](windows-calls.md) | one function, many messages; a window procedure; a function Windows calls during one call; your own functions called from C |
+| 79 | [Text from Windows](windows-text.md) | text from Windows; the clipboard; a handle that has to be closed; UTF-16; a text the compiler frees |
+| | **Reference** | |
+| | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
+| | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |
+| | [Edges](edges.md) | what tuples, variants, records and maps do not do, with the refusals |
 
 **A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
 TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.
@@ -186,7 +278,7 @@ chapter (concurrency); each is named in the last section of the chapter it
 would belong to.
 
 ```bash
-go run docs/book/check.go docs/book/05-choice.md      # from the repository's root; any written chapter
+go run docs/book/check.go docs/book/choice.md      # from the repository's root; any written chapter
 ```
 
 [check.go](check.go) pairs each fenced block with the directive on the line before it (an HTML
@@ -2210,6 +2302,11 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `assert 1 <= x` before the `again` is proven at once and makes it *1 of 1*, and so does `assert x / 2 < x`: the
      fact was there and the question did not have it. ADR 0329's item 3 says no invariant is searched for the question;
      this one needs no search, since the function's result `(1..10^9)` is accepted by the same fact. The chapters teach the `assert`.
+425. **A named function's parameter may be a literal, and then it is a parameter that nothing names** (2027-01-01, found
+     writing `functions.md`): `fn bad(1) { 1 * 10 }` is accepted, and `bad(5)` answers 10; with `fn bad(1, x) { x + 1 }`,
+     `bad(5, 7)` answers 8. The λ `fn(1) { … }` is refused by the reader (*"1" in a λ's parameters, which are names*).
+     Someone who comes from Erlang or Haskell and writes `fn fact(0) { 1 }` as the first of two cases gets a function
+     that answers 1 for every number, and only the second case says *fact is defined twice*. The chapter does not show it.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

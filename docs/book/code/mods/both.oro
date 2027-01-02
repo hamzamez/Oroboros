@@ -1,0 +1,6 @@
+use io
+use pair/ping
+
+export fn main() {
+    io.print_int(ping.start(3))
+}

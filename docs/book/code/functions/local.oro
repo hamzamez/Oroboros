@@ -1,0 +1,16 @@
+use io
+
+fn fourth_power(n) {
+    fn sq(m) { m * m }
+    sq(sq(n))
+}
+
+fn sixth_power(n) {
+    cube = fn(m) { m * m * m }
+    cube(cube(n))
+}
+
+export fn main() {
+    io.print_int(fourth_power(3))
+    io.print_int(sixth_power(2))
+}

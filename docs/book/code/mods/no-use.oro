@@ -1,0 +1,5 @@
+use io
+
+export fn main() {
+    io.print_int(geometry.area(3, 4))
+}

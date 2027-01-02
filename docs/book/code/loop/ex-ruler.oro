@@ -1,0 +1,13 @@
+use io
+
+fn ruler(n ∈ 1..20) (String) {
+    loop i = 2, s = "1" {
+        i <= n -> again(i + 1, s ++ " " ++ decimal(i))
+        else -> s
+    }
+}
+
+export fn main() {
+    io.print_line(ruler(5))
+    io.print_line(ruler(12))
+}

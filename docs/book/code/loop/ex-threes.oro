@@ -1,0 +1,6 @@
+export fn threes(n ∈ 0..999) (Int) {
+    loop i = n, c = 0 {
+        i > 0 -> again(i - 3, c + 1)
+        else -> c
+    }
+}

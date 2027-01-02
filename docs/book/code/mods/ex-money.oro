@@ -1,0 +1,6 @@
+use io
+use money
+
+export fn main() {
+    io.print_int(money.cents(12, 50))
+}

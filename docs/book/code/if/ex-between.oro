@@ -1,0 +1,9 @@
+use io
+
+fn word(b) { if b { "yes" } else { "no" } }
+fn between(a, b, c) { a < b && b < c }
+
+export fn main() {
+    io.print_line(word(between(1, 5, 9)))
+    io.print_line(word(between(1, 9, 5)))
+}

@@ -1,0 +1,9 @@
+use io
+
+fn or_zero(d ∈ Option(0..9)) (0..9) { case d { 'some(v) -> v; 'none -> 0 } }
+
+export fn main() {
+    io.print_int(or_zero('some(7)))
+    io.print_int(or_zero('none))
+    io.print_int(or_zero(4))
+}

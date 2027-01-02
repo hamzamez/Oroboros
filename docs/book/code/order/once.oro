@@ -1,0 +1,10 @@
+use io
+
+fn say(n) { io.print_int(n); n }
+
+export fn main() {
+    n = say(5)
+    io.print_int(n + n)
+    unused = say(9)
+    io.print_line("done")
+}

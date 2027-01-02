@@ -1,0 +1,13 @@
+use io
+
+fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 1000 {
+    var s := 0
+    loop i = 0 {
+        i < len(t) -> { s := s + t[i]; again(i + 1) }
+        else -> s
+    }
+}
+
+export fn main() {
+    io.print_int(total(array { 3, 9, 4 }))
+}

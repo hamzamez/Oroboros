@@ -1,0 +1,19 @@
+use io
+
+fn leap(year) {
+    case {
+        year % 400 == 0 -> true
+        year % 100 == 0 -> false
+        year % 4 == 0 -> true
+        else -> false
+    }
+}
+
+fn says(year) { if leap(year) { "a leap year" } else { "not a leap year" } }
+
+export fn main() {
+    io.print_line(says(2024))
+    io.print_line(says(2023))
+    io.print_line(says(1900))
+    io.print_line(says(2000))
+}

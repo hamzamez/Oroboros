@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    squares = array { i * i : i ∈ 0..9 }
+    io.print_int(len(squares))
+    io.print_int(squares[7])
+    io.print_int(squares[0] + squares[9])
+}

@@ -1,0 +1,7 @@
+use io
+
+fn forever(n) { forever(n + 1) }
+
+export fn main() {
+    io.print_int(forever(0))
+}

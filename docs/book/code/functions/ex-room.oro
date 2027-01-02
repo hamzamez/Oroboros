@@ -1,0 +1,9 @@
+use io
+
+fn area(w, h) { w * h }
+fn perimeter(w, h) { 2 * (w + h) }
+
+export fn main() {
+    io.print_int(area(3, 4))
+    io.print_int(perimeter(3, 4))
+}

@@ -1,0 +1,15 @@
+use io
+
+minutes_in_an_hour = 60
+hours_in_a_day = 24
+days_in_a_week = 7
+
+fn minutes(weeks) {
+    days = weeks * days_in_a_week
+    hours = days * hours_in_a_day
+    hours * minutes_in_an_hour
+}
+
+export fn main() {
+    io.print_int(minutes(1))
+}

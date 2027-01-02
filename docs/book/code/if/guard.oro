@@ -1,0 +1,9 @@
+use io
+
+fn word(b) { if b { "yes" } else { "no" } }
+fn more_than_twice(a, b) { b != 0 && a / b > 2 }
+
+export fn main() {
+    io.print_line(word(more_than_twice(7, 2)))
+    io.print_line(word(more_than_twice(7, 0)))
+}

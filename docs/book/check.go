@@ -3,7 +3,7 @@
 // check re-runs a chapter's examples against the compiler and compares them
 // with what the chapter prints.
 //
-//	go run docs/book/check.go docs/book/01-tour.md      (from the repository's root)
+//	go run docs/book/check.go docs/book/tour.md      (from the repository's root)
 //
 // A fenced block is checked when the line before its fence is a directive, an
 // HTML comment, which a rendered page does not show:

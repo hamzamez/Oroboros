@@ -1,0 +1,13 @@
+use io
+
+set Shape = 'square(0..100) ∪ 'circle(0..100)
+
+fn corners(s) { case s { 'square(_) -> 4; 'circle(_) -> 0 } }
+
+fn size(s) { case s { 'square(side) -> side; 'circle(radius) -> radius } }
+
+export fn main() {
+    io.print_int(corners('square(7)))
+    io.print_int(corners('circle(3)))
+    io.print_int(size('square(7)) + size('circle(3)))
+}

@@ -1,0 +1,8 @@
+use io
+
+fn row(label, count) { label ++ ": " ++ decimal(count) }
+
+export fn main() {
+    io.print_line(row("apples", 12))
+    io.print_line(row("pears", 0))
+}

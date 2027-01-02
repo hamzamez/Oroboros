@@ -1,0 +1,14 @@
+use io
+
+fn digits_in(n ∈ 0..10^15) (1..17) {
+    loop m = n, c = 1 {
+        m >= 10 -> again(m / 10, c + 1)
+        else -> c
+    }
+}
+
+export fn main() {
+    io.print_int(digits_in(0))
+    io.print_int(digits_in(7))
+    io.print_int(digits_in(1234567890))
+}

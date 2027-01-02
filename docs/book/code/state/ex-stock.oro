@@ -1,0 +1,14 @@
+use io
+
+fn show(found) {
+    case found {
+        'some(n) -> io.print_int(n)
+        'none -> io.print_line("no such item")
+    }
+}
+
+export fn main() {
+    stock = map { 101 : 7, 202 : 0, 303 : 12 }
+    show(stock[202])
+    show(stock[999])
+}

@@ -1,0 +1,15 @@
+use io
+
+fn word(b) { if b { "yes" } else { "no" } }
+
+fn digit(n) { 0 <= n && n < 10 }
+fn weekend(day) { day == 6 || day == 7 }
+fn workday(day) { !weekend(day) }
+
+export fn main() {
+    io.print_line(word(digit(7)))
+    io.print_line(word(digit(12)))
+    io.print_line(word(weekend(6)))
+    io.print_line(word(workday(6)))
+    io.print_line(word(workday(2)))
+}

@@ -109,7 +109,7 @@ and what a porter owes is the list of what is missing, names the program reaches
 
 The third row is the mechanism by which one program emits at the highest layer each host has: a library defines an operation in the language,
 and a target with the operation says so. One program, a fused loop on one target and a library call on another, with no word for it in the
-program ([chapter 3](../book/03-def.md), [ADR 0002](../decisions/0002-capability-graph.md)).
+program ([chapter 33](../book/modules-staged.md), [ADR 0002](../decisions/0002-capability-graph.md)).
 
 ## 7. Scopes inside a target
 

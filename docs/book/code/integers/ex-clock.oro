@@ -1,0 +1,9 @@
+use io
+
+fn hour(m ∈ 0..1439) (0..23) { m / 60 }
+fn minute(m ∈ 0..1439) (0..59) { m % 60 }
+
+export fn main() {
+    io.print_int(hour(754))
+    io.print_int(minute(754))
+}

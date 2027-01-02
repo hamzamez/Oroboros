@@ -1,0 +1,9 @@
+use io
+
+fn initials(first ∈ 65..90, last ∈ 65..90) (String) {
+    string_of(first) ++ "." ++ string_of(last) ++ "."
+}
+
+export fn main() {
+    io.print_line(initials(65, 84))
+}

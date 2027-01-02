@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    n = 3
+    io.print_int(n)
+    n = n * 10
+    io.print_int(n)
+}

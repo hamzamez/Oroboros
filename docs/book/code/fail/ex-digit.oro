@@ -1,0 +1,24 @@
+use io
+use result
+
+fn digit(c ∈ 0..255) { if 48 <= c && c <= 57 { result.'ok(c - 48) } else { result.'err(c) } }
+
+fn sum(a ∈ 0..255, b ∈ 0..255) {
+    try result.'ok(x) = digit(a) {
+        try result.'ok(y) = digit(b) {
+            result.'ok(x + y)
+        }
+    }
+}
+
+fn show(r) {
+    case r {
+        result.'ok(v) -> io.print_int(v)
+        result.'err(c) -> io.print_line("not a digit: " ++ decimal(c))
+    }
+}
+
+export fn main() {
+    show(sum(51, 52))
+    show(sum(51, 120))
+}

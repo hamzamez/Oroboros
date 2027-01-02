@@ -1,0 +1,7 @@
+use io
+
+pub fn double(n) { 2 * n }
+
+export fn main() {
+    io.print_line("the tools' own main")
+}

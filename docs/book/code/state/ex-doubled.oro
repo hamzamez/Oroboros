@@ -1,0 +1,16 @@
+use io
+
+fn doubled(t ∈ Array(0..1000)) (Array(Int)) {
+    var b := array { 0 : _ ∈ 0..len(t)-1 }
+    loop i = 0 {
+        i < len(t) -> { b[i] := 2 * t[i]; again(i + 1) }
+        else -> b
+    }
+}
+
+export fn main() {
+    d = doubled(array { 3, 9, 4 })
+    io.print_int(d[0])
+    io.print_int(d[1])
+    io.print_int(d[2])
+}

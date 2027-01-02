@@ -1,0 +1,7 @@
+use io
+
+fn sum(a, b) { a + b }
+
+export fn main() {
+    io.print_int(sum(1, 2, 3))
+}

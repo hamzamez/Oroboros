@@ -46,6 +46,8 @@ fn screen(k ∈ 0..9, room ∈ Address(ToRoom), to ∈ Address(ToMain)) () recei
     }
 }
 
+fn show(k, text) { io.print_line(int.decimal(k) ++ " " ++ text) }
+
 export fn main() () receive ToMain {
     r = start(room())
     ignore(start(screen(1, r, self)))
@@ -53,8 +55,10 @@ export fn main() () receive ToMain {
     ignore(start(screen(2, r, self)))
     b = receive { 'at(_, m) -> m }
     send(a, 'typed("hello"))
-    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }; again(i + 1) } }
+    (k1, t1) = receive { 'saw(k, text) -> (k, text) } // the two screens say it in either order, so both are taken before either is printed
+    (k2, t2) = receive { 'saw(k, text) -> (k, text) }
+    if k1 < k2 { show(k1, t1); show(k2, t2) } else { show(k2, t2); show(k1, t1) }
     send(a, 'quit)
     send(b, 'typed("anyone?"))
-    receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }
+    receive { 'saw(k, text) -> show(k, text) }
 }

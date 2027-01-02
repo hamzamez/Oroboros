@@ -1,0 +1,5 @@
+use io
+
+fn larger(a, b) { if a < b b else a }
+
+export fn main() { io.print_int(larger(3, 8)) }

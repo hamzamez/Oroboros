@@ -1,0 +1,6 @@
+use io
+
+export fn main() {
+    n = io.print_int(5)
+    io.print_int(n + n)
+}

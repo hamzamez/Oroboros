@@ -1,0 +1,9 @@
+use io
+use result
+
+fn digit(c ∈ 0..255) { if 48 <= c && c <= 57 { result.'ok(c - 48) } else { result.'err(c) } }
+
+export fn main() {
+    expect result.'ok(d) = digit(55) else "55 is a digit, or the table of characters has changed"
+    io.print_int(d)
+}

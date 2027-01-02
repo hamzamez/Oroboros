@@ -61,119 +61,119 @@ func oroGentext(s string) string {
 func GenCompare(v0 string, v1 string) int {
 	v3 := make([]byte, 4096)
 	v5 := make([]byte, 4096)
-	v16 := uint64(0)
-	var v17 int = 0
+	var v15 int = 0
+	var v16 int = 0
+	var v17 int = 4096
 	var v18 int = 4096
 	var v19 int = 4096
-	var v20 int = 4096
-	var v21 int = 0
-	v22 := v3
-	v23 := v5
-	var v15 int
-	for ; ; v21 = (v21 + 1) {
-		if ((v21 > 0) && ((v20 < v18) && (v20 < v19))) {
+	var v20 int = 0
+	v21 := v3
+	v22 := v5
+	var v14 int
+	for ; ; v20 = (v20 + 1) {
+		if ((v20 > 0) && ((v19 < v17) && (v19 < v18))) {
 			fmt.Print((((v0 + " ") + v1) + " differ: byte "))
-			fmt.Println((strconv.FormatUint(((((uint64(v17) + uint64(v20))) + uint64(1))), 10)))
-			v15 = 1
+			fmt.Println((strconv.Itoa(((v16 + v19) + 1))))
+			v14 = 1
 			break
 		}
-		if ((v21 > 0) && (v18 < v19)) {
+		if ((v20 > 0) && (v17 < v18)) {
 			fmt.Println(("cmp: EOF on " + v0))
-			v15 = 1
+			v14 = 1
 			break
 		}
-		if ((v21 > 0) && (v19 < v18)) {
+		if ((v20 > 0) && (v18 < v17)) {
 			fmt.Println(("cmp: EOF on " + v1))
-			v15 = 1
+			v14 = 1
 			break
 		}
-		if ((v21 > 0) && (v18 == 0)) {
-			v15 = 0
+		if ((v20 > 0) && (v17 == 0)) {
+			v14 = 0
 			break
 		}
-		if ((v21 >= 1000000) || ((v16 >= uint64(1125899906842624)))) {
+		if ((v20 >= 1000000) || (v15 >= 1125899906842624)) {
 			fmt.Println("cmp: too long")
-			v15 = 2
+			v14 = 2
 			break
 		}
-		v118, v119h, v120h, v121h, _ := GenOsReadAt2(v22, v0, int(v16))
-		v119 := int(v119h)
-		v120 := int(v120h)
-		v121 := int(v121h)
-		if (v120 == 1) {
-			var v132 string
-			if (v121 == 0) {
-				v132 = "not-found"
+		v112, v113h, v114h, v115h, _ := GenOsReadAt2(v21, v0, v15)
+		v113 := int(v113h)
+		v114 := int(v114h)
+		v115 := int(v115h)
+		if (v114 == 1) {
+			var v131 string
+			if (v115 == 0) {
+				v131 = "not-found"
 			} else {
-				var v138 string
-				if (v121 == 1) {
-					v138 = "exists"
+				var v137 string
+				if (v115 == 1) {
+					v137 = "exists"
 				} else {
-					var v144 string
-					if (v121 == 2) {
-						v144 = "permission"
+					var v143 string
+					if (v115 == 2) {
+						v143 = "permission"
 					} else {
-						v144 = "other"
+						v143 = "other"
 					}
-					v138 = v144
+					v137 = v143
 				}
-				v132 = v138
+				v131 = v137
 			}
-			fmt.Println(((("cmp: " + v0) + ": ") + v132))
-			v15 = 2
+			fmt.Println(((("cmp: " + v0) + ": ") + v131))
+			v14 = 2
 			break
 		}
-		v155, v156h, v157h, v158h, _ := GenOsReadAt2(v23, v1, int(v16))
+		v153, v154h, v155h, v156h, _ := GenOsReadAt2(v22, v1, v15)
+		v154 := int(v154h)
+		v155 := int(v155h)
 		v156 := int(v156h)
-		v157 := int(v157h)
-		v158 := int(v158h)
-		if (v157 == 1) {
-			var v169 string
-			if (v158 == 0) {
-				v169 = "not-found"
+		if (v155 == 1) {
+			var v172 string
+			if (v156 == 0) {
+				v172 = "not-found"
 			} else {
-				var v175 string
-				if (v158 == 1) {
-					v175 = "exists"
+				var v178 string
+				if (v156 == 1) {
+					v178 = "exists"
 				} else {
-					var v181 string
-					if (v158 == 2) {
-						v181 = "permission"
+					var v184 string
+					if (v156 == 2) {
+						v184 = "permission"
 					} else {
-						v181 = "other"
+						v184 = "other"
 					}
-					v175 = v181
+					v178 = v184
 				}
-				v169 = v175
+				v172 = v178
 			}
-			fmt.Println(((("cmp: " + v1) + ": ") + v169))
-			v15 = 2
+			fmt.Println(((("cmp: " + v1) + ": ") + v172))
+			v14 = 2
 			break
 		}
-		var v194 int
-		if (v119 < v156) {
-			v194 = v119
+		var v196 int
+		if (v113 < v154) {
+			v196 = v113
 		} else {
-			v194 = v156
+			v196 = v154
 		}
-		v16, v17, v18, v19, v20, v22, v23 = ((v16 + uint64(v119))), int(v16), v119, v156, int(GenFirstDiff(v118, v155, v194)), v118, v155
+		v15, v16, v17, v18, v19, v21, v22 = (v15 + v113), v15, v113, v154, int(GenFirstDiff(v112, v153, v196)), v112, v153
 		continue
 	}
-	return v15
+	return v14
 }
 
 func GenFirstDiff(v0 []byte, v1 []byte, v2 int) int {
-	var v5 int = 0
-	for ; ; v5 = (v5 + 1) {
-		if ((v5 >= v2) || ((v5 >= len(v0)) || (v5 >= len(v1)))) {
+	var v15 int = 0
+	for ; ; v15 = (v15 + 1) {
+		if ((v15 >= v2) || ((v15 >= len(v0)) || (v15 >= len(v1)))) {
 			break
 		}
-		if (int(v0[v5]) == int(v1[v5])) {
+		if (int(v0[v15]) == int(v1[v15])) {
 			continue
 		}
 		break
 	}
-	return v5
+	return v15
 }
 
 func GenMain() int {
@@ -195,15 +195,15 @@ func GenMain() int {
 }
 
 func GenOsReadAt2(v0 []byte, v1 string, v2 int) ([]byte, int, int, int, error) {
-	v3, v4h, v5h, v6 := GenOsHostReadAt(v0, v1, v2)
-	v4 := int(v4h)
-	v5 := int(v5h)
-	if (v5 == 0) {
-		return v3, v4, 0, 0, nil
+	v8, v9h, v10h, v11 := GenOsHostReadAt(v0, v1, v2)
+	v9 := int(v9h)
+	v10 := int(v10h)
+	if (v10 == 0) {
+		return v8, v9, 0, 0, nil
 	}
-	v14h, v15 := GenOsClassify(v6)
-	v14 := int(v14h)
-	return v3, v4, 1, v14, v15
+	v24h, v25 := GenOsClassify(v11)
+	v24 := int(v24h)
+	return v8, v9, 1, v24, v25
 }
 
 func GenOsClassify(v0 error) (int, error) {
@@ -220,31 +220,31 @@ func GenOsClassify(v0 error) (int, error) {
 }
 
 func GenOsHostReadAt(v0 []byte, v1 string, v2 int) ([]byte, int, int, error) {
-	v3, v4 := os.Open(v1)
-	var v6 int
-	var v7 bool
-	var v8 error
-	var v9 []byte
-	if (v4 == nil) {
-		v12h, v13 := v3.ReadAt(v0, int64(v2))
-		v12 := int(v12h)
-		v3.Close()
-		var v16 error
-		if (v13 == nil) {
-			v17 := (io.EOF)
-			v16 = v17
+	v8, v9 := os.Open(v1)
+	var v11 int
+	var v12 bool
+	var v13 error
+	var v14 []byte
+	if (v9 == nil) {
+		v17h, v18 := v8.ReadAt(v0, int64(v2))
+		v17 := int(v17h)
+		v8.Close()
+		var v21 error
+		if (v18 == nil) {
+			v22 := (io.EOF)
+			v21 = v22
 		} else {
-			v16 = v13
+			v21 = v18
 		}
-		v18 := (io.EOF)
-		v19 := (errors.Is(v16, v18))
-		v6, v7, v8, v9 = v12, v19, v16, v0
+		v23 := (io.EOF)
+		v24 := (errors.Is(v21, v23))
+		v11, v12, v13, v14 = v17, v24, v21, v0
 	} else {
-		v6, v7, v8, v9 = 0, false, v4, v0
+		v11, v12, v13, v14 = 0, false, v9, v0
 	}
-	if v7 {
-		return v9, v6, 0, nil
+	if v12 {
+		return v14, v11, 0, nil
 	}
-	return v9, v6, 1, v8
+	return v14, v11, 1, v13
 }
 

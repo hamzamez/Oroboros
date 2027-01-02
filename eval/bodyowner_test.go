@@ -74,7 +74,34 @@ func TestABodyAnswersNoDigits(t *testing.T) {
 // A CLAIM OF A TABLE'S ENTRIES IS NOT HOW THEY ARE HELD: `next/json`'s `places` answers an `Array(Nat)` of positions below 2^26, and the table it makes is of words whatever its header claims. Held as integers of any size, the body went
 // back to its calls; and the type of a table of numerals answered was left as the program has it, so the text did not verify, which another way of compiling then hid (jsonplaces-2027-01-02).
 func TestABodysTableIsHeldAsItsFactsAre(t *testing.T) {
-	const program = "../examples/json/tasks.oro"
+	const src = `use io
+use os
+
+// the first place from i on where t has a space, len(t) where it has none
+fn after(t ∈ Array(0..255), i ∈ Nat) (r ∈ Nat) ensure r <= len(t) {
+    loop j = i { j >= len(t) -> len(t); t[j] == 32 -> j; else -> again(j + 1) }
+}
+
+fn places(t ∈ Array(0..255), n ∈ 0..1000) (Array(Nat)) {
+    var at := array { 0 : _ ∈ 0..n - 1 }
+    loop k = 0, j = 0 invariant 0 <= k && 0 <= j { k >= n || j >= len(t) -> (); else -> { at[k] := j; again(k + 1, after(t, j + 1)) } }
+    at
+}
+
+export fn main() {
+    m = len(os.Args()) % 50 + 1
+    x = alloc(array { if k % 3 == 0 { 32 } else { 65 + k % 7 } : k ∈ 0..m * 5 })
+    a = places(x, m)
+    io.print_int(len(a) + (if len(a) > 2 { a[2] } else { 0 }))
+    io.print_line("")
+}
+`
+	program := filepath.Join(t.TempDir(), "p.oro") // as places is, and its caller's one call; json/tasks itself was 38 s a compile, and 230 with the fault
+	if err := os.WriteFile(program, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
+	eval.CloseFrom = 1
 	asked := func() (stands bool, hidden string) {
 		units, err := compileWith("windows", program, "", "gen", false, func(s string) {
 			if strings.Contains(s, "did not verify") {
@@ -85,7 +112,7 @@ func TestABodysTableIsHeldAsItsFactsAre(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, u := range units {
-			stands = stands || strings.Contains(u.Func.Name, "json-places")
+			stands = stands || strings.HasSuffix(u.Func.Name, "places")
 		}
 		return stands, hidden
 	}

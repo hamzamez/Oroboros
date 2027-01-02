@@ -134,61 +134,19 @@ func GenChecksum(v0 []byte, v1 int) int {
 			continue
 		}
 		v36 := (2 * v8)
-		v43 := (2 == 2)
-		var v44 int
-		if v43 {
-			v44 = (int(v0[v36]) + (int(v0[(v36 + 1)]) << 8))
-		} else {
-			v55 := (2 == 3)
-			var v56 int
-			if v55 {
-				v56 = ((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16))
-			} else {
-				v73 := (2 == 4)
-				var v74 int
-				if v73 {
-					v74 = (((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16)) + (int(v0[(v36 + 3)]) << 24))
-				} else {
-					v97 := (2 == 5)
-					var v98 int
-					if v97 {
-						v98 = ((((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16)) + (int(v0[(v36 + 3)]) << 24)) + (int(v0[(v36 + 4)]) << 32))
-					} else {
-						v127 := (2 == 6)
-						var v128 int
-						if v127 {
-							v128 = (((((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16)) + (int(v0[(v36 + 3)]) << 24)) + (int(v0[(v36 + 4)]) << 32)) + (int(v0[(v36 + 5)]) << 40))
-						} else {
-							v163 := (2 == 7)
-							var v164 int
-							if v163 {
-								v164 = ((((((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16)) + (int(v0[(v36 + 3)]) << 24)) + (int(v0[(v36 + 4)]) << 32)) + (int(v0[(v36 + 5)]) << 40)) + (int(v0[(v36 + 6)]) << 48))
-							} else {
-								v164 = (((((((int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)) + (int(v0[(v36 + 2)]) << 16)) + (int(v0[(v36 + 3)]) << 24)) + (int(v0[(v36 + 4)]) << 32)) + (int(v0[(v36 + 5)]) << 40)) + (int(v0[(v36 + 6)]) << 48)) + (int(v0[(v36 + 7)]) << 56))
-							}
-							v128 = v164
-						}
-						v98 = v128
-					}
-					v74 = v98
-				}
-				v56 = v74
-			}
-			v44 = v56
-		}
-		v247 := (v9 + v44)
-		v9 = ((v247 & 65535) + (v247 >> 16))
+		v49 := (v9 + (int(v0[v36]) + (int(v0[(v36 + 1)]) << 8)))
+		v9 = ((v49 & 65535) + (v49 >> 16))
 		continue
 	}
-	var v258 int
+	var v60 int
 	if ((len(v0) & 1) == 1) {
-		v264 := (v9 + int(v0[(len(v0) - 1)]))
-		v258 = ((v264 & 65535) + (v264 >> 16))
+		v66 := (v9 + int(v0[(len(v0) - 1)]))
+		v60 = ((v66 & 65535) + (v66 >> 16))
 	} else {
-		v258 = v9
+		v60 = v9
 	}
-	v277 := (((v258 & 65535) + (v258 >> 16)) + len(v0))
-	return (v277 & 4294967295)
+	v79 := (((v60 & 65535) + (v60 >> 16)) + len(v0))
+	return (v79 & 4294967295)
 }
 
 func GenHex(v0 uint64, v1 int) string {
@@ -224,110 +182,92 @@ func GenMain() int {
 		return 0
 	}
 	v17 := make([]byte, 4096)
-	v21, v22 := os.Open(v2[1])
-	var v24 int
-	var v25 bool
-	var v26 []byte
-	if (v22 == nil) {
-		v29h, v30 := v21.ReadAt(v17, int64(0))
-		v29 := int(v29h)
-		v21.Close()
-		var v33 error
-		if (v30 == nil) {
-			v34 := (io.EOF)
-			v33 = v34
-		} else {
-			v33 = v30
-		}
-		v35 := (io.EOF)
-		v36 := (errors.Is(v33, v35))
-		v24, v25, v26 = v29, v36, v17
-	} else {
-		v24, v25, v26 = 0, false, v17
-	}
-	var v41 int
-	if v25 {
-		v41 = 0
-	} else {
-		v41 = 1
-	}
-	var v46 int
-	if (v41 == 0) {
-		v46 = 0
-	} else {
-		v46 = 1
-	}
-	if (v46 == 1) {
+	v21, v22h, v23h, _, _ := GenOsReadAt(v17, v2[1], 0)
+	v22 := int(v22h)
+	v23 := int(v23h)
+	if (v23 == 1) {
 		fmt.Println("pe: cannot read that file")
 		return 0
 	}
-	if ((v24 < 64) || (!((int(v26[0]) + (int(v26[1]) << 8)) == 23117))) {
+	if ((v22 < 64) || (!((int(v21[0]) + (int(v21[1]) << 8)) == 23117))) {
 		fmt.Println("pe: not an MZ file")
 		return 0
 	}
-	v110 := (((int(v26[60]) + (int(v26[61]) << 8)) + (int(v26[62]) << 16)) + (int(v26[63]) << 24))
-	if (((v110 + 24) > v24) || (!((((int(v26[(0 + v110)]) + (int(v26[(0 + (v110 + 1))]) << 8)) + (int(v26[(0 + (v110 + 2))]) << 16)) + (int(v26[(0 + (v110 + 3))]) << 24)) == 17744))) {
+	v90 := (((int(v21[60]) + (int(v21[61]) << 8)) + (int(v21[62]) << 16)) + (int(v21[63]) << 24))
+	if (((v90 + 24) > v22) || (!((((int(v21[(0 + v90)]) + (int(v21[(0 + (v90 + 1))]) << 8)) + (int(v21[(0 + (v90 + 2))]) << 16)) + (int(v21[(0 + (v90 + 3))]) << 24)) == 17744))) {
 		fmt.Println("pe: no PE header")
 		return 0
 	}
-	v164 := (v110 + 6)
-	v175 := (int(v26[v164]) + (int(v26[(v164 + 1)]) << 8))
-	v177 := (v110 + 20)
-	v188 := (int(v26[v177]) + (int(v26[(v177 + 1)]) << 8))
-	v190 := (v110 + 24)
-	v191 := (v190 + v188)
-	v193 := (v110 + 4)
-	fmt.Println(("machine " + (GenHex(uint64((int(v26[v193]) + (int(v26[(v193 + 1)]) << 8))), 4))))
-	fmt.Println(("sections " + (GenHex(uint64(v175), 4))))
-	v220 := (v110 + 8)
-	fmt.Println(("timestamp " + (GenHex(uint64((((int(v26[v220]) + (int(v26[(v220 + 1)]) << 8)) + (int(v26[(v220 + 2)]) << 16)) + (int(v26[(v220 + 3)]) << 24))), 8))))
-	v256 := (v110 + 22)
-	fmt.Println(("characteristics " + (GenHex(uint64((int(v26[v256]) + (int(v26[(v256 + 1)]) << 8))), 4))))
-	if ((v188 < 72) || ((v191 + (40 * v175)) > (v24 - 0))) {
+	v144 := (v90 + 6)
+	v155 := (int(v21[v144]) + (int(v21[(v144 + 1)]) << 8))
+	v157 := (v90 + 20)
+	v168 := (int(v21[v157]) + (int(v21[(v157 + 1)]) << 8))
+	v170 := (v90 + 24)
+	v171 := (v170 + v168)
+	v173 := (v90 + 4)
+	fmt.Println(("machine " + (GenHex(uint64((int(v21[v173]) + (int(v21[(v173 + 1)]) << 8))), 4))))
+	fmt.Println(("sections " + (GenHex(uint64(v155), 4))))
+	v200 := (v90 + 8)
+	fmt.Println(("timestamp " + (GenHex(uint64((((int(v21[v200]) + (int(v21[(v200 + 1)]) << 8)) + (int(v21[(v200 + 2)]) << 16)) + (int(v21[(v200 + 3)]) << 24))), 8))))
+	v236 := (v90 + 22)
+	fmt.Println(("characteristics " + (GenHex(uint64((int(v21[v236]) + (int(v21[(v236 + 1)]) << 8))), 4))))
+	if ((v168 < 72) || ((v171 + (40 * v155)) > (v22 - 0))) {
 		fmt.Println("pe: truncated headers")
 		return 0
 	}
-	v303 := (int(v26[v190]) + (int(v26[(v190 + 1)]) << 8))
-	fmt.Println(("magic " + (GenHex(uint64(v303), 4))))
-	v312 := (v190 + 16)
-	fmt.Println(("entry " + (GenHex(uint64((((int(v26[v312]) + (int(v26[(v312 + 1)]) << 8)) + (int(v26[(v312 + 2)]) << 16)) + (int(v26[(v312 + 3)]) << 24))), 8))))
-	if (v303 == 523) {
-		v351 := (v190 + 24)
-		fmt.Println(("imagebase " + (GenHex(((uint64(((((((int(v26[v351]) + (int(v26[(v351 + 1)]) << 8)) + (int(v26[(v351 + 2)]) << 16)) + (int(v26[(v351 + 3)]) << 24)) + (int(v26[(v351 + 4)]) << 32)) + (int(v26[(v351 + 5)]) << 40)) + (int(v26[(v351 + 6)]) << 48))) + ((uint64(int(v26[(v351 + 7)])) << 56)))), 16))))
+	v283 := (int(v21[v170]) + (int(v21[(v170 + 1)]) << 8))
+	fmt.Println(("magic " + (GenHex(uint64(v283), 4))))
+	v292 := (v170 + 16)
+	fmt.Println(("entry " + (GenHex(uint64((((int(v21[v292]) + (int(v21[(v292 + 1)]) << 8)) + (int(v21[(v292 + 2)]) << 16)) + (int(v21[(v292 + 3)]) << 24))), 8))))
+	if (v283 == 523) {
+		v331 := (v170 + 24)
+		fmt.Println(("imagebase " + (GenHex(((uint64(((((((int(v21[v331]) + (int(v21[(v331 + 1)]) << 8)) + (int(v21[(v331 + 2)]) << 16)) + (int(v21[(v331 + 3)]) << 24)) + (int(v21[(v331 + 4)]) << 32)) + (int(v21[(v331 + 5)]) << 40)) + (int(v21[(v331 + 6)]) << 48))) + ((uint64(int(v21[(v331 + 7)])) << 56)))), 16))))
 	} else {
-		v421 := (v190 + 28)
-		fmt.Println(("imagebase " + (GenHex(uint64((((int(v26[v421]) + (int(v26[(v421 + 1)]) << 8)) + (int(v26[(v421 + 2)]) << 16)) + (int(v26[(v421 + 3)]) << 24))), 16))))
+		v401 := (v170 + 28)
+		fmt.Println(("imagebase " + (GenHex(uint64((((int(v21[v401]) + (int(v21[(v401 + 1)]) << 8)) + (int(v21[(v401 + 2)]) << 16)) + (int(v21[(v401 + 3)]) << 24))), 16))))
 	}
-	var v457 int = 0
-	for ; ; v457 = (v457 + 1) {
-		if (v457 < v175) {
-			v463 := (v191 + (40 * v457))
-			v467 := (v463 + 8)
-			v472 := ([]byte(nil))
-			var v474 int = 0
-			var v473 string
-			for ; ; v474 = (v474 + 1) {
-				if ((v474 < (v467 - v463)) && (!(int(v26[(v463 + v474)]) == 0))) {
-					v472 = utf8.AppendRune(v472, rune(int(v26[(v463 + v474)])))
+	var v437 int = 0
+	for ; ; v437 = (v437 + 1) {
+		if (v437 < v155) {
+			v443 := (v171 + (40 * v437))
+			v447 := (v443 + 8)
+			v452 := ([]byte(nil))
+			var v454 int = 0
+			var v453 string
+			for ; ; v454 = (v454 + 1) {
+				if ((v454 < (v447 - v443)) && (!(int(v21[(v443 + v454)]) == 0))) {
+					v452 = utf8.AppendRune(v452, rune(int(v21[(v443 + v454)])))
 					continue
 				}
-				v500 := (unsafe.String(unsafe.SliceData(v472), len(v472)))
-				v473 = v500
+				v480 := (unsafe.String(unsafe.SliceData(v452), len(v452)))
+				v453 = v480
 				break
 			}
-			v506 := (v463 + 8)
-			v541 := (v463 + 12)
-			v576 := (v463 + 16)
-			v611 := (v463 + 20)
-			v646 := (v463 + 36)
-			fmt.Println(((((((((((("section " + v473) + " ") + (GenHex(uint64((((int(v26[v506]) + (int(v26[(v506 + 1)]) << 8)) + (int(v26[(v506 + 2)]) << 16)) + (int(v26[(v506 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v541]) + (int(v26[(v541 + 1)]) << 8)) + (int(v26[(v541 + 2)]) << 16)) + (int(v26[(v541 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v576]) + (int(v26[(v576 + 1)]) << 8)) + (int(v26[(v576 + 2)]) << 16)) + (int(v26[(v576 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v611]) + (int(v26[(v611 + 1)]) << 8)) + (int(v26[(v611 + 2)]) << 16)) + (int(v26[(v611 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v26[v646]) + (int(v26[(v646 + 1)]) << 8)) + (int(v26[(v646 + 2)]) << 16)) + (int(v26[(v646 + 3)]) << 24))), 8))))
+			v486 := (v443 + 8)
+			v521 := (v443 + 12)
+			v556 := (v443 + 16)
+			v591 := (v443 + 20)
+			v626 := (v443 + 36)
+			fmt.Println(((((((((((("section " + v453) + " ") + (GenHex(uint64((((int(v21[v486]) + (int(v21[(v486 + 1)]) << 8)) + (int(v21[(v486 + 2)]) << 16)) + (int(v21[(v486 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v21[v521]) + (int(v21[(v521 + 1)]) << 8)) + (int(v21[(v521 + 2)]) << 16)) + (int(v21[(v521 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v21[v556]) + (int(v21[(v556 + 1)]) << 8)) + (int(v21[(v556 + 2)]) << 16)) + (int(v21[(v556 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v21[v591]) + (int(v21[(v591 + 1)]) << 8)) + (int(v21[(v591 + 2)]) << 16)) + (int(v21[(v591 + 3)]) << 24))), 8))) + " ") + (GenHex(uint64((((int(v21[v626]) + (int(v21[(v626 + 1)]) << 8)) + (int(v21[(v626 + 2)]) << 16)) + (int(v21[(v626 + 3)]) << 24))), 8))))
 			continue
 		}
 		break
 	}
-	v687 := (v190 + 64)
-	v715 := int(GenCheck(v2, (v190 + 64), (((int(v26[v687]) + (int(v26[(v687 + 1)]) << 8)) + (int(v26[(v687 + 2)]) << 16)) + (int(v26[(v687 + 3)]) << 24))))
-	return v715
+	v667 := (v170 + 64)
+	v695 := int(GenCheck(v2, (v170 + 64), (((int(v21[v667]) + (int(v21[(v667 + 1)]) << 8)) + (int(v21[(v667 + 2)]) << 16)) + (int(v21[(v667 + 3)]) << 24))))
+	return v695
+}
+
+func GenOsReadAt(v0 []byte, v1 string, v2 int) ([]byte, int, int, int, error) {
+	v8, v9h, v10h, v11 := GenOsHostReadAt(v0, v1, v2)
+	v9 := int(v9h)
+	v10 := int(v10h)
+	if (v10 == 0) {
+		return v8, v9, 0, 0, nil
+	}
+	v24h, v25 := GenOsClassify(v11)
+	v24 := int(v24h)
+	return v8, v9, 1, v24, v25
 }
 
 func GenOsReadFile(v0 string) (int, []byte, int, error) {
@@ -351,5 +291,34 @@ func GenOsClassify(v0 error) (int, error) {
 		return 2, nil
 	}
 	return 3, v0
+}
+
+func GenOsHostReadAt(v0 []byte, v1 string, v2 int) ([]byte, int, int, error) {
+	v8, v9 := os.Open(v1)
+	var v11 int
+	var v12 bool
+	var v13 error
+	var v14 []byte
+	if (v9 == nil) {
+		v17h, v18 := v8.ReadAt(v0, int64(v2))
+		v17 := int(v17h)
+		v8.Close()
+		var v21 error
+		if (v18 == nil) {
+			v22 := (io.EOF)
+			v21 = v22
+		} else {
+			v21 = v18
+		}
+		v23 := (io.EOF)
+		v24 := (errors.Is(v21, v23))
+		v11, v12, v13, v14 = v17, v24, v21, v0
+	} else {
+		v11, v12, v13, v14 = 0, false, v9, v0
+	}
+	if v12 {
+		return v14, v11, 0, nil
+	}
+	return v14, v11, 1, v13
 }
 

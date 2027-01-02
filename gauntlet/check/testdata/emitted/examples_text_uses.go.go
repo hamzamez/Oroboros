@@ -11,6 +11,361 @@ import "slices"
 import "strings"
 import "text/template/parse"
 
+func GenAsks(v0 *bufio.Writer, v1 *parse.Tree, v2 *parse.ListNode) bool {
+	v3 := (v2.Copy())
+	v5 := make([]parse.Node, 65536)
+	var v8 int = 0
+	v9 := v5
+	for ; ; v8 = (v8 + 1) {
+		if (v8 >= 65536) {
+			break
+		}
+		v9[v8] = v3
+		continue
+	}
+	var v19 int = 1
+	v20 := v9
+	var v18 bool
+	for {
+		if (v19 == 0) {
+			v18 = true
+			break
+		}
+		if (v19 > 65536) {
+			v18 = false
+			break
+		}
+		v35 := v20[(v19 - 1)]
+		v37 := (v19 - 1)
+		v38 := int(int(v35.Type()))
+		v39 := int(parse.NodeList)
+		if (v38 == v39) {
+			v43, v44 := parse.Node(v35).(*parse.ListNode)
+			if v44 {
+				v47, v48h := GenPut(v20, v37, (v43.Nodes))
+				v48 := int(v48h)
+				v19, v20 = v48, v47
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v58 := int(parse.NodeAction)
+		if (v38 == v58) {
+			v62, v63 := parse.Node(v35).(*parse.ActionNode)
+			if v63 {
+				v65 := (v62.Pipe)
+				if ((v37 > 65536) || (1 > (65536 - v37))) {
+					v19 = 65537
+					continue
+				}
+				v79 := []*parse.PipeNode{v65}
+				var v82 int = 0
+				v83 := v20
+				var v80 int
+				for ; ; v82 = (v82 + 1) {
+					if (v82 >= 1) {
+						v80 = (v37 + 1)
+						break
+					}
+					v83[(v37 + v82)] = v79[(0 - v82)]
+					continue
+				}
+				v19, v20 = v80, v83
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v102 := int(parse.NodeIf)
+		if (v38 == v102) {
+			v106, v107 := parse.Node(v35).(*parse.IfNode)
+			if v107 {
+				v111 := (v106.ElseList)
+				var v113 int
+				var v114 *parse.ListNode
+				if (v111 == nil) {
+					v113, v114 = 1, nil
+				} else {
+					v113, v114 = 0, v111
+				}
+				v118, v119h := GenBranch(v20, v37, (v106.Pipe), (v106.List), v113, v114)
+				v119 := int(v119h)
+				v19, v20 = v119, v118
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v129 := int(parse.NodeRange)
+		if (v38 == v129) {
+			v133, v134 := parse.Node(v35).(*parse.RangeNode)
+			if v134 {
+				v138 := (v133.ElseList)
+				var v140 int
+				var v141 *parse.ListNode
+				if (v138 == nil) {
+					v140, v141 = 1, nil
+				} else {
+					v140, v141 = 0, v138
+				}
+				v145, v146h := GenBranch(v20, v37, (v133.Pipe), (v133.List), v140, v141)
+				v146 := int(v146h)
+				v19, v20 = v146, v145
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v156 := int(parse.NodeWith)
+		if (v38 == v156) {
+			v160, v161 := parse.Node(v35).(*parse.WithNode)
+			if v161 {
+				v165 := (v160.ElseList)
+				var v167 int
+				var v168 *parse.ListNode
+				if (v165 == nil) {
+					v167, v168 = 1, nil
+				} else {
+					v167, v168 = 0, v165
+				}
+				v172, v173h := GenBranch(v20, v37, (v160.Pipe), (v160.List), v167, v168)
+				v173 := int(v173h)
+				v19, v20 = v173, v172
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v183 := int(parse.NodePipe)
+		if (v38 == v183) {
+			v187, v188 := parse.Node(v35).(*parse.PipeNode)
+			if v188 {
+				v191, v192h := GenPut2(v20, v37, (v187.Cmds))
+				v192 := int(v192h)
+				v19, v20 = v192, v191
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v202 := int(parse.NodeCommand)
+		if (v38 == v202) {
+			v206, v207 := parse.Node(v35).(*parse.CommandNode)
+			if v207 {
+				v210, v211h := GenPut(v20, v37, (v206.Args))
+				v211 := int(v211h)
+				v19, v20 = v211, v210
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v221 := int(parse.NodeChain)
+		if (v38 == v221) {
+			v225, v226 := parse.Node(v35).(*parse.ChainNode)
+			if v226 {
+				v235, _ := v1.ErrorContext(v35)
+				fmt.Fprintf(v0, "%s\t%s\t%s\n", v235, "field", (fmt.Sprint(".", (strings.Join((v225.Field), ".")))))
+				v243 := (v225.Node)
+				if ((v37 > 65536) || (1 > (65536 - v37))) {
+					v19 = 65537
+					continue
+				}
+				v257 := []parse.Node{v243}
+				var v260 int = 0
+				v261 := v20
+				var v258 int
+				for ; ; v260 = (v260 + 1) {
+					if (v260 >= 1) {
+						v258 = (v37 + 1)
+						break
+					}
+					v261[(v37 + v260)] = v257[(0 - v260)]
+					continue
+				}
+				v19, v20 = v258, v261
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v280 := int(parse.NodeTemplate)
+		if (v38 == v280) {
+			v284, v285 := parse.Node(v35).(*parse.TemplateNode)
+			if v285 {
+				v289, _ := v1.ErrorContext(v35)
+				fmt.Fprintf(v0, "%s\t%s\t%s\n", v289, "template", (v284.Name))
+				v297 := (v284.Pipe)
+				if (v297 == nil) {
+					v19 = v37
+					continue
+				}
+				if ((v37 > 65536) || (1 > (65536 - v37))) {
+					v19 = 65537
+					continue
+				}
+				v316 := []*parse.PipeNode{v297}
+				var v319 int = 0
+				v320 := v20
+				var v317 int
+				for ; ; v319 = (v319 + 1) {
+					if (v319 >= 1) {
+						v317 = (v37 + 1)
+						break
+					}
+					v320[(v37 + v319)] = v316[(0 - v319)]
+					continue
+				}
+				v19, v20 = v317, v320
+				continue
+			}
+			v19 = v37
+			continue
+		}
+		v339 := int(parse.NodeField)
+		if (v38 == v339) {
+			v345, _ := v1.ErrorContext(v35)
+			fmt.Fprintf(v0, "%s\t%s\t%s\n", v345, "field", (v35.String()))
+		} else {
+			v355 := int(parse.NodeIdentifier)
+			if (v38 == v355) {
+				v361, _ := v1.ErrorContext(v35)
+				fmt.Fprintf(v0, "%s\t%s\t%s\n", v361, "function", (v35.String()))
+			} else {
+				v371 := int(parse.NodeVariable)
+				if (v38 == v371) {
+					v375, v376 := parse.Node(v35).(*parse.VariableNode)
+					if v376 {
+						if (len((v375.Ident)) > 1) {
+							v385, _ := v1.ErrorContext(v35)
+							fmt.Fprintf(v0, "%s\t%s\t%s\n", v385, "field", (v35.String()))
+						}
+					}
+				}
+			}
+		}
+		v19 = v37
+		continue
+	}
+	return v18
+}
+
+func GenBranch(v0 []parse.Node, v1 int, v2 *parse.PipeNode, v3 *parse.ListNode, v4 int, v5 *parse.ListNode) ([]parse.Node, int) {
+	var v16 int
+	var v17 []parse.Node
+	if (v4 == 0) {
+		if ((v1 > 65536) || (1 > (65536 - v1))) {
+			v16, v17 = 65537, v0
+		} else {
+			v32 := []*parse.ListNode{v5}
+			var v35 int = 0
+			v36 := v0
+			var v33 int
+			for ; ; v35 = (v35 + 1) {
+				if (v35 >= 1) {
+					v33 = (v1 + 1)
+					break
+				}
+				v36[(v1 + v35)] = v32[(0 - v35)]
+				continue
+			}
+			v16, v17 = v33, v36
+		}
+	} else {
+		v16, v17 = v1, v0
+	}
+	var v63 int
+	var v64 []parse.Node
+	if ((v16 > 65536) || (1 > (65536 - v16))) {
+		v63, v64 = 65537, v17
+	} else {
+		v68 := []*parse.ListNode{v3}
+		var v71 int = 0
+		v72 := v17
+		var v69 int
+		for ; ; v71 = (v71 + 1) {
+			if (v71 >= 1) {
+				v69 = (v16 + 1)
+				break
+			}
+			v72[(v16 + v71)] = v68[(0 - v71)]
+			continue
+		}
+		v63, v64 = v69, v72
+	}
+	if ((v63 > 65536) || (1 > (65536 - v63))) {
+		return v64, 65537
+	}
+	v101 := []*parse.PipeNode{v2}
+	var v104 int = 0
+	v105 := v64
+	var v102 int
+	for ; ; v104 = (v104 + 1) {
+		if (v104 >= 1) {
+			v102 = (v63 + 1)
+			break
+		}
+		v105[(v63 + v104)] = v101[(0 - v104)]
+		continue
+	}
+	return v105, v102
+}
+
+func GenFile(v0 *bufio.Writer, v1 string) int {
+	v2, v3 := os.ReadFile(v1)
+	if (v3 == nil) {
+		v9 := (parse.New((filepath.Base(v1))))
+		v10 := int(parse.SkipFuncCheck)
+		v9.Mode = parse.Mode(v10)
+		v12 := (make(map[string]*parse.Tree))
+		_, v20 := v9.Parse((string(v2)), "", "", v12)
+		if (v20 == nil) {
+			v24 := (slices.Sorted(maps.Keys(v12)))
+			var v28 int = 0
+			var v29 int = 0
+			for ; ; v28 = (v28 + 1) {
+				v30 := len(v24)
+				if (v28 >= v30) {
+					break
+				}
+				v39, v40 := v12[v24[v28]]
+				var v41 int
+				if v40 {
+					v44 := (v39.Root)
+					var v46 int
+					if (v44 == nil) {
+						v46 = v29
+					} else {
+						v49 := (GenAsks(v0, v39, v44))
+						var v50 int
+						if v49 {
+							v50 = v29
+						} else {
+							v52 := (os.Stderr)
+							fmt.Fprintln(v52, "uses:", v1, "too deep")
+							v50 = 1
+						}
+						v46 = v50
+					}
+					v41 = v46
+				} else {
+					v41 = v29
+				}
+				v29 = v41
+				continue
+			}
+			return v29
+		}
+		v63 := (os.Stderr)
+		fmt.Fprintln(v63, "uses:", v1, v20)
+		return 1
+	}
+	v71 := (os.Stderr)
+	fmt.Fprintln(v71, "uses:", v1, v3)
+	return 1
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -21,541 +376,85 @@ func GenMain() {
 		fmt.Fprintln(v6, "usage: uses TEMPLATE...")
 		v4 = 2
 	} else {
-		v13 := (os.Stdout)
-		v14 := (bufio.NewWriter(v13))
-		var v18 int = 1
-		var v19 int = 0
-		for ; ; v18 = (v18 + 1) {
-			v20 := len(v0)
-			if (v18 >= v20) {
+		v14 := (os.Stdout)
+		v15 := (bufio.NewWriter(v14))
+		var v19 int = 1
+		var v20 int = 0
+		for ; ; v19 = (v19 + 1) {
+			v21 := len(v0)
+			if (v19 >= v21) {
 				break
 			}
-			v28 := v0[v18]
-			v29, v30 := os.ReadFile(v28)
-			var v32 int
-			if (v30 == nil) {
-				v37 := (parse.New((filepath.Base(v28))))
-				v38 := int(parse.SkipFuncCheck)
-				v37.Mode = parse.Mode(v38)
-				v40 := (make(map[string]*parse.Tree))
-				_, v46 := v37.Parse((string(v29)), "", "", v40)
-				var v48 int
-				if (v46 == nil) {
-					v51 := (slices.Sorted(maps.Keys(v40)))
-					var v55 int = 0
-					var v56 int = 0
-					for ; ; v55 = (v55 + 1) {
-						v57 := len(v51)
-						if (v55 >= v57) {
-							break
-						}
-						v66, v67 := v40[v51[v55]]
-						var v68 int
-						if v67 {
-							v71 := (v66.Root)
-							var v73 int
-							if (v71 == nil) {
-								v73 = v56
-							} else {
-								v76 := (v71.Copy())
-								v78 := make([]parse.Node, 65536)
-								var v81 int = 0
-								v82 := v78
-								for ; ; v81 = (v81 + 1) {
-									if (v81 >= 65536) {
-										break
-									}
-									v82[v81] = v76
-									continue
-								}
-								var v92 int = 1
-								v93 := v82
-								var v91 bool
-								for {
-									if (v92 == 0) {
-										v91 = true
-										break
-									}
-									if (v92 > 65536) {
-										v91 = false
-										break
-									}
-									v108 := v93[(v92 - 1)]
-									v110 := (v92 - 1)
-									v111 := int(int(v108.Type()))
-									v112 := int(parse.NodeList)
-									if (v111 == v112) {
-										v116, v117 := parse.Node(v108).(*parse.ListNode)
-										if v117 {
-											v119 := (v116.Nodes)
-											v120 := len(v119)
-											if ((v110 > 65536) || (v120 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											var v135 int = 0
-											v136 := v93
-											var v133 int
-											var row0 []parse.Node
-											if v120 > 0 {
-												row0 = v136[v110 : v110+v120]
-											}
-											row0 = row0[:v120]
-											for ; ; v135 = (v135 + 1) {
-												if (v135 >= v120) {
-													v133 = (v110 + v120)
-													break
-												}
-												row0[v135] = v119[((v120 - 1) - v135)]
-												continue
-											}
-											v92, v93 = v133, v136
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v155 := int(parse.NodeAction)
-									if (v111 == v155) {
-										v159, v160 := parse.Node(v108).(*parse.ActionNode)
-										if v160 {
-											v162 := (v159.Pipe)
-											if ((v110 > 65536) || (1 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											v176 := []*parse.PipeNode{v162}
-											var v179 int = 0
-											v180 := v93
-											var v177 int
-											for ; ; v179 = (v179 + 1) {
-												if (v179 >= 1) {
-													v177 = (v110 + 1)
-													break
-												}
-												v180[(v110 + v179)] = v176[(0 - v179)]
-												continue
-											}
-											v92, v93 = v177, v180
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v199 := int(parse.NodeIf)
-									if (v111 == v199) {
-										v203, v204 := parse.Node(v108).(*parse.IfNode)
-										if v204 {
-											v206 := (v203.Pipe)
-											v207 := (v203.List)
-											v208 := (v203.ElseList)
-											var v210 int
-											var v211 []parse.Node
-											if (v208 == nil) {
-												v210, v211 = v110, v93
-											} else {
-												if ((v110 > 65536) || (1 > (65536 - v110))) {
-													v210, v211 = 65537, v93
-												} else {
-													v227 := []*parse.ListNode{v208}
-													var v230 int = 0
-													v231 := v93
-													var v228 int
-													for ; ; v230 = (v230 + 1) {
-														if (v230 >= 1) {
-															v228 = (v110 + 1)
-															break
-														}
-														v231[(v110 + v230)] = v227[(0 - v230)]
-														continue
-													}
-													v210, v211 = v228, v231
-												}
-											}
-											var v257 int
-											var v258 []parse.Node
-											if ((v210 > 65536) || (1 > (65536 - v210))) {
-												v257, v258 = 65537, v211
-											} else {
-												v262 := []*parse.ListNode{v207}
-												var v265 int = 0
-												v266 := v211
-												var v263 int
-												for ; ; v265 = (v265 + 1) {
-													if (v265 >= 1) {
-														v263 = (v210 + 1)
-														break
-													}
-													v266[(v210 + v265)] = v262[(0 - v265)]
-													continue
-												}
-												v257, v258 = v263, v266
-											}
-											if ((v257 > 65536) || (1 > (65536 - v257))) {
-												v92, v93 = 65537, v258
-												continue
-											}
-											v295 := []*parse.PipeNode{v206}
-											var v298 int = 0
-											v299 := v258
-											var v296 int
-											for ; ; v298 = (v298 + 1) {
-												if (v298 >= 1) {
-													v296 = (v257 + 1)
-													break
-												}
-												v299[(v257 + v298)] = v295[(0 - v298)]
-												continue
-											}
-											v92, v93 = v296, v299
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v318 := int(parse.NodeRange)
-									if (v111 == v318) {
-										v322, v323 := parse.Node(v108).(*parse.RangeNode)
-										if v323 {
-											v325 := (v322.Pipe)
-											v326 := (v322.List)
-											v327 := (v322.ElseList)
-											var v329 int
-											var v330 []parse.Node
-											if (v327 == nil) {
-												v329, v330 = v110, v93
-											} else {
-												if ((v110 > 65536) || (1 > (65536 - v110))) {
-													v329, v330 = 65537, v93
-												} else {
-													v346 := []*parse.ListNode{v327}
-													var v349 int = 0
-													v350 := v93
-													var v347 int
-													for ; ; v349 = (v349 + 1) {
-														if (v349 >= 1) {
-															v347 = (v110 + 1)
-															break
-														}
-														v350[(v110 + v349)] = v346[(0 - v349)]
-														continue
-													}
-													v329, v330 = v347, v350
-												}
-											}
-											var v376 int
-											var v377 []parse.Node
-											if ((v329 > 65536) || (1 > (65536 - v329))) {
-												v376, v377 = 65537, v330
-											} else {
-												v381 := []*parse.ListNode{v326}
-												var v384 int = 0
-												v385 := v330
-												var v382 int
-												for ; ; v384 = (v384 + 1) {
-													if (v384 >= 1) {
-														v382 = (v329 + 1)
-														break
-													}
-													v385[(v329 + v384)] = v381[(0 - v384)]
-													continue
-												}
-												v376, v377 = v382, v385
-											}
-											if ((v376 > 65536) || (1 > (65536 - v376))) {
-												v92, v93 = 65537, v377
-												continue
-											}
-											v414 := []*parse.PipeNode{v325}
-											var v417 int = 0
-											v418 := v377
-											var v415 int
-											for ; ; v417 = (v417 + 1) {
-												if (v417 >= 1) {
-													v415 = (v376 + 1)
-													break
-												}
-												v418[(v376 + v417)] = v414[(0 - v417)]
-												continue
-											}
-											v92, v93 = v415, v418
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v437 := int(parse.NodeWith)
-									if (v111 == v437) {
-										v441, v442 := parse.Node(v108).(*parse.WithNode)
-										if v442 {
-											v444 := (v441.Pipe)
-											v445 := (v441.List)
-											v446 := (v441.ElseList)
-											var v448 int
-											var v449 []parse.Node
-											if (v446 == nil) {
-												v448, v449 = v110, v93
-											} else {
-												if ((v110 > 65536) || (1 > (65536 - v110))) {
-													v448, v449 = 65537, v93
-												} else {
-													v465 := []*parse.ListNode{v446}
-													var v468 int = 0
-													v469 := v93
-													var v466 int
-													for ; ; v468 = (v468 + 1) {
-														if (v468 >= 1) {
-															v466 = (v110 + 1)
-															break
-														}
-														v469[(v110 + v468)] = v465[(0 - v468)]
-														continue
-													}
-													v448, v449 = v466, v469
-												}
-											}
-											var v495 int
-											var v496 []parse.Node
-											if ((v448 > 65536) || (1 > (65536 - v448))) {
-												v495, v496 = 65537, v449
-											} else {
-												v500 := []*parse.ListNode{v445}
-												var v503 int = 0
-												v504 := v449
-												var v501 int
-												for ; ; v503 = (v503 + 1) {
-													if (v503 >= 1) {
-														v501 = (v448 + 1)
-														break
-													}
-													v504[(v448 + v503)] = v500[(0 - v503)]
-													continue
-												}
-												v495, v496 = v501, v504
-											}
-											if ((v495 > 65536) || (1 > (65536 - v495))) {
-												v92, v93 = 65537, v496
-												continue
-											}
-											v533 := []*parse.PipeNode{v444}
-											var v536 int = 0
-											v537 := v496
-											var v534 int
-											for ; ; v536 = (v536 + 1) {
-												if (v536 >= 1) {
-													v534 = (v495 + 1)
-													break
-												}
-												v537[(v495 + v536)] = v533[(0 - v536)]
-												continue
-											}
-											v92, v93 = v534, v537
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v556 := int(parse.NodePipe)
-									if (v111 == v556) {
-										v560, v561 := parse.Node(v108).(*parse.PipeNode)
-										if v561 {
-											v563 := (v560.Cmds)
-											v564 := len(v563)
-											if ((v110 > 65536) || (v564 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											var v579 int = 0
-											v580 := v93
-											var v577 int
-											var row1 []parse.Node
-											if v564 > 0 {
-												row1 = v580[v110 : v110+v564]
-											}
-											row1 = row1[:v564]
-											for ; ; v579 = (v579 + 1) {
-												if (v579 >= v564) {
-													v577 = (v110 + v564)
-													break
-												}
-												row1[v579] = v563[((v564 - 1) - v579)]
-												continue
-											}
-											v92, v93 = v577, v580
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v599 := int(parse.NodeCommand)
-									if (v111 == v599) {
-										v603, v604 := parse.Node(v108).(*parse.CommandNode)
-										if v604 {
-											v606 := (v603.Args)
-											v607 := len(v606)
-											if ((v110 > 65536) || (v607 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											var v622 int = 0
-											v623 := v93
-											var v620 int
-											var row2 []parse.Node
-											if v607 > 0 {
-												row2 = v623[v110 : v110+v607]
-											}
-											row2 = row2[:v607]
-											for ; ; v622 = (v622 + 1) {
-												if (v622 >= v607) {
-													v620 = (v110 + v607)
-													break
-												}
-												row2[v622] = v606[((v607 - 1) - v622)]
-												continue
-											}
-											v92, v93 = v620, v623
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v642 := int(parse.NodeChain)
-									if (v111 == v642) {
-										v646, v647 := parse.Node(v108).(*parse.ChainNode)
-										if v647 {
-											v655, _ := v66.ErrorContext(v108)
-											fmt.Fprintf(v14, "%s\t%s\t%s\n", v655, "field", (fmt.Sprint(".", (strings.Join((v646.Field), ".")))))
-											v662 := (v646.Node)
-											if ((v110 > 65536) || (1 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											v676 := []parse.Node{v662}
-											var v679 int = 0
-											v680 := v93
-											var v677 int
-											for ; ; v679 = (v679 + 1) {
-												if (v679 >= 1) {
-													v677 = (v110 + 1)
-													break
-												}
-												v680[(v110 + v679)] = v676[(0 - v679)]
-												continue
-											}
-											v92, v93 = v677, v680
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v699 := int(parse.NodeTemplate)
-									if (v111 == v699) {
-										v703, v704 := parse.Node(v108).(*parse.TemplateNode)
-										if v704 {
-											v707, _ := v66.ErrorContext(v108)
-											fmt.Fprintf(v14, "%s\t%s\t%s\n", v707, "template", (v703.Name))
-											v714 := (v703.Pipe)
-											if (v714 == nil) {
-												v92 = v110
-												continue
-											}
-											if ((v110 > 65536) || (1 > (65536 - v110))) {
-												v92 = 65537
-												continue
-											}
-											v733 := []*parse.PipeNode{v714}
-											var v736 int = 0
-											v737 := v93
-											var v734 int
-											for ; ; v736 = (v736 + 1) {
-												if (v736 >= 1) {
-													v734 = (v110 + 1)
-													break
-												}
-												v737[(v110 + v736)] = v733[(0 - v736)]
-												continue
-											}
-											v92, v93 = v734, v737
-											continue
-										}
-										v92 = v110
-										continue
-									}
-									v756 := int(parse.NodeField)
-									if (v111 == v756) {
-										v761, _ := v66.ErrorContext(v108)
-										fmt.Fprintf(v14, "%s\t%s\t%s\n", v761, "field", (v108.String()))
-									} else {
-										v770 := int(parse.NodeIdentifier)
-										if (v111 == v770) {
-											v775, _ := v66.ErrorContext(v108)
-											fmt.Fprintf(v14, "%s\t%s\t%s\n", v775, "function", (v108.String()))
-										} else {
-											v784 := int(parse.NodeVariable)
-											if (v111 == v784) {
-												v788, v789 := parse.Node(v108).(*parse.VariableNode)
-												if v789 {
-													if (len((v788.Ident)) > 1) {
-														v797, _ := v66.ErrorContext(v108)
-														fmt.Fprintf(v14, "%s\t%s\t%s\n", v797, "field", (v108.String()))
-													}
-												}
-											}
-										}
-									}
-									v92 = v110
-									continue
-								}
-								var v808 int
-								if v91 {
-									v808 = v56
-								} else {
-									v809 := (os.Stderr)
-									fmt.Fprintln(v809, "uses:", v28, "too deep")
-									v808 = 1
-								}
-								v73 = v808
-							}
-							v68 = v73
-						} else {
-							v68 = v56
-						}
-						v56 = v68
-						continue
-					}
-					v48 = v56
-				} else {
-					v820 := (os.Stderr)
-					fmt.Fprintln(v820, "uses:", v28, v46)
-					v48 = 1
-				}
-				v32 = v48
+			v30 := int(GenFile(v15, v0[v19]))
+			var v33 int
+			if (v30 == 0) {
+				v33 = v20
 			} else {
-				v828 := (os.Stderr)
-				fmt.Fprintln(v828, "uses:", v28, v30)
-				v32 = 1
+				v33 = 1
 			}
-			var v836 int
-			if (v32 == 0) {
-				v836 = v19
-			} else {
-				v836 = 1
-			}
-			v19 = v836
+			v20 = v33
 			continue
 		}
-		v840 := (v14.Flush())
-		v841 := (v840 == nil)
-		var v842 int
-		if v841 {
-			v842 = v19
+		v37 := (v15.Flush())
+		v38 := (v37 == nil)
+		var v39 int
+		if v38 {
+			v39 = v20
 		} else {
-			v847 := (os.Stderr)
-			fmt.Fprintln(v847, "uses:", "standard output", v840)
-			v842 = 1
+			v45 := (os.Stderr)
+			fmt.Fprintln(v45, "uses:", "standard output", v37)
+			v39 = 1
 		}
-		v4 = v842
+		v4 = v39
 	}
 	os.Exit(v4)
+}
+
+func GenPut(v0 []parse.Node, v1 int, v2 []parse.Node) ([]parse.Node, int) {
+	v11 := len(v2)
+	if (v11 > (65536 - v1)) {
+		return v0, 65537
+	}
+	var v21 int = 0
+	v22 := v0
+	var v19 int
+	var row0 []parse.Node
+	if v11 > 0 {
+		row0 = v22[v1 : v1+v11]
+	}
+	row0 = row0[:v11]
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= v11) {
+			v19 = (v1 + v11)
+			break
+		}
+		row0[v21] = v2[((v11 - 1) - v21)]
+		continue
+	}
+	return v22, v19
+}
+
+func GenPut2(v0 []parse.Node, v1 int, v2 []*parse.CommandNode) ([]parse.Node, int) {
+	v11 := len(v2)
+	if (v11 > (65536 - v1)) {
+		return v0, 65537
+	}
+	var v21 int = 0
+	v22 := v0
+	var v19 int
+	var row0 []parse.Node
+	if v11 > 0 {
+		row0 = v22[v1 : v1+v11]
+	}
+	row0 = row0[:v11]
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= v11) {
+			v19 = (v1 + v11)
+			break
+		}
+		row0[v21] = v2[((v11 - 1) - v21)]
+		continue
+	}
+	return v22, v19
 }
 

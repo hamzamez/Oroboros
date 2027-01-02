@@ -296,75 +296,31 @@ func GenMain() {
 							break
 						}
 						v177 := v119[(v163 + 1)]
-						v178 := ([]byte(v177))
-						v184 := ((len(v178) >= 8) && (GenNextHttpBegins(v178)))
-						var v190 int
-						if v184 {
-							v190 = 8
-						} else {
-							var v198 bool
-							if (len(v178) >= 7) {
-								v200 := oroGentbl87a446f8596599c9___byte[:]
-								v198 = (GenNextHttpBegins2(v178, v200))
-							} else {
-								v198 = false
-							}
-							var v205 int
-							if v198 {
-								v205 = 7
-							} else {
-								v205 = 0
-							}
-							v190 = v205
-						}
-						var v210 int = v190
-						for ; ; v210 = (v210 + 1) {
-							if (v210 >= len(v178)) {
-								break
-							}
-							if ((int(v178[v210]) == 47) || (int(v178[v210]) == 63)) {
-								break
-							}
-							continue
-						}
-						v237 := int(GenNextHttpNext(v178, v190, v210, 58))
-						var v239 int
-						if (v237 < v210) {
-							v239 = int(GenNextHttpPortOf(v178, (v237 + 1), v210))
-						} else {
-							var v248 int
-							if v184 {
-								v248 = 443
-							} else {
-								v248 = 80
-							}
-							v239 = v248
-						}
-						if ((v190 > 0) && ((v239 > 0) && ((GenNextHttpHostName(v178, v190, v237)) && ((GenNextHttpWritten(v178, v210)) && (GenNextHttpNoDots(v178, v210)))))) {
-							k275_163 := v163
-							v275 := func()  {
-								v276 := (new(http.Client))
-								v276.Timeout = time.Duration(10000000000)
-								v279 := func(_ *http.Request, v281 []*http.Request) error {
-									var v287 error
-									if (len(v281) > 20) {
-										v290 := (errors.New("more than 20 redirects"))
-										v287 = v290
+						if (GenNextHttpGood(v177)) {
+							k179_163 := v163
+							v179 := func()  {
+								v180 := (new(http.Client))
+								v180.Timeout = time.Duration(10000000000)
+								v183 := func(_ *http.Request, v185 []*http.Request) error {
+									var v191 error
+									if (len(v185) > 20) {
+										v194 := (errors.New("more than 20 redirects"))
+										v191 = v194
 									} else {
-										v287 = nil
+										v191 = nil
 									}
-									return v287
+									return v191
 								}
-								v276.CheckRedirect = v279
-								v294, v295 := v276.Get(v177)
-								if (v295 == nil) {
-									v299 := (io.LimitReader((v294.Body), int64(16777217)))
-									v300, v301 := io.ReadAll(v299)
-									(v294.Body).Close()
-									if (v301 == nil) {
-										if (len(v300) > 16777216) {
+								v180.CheckRedirect = v183
+								v198, v199 := v180.Get(v177)
+								if (v199 == nil) {
+									v203 := (io.LimitReader((v198.Body), int64(16777217)))
+									v204, v205 := io.ReadAll(v203)
+									(v198.Body).Close()
+									if (v205 == nil) {
+										if (len(v204) > 16777216) {
 											v15.Lock()
-											*v16 = append(*v16, v105, 2, k275_163, 3)
+											*v16 = append(*v16, v105, 2, k179_163, 3)
 											*v17 = append(*v17, nil, nil)
 											*v18 = append(*v18, "")
 											v15.Unlock()
@@ -373,53 +329,53 @@ case v15.bell <- struct{}{}:
 default:
 }
 										} else {
-											v330 := (bytes.NewBufferString(""))
-											(v294.Header).Write(v330)
-											v333 := (v330.Bytes())
-											v334 := int(v294.StatusCode)
-											v335 := len(v333)
-											v336 := append([]byte{}, v333[:v335]...)
-											var v340 int
-											var v341 []byte
-											var v342 []byte
-											var v343 int
-											var v344 int
-											var v345 string
-											if (GenNextHttpRedirects(v334)) {
-												v340, v341, v342, v343, v344, v345 = 1, nil, nil, 0, 0, "a redirect that leads nowhere"
+											v234 := (bytes.NewBufferString(""))
+											(v198.Header).Write(v234)
+											v237 := (v234.Bytes())
+											v238 := int(v198.StatusCode)
+											v239 := len(v237)
+											v240 := append([]byte{}, v237[:v239]...)
+											var v244 int
+											var v245 []byte
+											var v246 []byte
+											var v247 int
+											var v248 int
+											var v249 string
+											if (GenNextHttpRedirects(v238)) {
+												v244, v245, v246, v247, v248, v249 = 1, nil, nil, 0, 0, "a redirect that leads nowhere"
 											} else {
-												if (GenNextHttpCoded(v336)) {
-													v340, v341, v342, v343, v344, v345 = 1, nil, nil, 0, 0, "the page is in a coding nobody asked for"
+												if (GenNextHttpCoded(v240)) {
+													v244, v245, v246, v247, v248, v249 = 1, nil, nil, 0, 0, "the page is in a coding nobody asked for"
 												} else {
-													if ((200 <= v334) && (v334 <= 599)) {
-														v340, v341, v342, v343, v344, v345 = 0, v300, v336, v334, 0, ""
+													if ((200 <= v238) && (v238 <= 599)) {
+														v244, v245, v246, v247, v248, v249 = 0, v204, v240, v238, 0, ""
 													} else {
-														v340, v341, v342, v343, v344, v345 = 1, nil, nil, 0, 0, (("the status " + (strconv.Itoa(v334))) + ", which there is not")
+														v244, v245, v246, v247, v248, v249 = 1, nil, nil, 0, 0, (("the status " + (strconv.Itoa(v238))) + ", which there is not")
 													}
 												}
 											}
-											var v390 int
-											var v391 int
-											var v392 []byte
-											var v393 []byte
-											var v394 int
-											var v395 int
-											var v396 int
-											var v397 string
-											if (v340 == 0) {
-												v390, v391, v392, v393, v394, v395, v396, v397 = 0, k275_163, v341, v342, v343, 0, 0, ""
+											var v294 int
+											var v295 int
+											var v296 []byte
+											var v297 []byte
+											var v298 int
+											var v299 int
+											var v300 int
+											var v301 string
+											if (v244 == 0) {
+												v294, v295, v296, v297, v298, v299, v300, v301 = 0, k179_163, v245, v246, v247, 0, 0, ""
 											} else {
-												v390, v391, v392, v393, v394, v395, v396, v397 = 1, 0, nil, nil, 0, k275_163, v344, v345
+												v294, v295, v296, v297, v298, v299, v300, v301 = 1, 0, nil, nil, 0, k179_163, v248, v249
 											}
 											v15.Lock()
-											if (v390 == 0) {
-												*v16 = append(*v16, v105, 1, v391, v394)
-												*v17 = append(*v17, v392, v393)
+											if (v294 == 0) {
+												*v16 = append(*v16, v105, 1, v295, v298)
+												*v17 = append(*v17, v296, v297)
 												*v18 = append(*v18, "")
 											} else {
-												*v16 = append(*v16, v105, 2, v395, v396)
+												*v16 = append(*v16, v105, 2, v299, v300)
 												*v17 = append(*v17, nil, nil)
-												*v18 = append(*v18, v397)
+												*v18 = append(*v18, v301)
 											}
 											v15.Unlock()
 											select {
@@ -428,20 +384,20 @@ default:
 }
 										}
 									} else {
-										v428 := (context.DeadlineExceeded)
-										v429 := (errors.Is(v301, v428))
-										v432 := (oroGentext((fmt.Sprint(v301))))
-										var v433 int
-										var v434 string
-										if v429 {
-											v433, v434 = 2, ""
+										v332 := (context.DeadlineExceeded)
+										v333 := (errors.Is(v205, v332))
+										v336 := (oroGentext((fmt.Sprint(v205))))
+										var v337 int
+										var v338 string
+										if v333 {
+											v337, v338 = 2, ""
 										} else {
-											v433, v434 = 1, v432
+											v337, v338 = 1, v336
 										}
 										v15.Lock()
-										*v16 = append(*v16, v105, 2, k275_163, v433)
+										*v16 = append(*v16, v105, 2, k179_163, v337)
 										*v17 = append(*v17, nil, nil)
-										*v18 = append(*v18, v434)
+										*v18 = append(*v18, v338)
 										v15.Unlock()
 										select {
 case v15.bell <- struct{}{}:
@@ -449,20 +405,20 @@ default:
 }
 									}
 								} else {
-									v453 := (context.DeadlineExceeded)
-									v454 := (errors.Is(v295, v453))
-									v457 := (oroGentext((fmt.Sprint(v295))))
-									var v458 int
-									var v459 string
-									if v454 {
-										v458, v459 = 2, ""
+									v357 := (context.DeadlineExceeded)
+									v358 := (errors.Is(v199, v357))
+									v361 := (oroGentext((fmt.Sprint(v199))))
+									var v362 int
+									var v363 string
+									if v358 {
+										v362, v363 = 2, ""
 									} else {
-										v458, v459 = 0, v457
+										v362, v363 = 0, v361
 									}
 									v15.Lock()
-									*v16 = append(*v16, v105, 2, k275_163, v458)
+									*v16 = append(*v16, v105, 2, k179_163, v362)
 									*v17 = append(*v17, nil, nil)
-									*v18 = append(*v18, v459)
+									*v18 = append(*v18, v363)
 									v15.Unlock()
 									select {
 case v15.bell <- struct{}{}:
@@ -471,7 +427,7 @@ default:
 								}
 								return
 							}
-							go v275()
+							go v179()
 							v164 = (v164 + 1)
 							continue
 						}
@@ -483,82 +439,82 @@ default:
 					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v125, v164, 0, v119, v130, v166
 					continue
 				}
-				v502 := (v107 * 2)
-				v503 := ((*v8)[v502])
-				v506 := ((*v1)[(v109 + 2)])
-				v508 := (v107 * 2)
-				v509 := ((*v10)[v508])
-				v512 := ((*v1)[(v109 + 3)])
-				v515 := ((*v1)[(v109 + 4)])
-				v518 := ((*v8)[(v502 + 1)])
-				v521 := ((*v10)[(v508 + 1)])
-				v524 := ((*v41)[(v58 + 1)])
-				v529 := ((*v41)[(v58 + 2)])
-				v531 := (v47 * 2)
-				v532 := ((*v43)[v531])
-				v535 := ((*v43)[(v531 + 1)])
-				v538 := ((*v41)[(v58 + 3)])
-				v541 := ((*v41)[(v58 + 2)])
-				v544 := ((*v41)[(v58 + 3)])
-				v545 := ((*v45)[v47])
-				v579 := (v515 + 1)
-				if ((v524 + -1) == 0) {
-					v583 := (v538 == 200)
-					v584h, v585 := GenNextHttpField3(v535)
-					v584 := int(v584h)
-					var v590 string
-					if (v584 == 0) {
-						v590 = v585
+				v406 := (v107 * 2)
+				v407 := ((*v8)[v406])
+				v410 := ((*v1)[(v109 + 2)])
+				v412 := (v107 * 2)
+				v413 := ((*v10)[v412])
+				v416 := ((*v1)[(v109 + 3)])
+				v419 := ((*v1)[(v109 + 4)])
+				v422 := ((*v8)[(v406 + 1)])
+				v425 := ((*v10)[(v412 + 1)])
+				v428 := ((*v41)[(v58 + 1)])
+				v433 := ((*v41)[(v58 + 2)])
+				v435 := (v47 * 2)
+				v436 := ((*v43)[v435])
+				v439 := ((*v43)[(v435 + 1)])
+				v442 := ((*v41)[(v58 + 3)])
+				v445 := ((*v41)[(v58 + 2)])
+				v448 := ((*v41)[(v58 + 3)])
+				v449 := ((*v45)[v47])
+				v483 := (v419 + 1)
+				if ((v428 + -1) == 0) {
+					v487 := (v442 == 200)
+					v488h, v489 := GenNextHttpField3(v439)
+					v488 := int(v488h)
+					var v494 string
+					if (v488 == 0) {
+						v494 = v489
 					} else {
-						v590 = "of no kind it says"
+						v494 = "of no kind it says"
 					}
-					var v595 []string
-					if (v529 < v506) {
-						var v600 string
-						if v583 {
-							v600 = "ok"
+					var v499 []string
+					if (v433 < v410) {
+						var v504 string
+						if v487 {
+							v504 = "ok"
 						} else {
-							v600 = (strconv.Itoa(v538))
+							v504 = (strconv.Itoa(v442))
 						}
-						v518[v529] = (GenLine(v600, (strconv.Itoa(len(v532))), v590, v503[(v529 + 1)]))
-						v595 = v518
+						v422[v433] = (GenLine(v504, (strconv.Itoa(len(v436))), v494, v407[(v433 + 1)]))
+						v499 = v422
 					} else {
-						v595 = v518
+						v499 = v422
 					}
-					var v616 bool
-					if v583 {
-						v616 = v521
+					var v520 bool
+					if v487 {
+						v520 = v425
 					} else {
-						v616 = true
+						v520 = true
 					}
-					(*v8)[(v502 + 1)] = v595
-					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v506, v512, v579, v503, v509, v616
+					(*v8)[(v406 + 1)] = v499
+					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v410, v416, v483, v407, v413, v520
 					continue
 				}
-				var v626 []string
-				if (v541 < v506) {
-					v518[v541] = (GenLine("no", "", (GenNextHttpSaid(v544, v545)), v503[(v541 + 1)]))
-					v626 = v518
+				var v530 []string
+				if (v445 < v410) {
+					v422[v445] = (GenLine("no", "", (GenNextHttpSaid(v448, v449)), v407[(v445 + 1)]))
+					v530 = v422
 				} else {
-					v626 = v518
+					v530 = v422
 				}
-				(*v8)[(v502 + 1)] = v626
-				v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v506, v512, v579, v503, v509, true
+				(*v8)[(v406 + 1)] = v530
+				v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v410, v416, v483, v407, v413, true
 				continue
 			}
 			v47, v49 = (v47 + 1), 0
 			continue
 		}
-		v649 := (v48 & 2147483647)
-		v651 := (v649 * 2)
-		v654 := ((*v8)[(v651 + 1)])
+		v553 := (v48 & 2147483647)
+		v555 := (v553 * 2)
+		v558 := ((*v8)[(v555 + 1)])
 		if (v52 >= v51) {
-			var v669 int = 0
-			for ; ; v669 = (v669 + 1) {
-				if (v669 >= v50) {
+			var v573 int = 0
+			for ; ; v573 = (v573 + 1) {
+				if (v573 >= v50) {
 					break
 				}
-				fmt.Println(v654[v669])
+				fmt.Println(v558[v573])
 				continue
 			}
 			if v55 {
@@ -566,15 +522,15 @@ default:
 			}
 			break
 		}
-		(*v8)[v651] = v53
-		v690 := (v649 * 5)
-		(*v1)[(v690 + 2)] = v50
-		v695 := (v649 * 2)
-		(*v10)[v695] = v54
-		(*v1)[(v690 + 3)] = v51
-		(*v1)[(v690 + 4)] = v52
-		(*v10)[(v695 + 1)] = v55
-		(*v1)[(v690 + 1)] = 3
+		(*v8)[v555] = v53
+		v594 := (v553 * 5)
+		(*v1)[(v594 + 2)] = v50
+		v599 := (v553 * 2)
+		(*v10)[v599] = v54
+		(*v1)[(v594 + 3)] = v51
+		(*v1)[(v594 + 4)] = v52
+		(*v10)[(v599 + 1)] = v55
+		(*v1)[(v594 + 1)] = 3
 		v47, v49 = (v47 + 1), 0
 		continue
 	}
@@ -728,6 +684,63 @@ func GenNextHttpField3(v0 []byte) (int, string) {
 		return 0, v14
 	}
 	return 1, ""
+}
+
+func GenNextHttpGood(v0 string) bool {
+	v1 := ([]byte(v0))
+	v5 := ((len(v1) >= 8) && (GenNextHttpBegins(v1)))
+	var v10 int
+	if v5 {
+		v10 = 8
+	} else {
+		var v16 bool
+		if (len(v1) >= 7) {
+			v18 := oroGentbl87a446f8596599c9___byte[:]
+			v16 = (GenNextHttpBegins2(v1, v18))
+		} else {
+			v16 = false
+		}
+		var v22 int
+		if v16 {
+			v22 = 7
+		} else {
+			v22 = 0
+		}
+		v10 = v22
+	}
+	var v27 int = v10
+	for ; ; v27 = (v27 + 1) {
+		if (v27 >= len(v1)) {
+			break
+		}
+		if ((int(v1[v27]) == 47) || (int(v1[v27]) == 63)) {
+			break
+		}
+		continue
+	}
+	v51 := int(GenNextHttpNext(v1, v10, v27, 58))
+	var v53 int
+	if (v51 < v27) {
+		v53 = int(GenNextHttpPortOf(v1, (v51 + 1), v27))
+	} else {
+		var v61 int
+		if v5 {
+			v61 = 443
+		} else {
+			v61 = 80
+		}
+		v53 = v61
+	}
+	if (v10 > 0) {
+		if (v53 > 0) {
+			if (GenNextHttpHostName(v1, v10, v51)) {
+				return ((GenNextHttpWritten(v1, v27)) && (GenNextHttpNoDots(v1, v27)))
+			}
+			return false
+		}
+		return false
+	}
+	return false
 }
 
 func GenNextHttpHostName(v0 []byte, v1 int, v2 int) bool {

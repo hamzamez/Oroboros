@@ -113,89 +113,89 @@ func GenCopied(v0 string, v1 string) (int, int, error) {
 							v59, v62, v63, v64 = false, v65, v67, v68
 							continue
 						}
-						var v81 int
-						var v82 error
+						var v86 int
+						var v87 error
 						if (v60 == 0) {
-							v81, v82 = v60, v61
+							v86, v87 = v60, v61
 						} else {
-							_, v88 := v23.Write(v65[0:v66])
-							if (v88 == nil) {
-								v81, v82 = 1, nil
+							_, v93 := v23.Write(v65[0:v66])
+							if (v93 == nil) {
+								v86, v87 = 1, nil
 							} else {
-								v81, v82 = 0, v88
+								v86, v87 = 0, v93
 							}
 						}
-						v59, v60, v61, v62, v63, v64 = ((!(v81 == 0)) && (v66 == 1048576)), v81, v82, v65, v67, v68
+						v59, v60, v61, v62, v63, v64 = ((!(v86 == 0)) && (v66 == 1048576)), v86, v87, v65, v67, v68
 						continue
 					}
 					break
 				}
 				v38.Close()
 				if (v63 == 0) {
-					v113h, v114 := GenFilesRefused(v0, 0, v64)
-					v113 := int(v113h)
-					v41, v42, v43, v44, v45 = 1, v113, v114, v60, v61
+					v118h, v119 := GenFilesRefused(v0, 0, v64)
+					v118 := int(v118h)
+					v41, v42, v43, v44, v45 = 1, v118, v119, v60, v61
 				} else {
 					v41, v42, v43, v44, v45 = 0, 0, nil, v60, v61
 				}
 			} else {
-				v123h, v124 := GenFilesRefused(v0, 0, v39)
-				v123 := int(v123h)
-				v41, v42, v43, v44, v45 = 1, v123, v124, 1, nil
+				v128h, v129 := GenFilesRefused(v0, 0, v39)
+				v128 := int(v128h)
+				v41, v42, v43, v44, v45 = 1, v128, v129, 1, nil
 			}
-			var v130 int
-			var v131 int
-			var v132 error
+			var v135 int
+			var v136 int
+			var v137 error
 			if (v41 == 1) {
-				v130, v131, v132 = 0, v42, v43
+				v135, v136, v137 = 0, v42, v43
 			} else {
-				v130, v131, v132 = 1, 0, nil
+				v135, v136, v137 = 1, 0, nil
 			}
-			v139 := (v23.Close())
-			v140 := (v139 == nil)
+			v144 := (v23.Close())
+			v145 := (v144 == nil)
 			if (v44 == 0) {
-				var v145 int
+				var v150 int
 				if (os.IsNotExist(v45)) {
-					v145 = 0
+					v150 = 0
 				} else {
-					var v148 int
+					var v153 int
 					if (os.IsExist(v45)) {
-						v148 = 1
+						v153 = 1
 					} else {
-						var v151 int
+						var v156 int
 						if (os.IsPermission(v45)) {
-							v151 = 2
+							v156 = 2
 						} else {
-							v151 = 4
+							v156 = 4
 						}
-						v148 = v151
+						v153 = v156
 					}
-					v145 = v148
+					v150 = v153
 				}
-				v16, v17, v18, v19, v20, v21 = 1, v145, v45, v130, v131, v132
+				v16, v17, v18, v19, v20, v21 = 1, v150, v45, v135, v136, v137
 			} else {
-				if v140 {
-					v16, v17, v18, v19, v20, v21 = 0, 0, nil, v130, v131, v132
+				if v145 {
+					v16, v17, v18, v19, v20, v21 = 0, 0, nil, v135, v136, v137
 				} else {
-					var v162 int
-					if (os.IsNotExist(v139)) {
-						v162 = 0
+					var v167 int
+					if (os.IsNotExist(v144)) {
+						v167 = 0
 					} else {
-						var v165 int
-						if (os.IsExist(v139)) {
-							v165 = 1
+						var v170 int
+						if (os.IsExist(v144)) {
+							v170 = 1
 						} else {
-							var v168 int
-							if (os.IsPermission(v139)) {
-								v168 = 2
+							var v173 int
+							if (os.IsPermission(v144)) {
+								v173 = 2
 							} else {
-								v168 = 4
+								v173 = 4
 							}
-							v165 = v168
+							v170 = v173
 						}
-						v162 = v165
+						v167 = v170
 					}
-					v16, v17, v18, v19, v20, v21 = 1, v162, v139, v130, v131, v132
+					v16, v17, v18, v19, v20, v21 = 1, v167, v144, v135, v136, v137
 				}
 			}
 		}
@@ -614,25 +614,25 @@ func GenFilesHostAbout(v0 string) (int, int, int, int, error) {
 }
 
 func GenFilesHostFill(v0 []byte, v1 *os.File) ([]byte, int, int, error) {
-	v2h, v3 := io.ReadFull(v1, v0)
-	v2 := int(v2h)
-	if (v3 == nil) {
-		return v0, v2, 1, nil
+	v7h, v8 := io.ReadFull(v1, v0)
+	v7 := int(v7h)
+	if (v8 == nil) {
+		return v0, v7, 1, nil
 	}
-	v7 := (io.EOF)
-	v8 := (errors.Is(v3, v7))
-	var v9 bool
-	if v8 {
-		v9 = true
+	v12 := (io.EOF)
+	v13 := (errors.Is(v8, v12))
+	var v14 bool
+	if v13 {
+		v14 = true
 	} else {
-		v11 := (io.ErrUnexpectedEOF)
-		v12 := (errors.Is(v3, v11))
-		v9 = v12
+		v16 := (io.ErrUnexpectedEOF)
+		v17 := (errors.Is(v8, v16))
+		v14 = v17
 	}
-	if v9 {
-		return v0, v2, 1, nil
+	if v14 {
+		return v0, v7, 1, nil
 	}
-	return v0, v2, 0, v3
+	return v0, v7, 0, v8
 }
 
 func GenFilesHostKind(v0 fs.FileMode) int {

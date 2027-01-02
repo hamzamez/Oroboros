@@ -80,44 +80,44 @@ export function genMain() {
 }
 
 export function genRead(v0, v1) {
-	const v5 = (new TextEncoder().encode(v1));
-	let v12 = 0;
-	let v13 = 0;
-	let v14 = 0;
-	let v15 = false;
-	let v16 = v0;
-	let v10;
-	for (;; v12 = (v12 + 1)) {
-		if (((v12 < v5.length) && (v13 < 24))) {
-			const v31 = v5[v12];
-			if (((48 <= v31) && (v31 <= 57))) {
-				const v49 = (((v14 * 10) + v31) - 48);
-				v14 = ((9999 < v49) ? 9999 : v49);
-				v15 = true;
+	const v10 = (new TextEncoder().encode(v1));
+	let v17 = 0;
+	let v18 = 0;
+	let v19 = 0;
+	let v20 = false;
+	let v21 = v0;
+	let v15;
+	for (;; v17 = (v17 + 1)) {
+		if (((v17 < v10.length) && (v18 < 24))) {
+			const v36 = v10[v17];
+			if (((48 <= v36) && (v36 <= 57))) {
+				const v54 = (((v19 * 10) + v36) - 48);
+				v19 = ((9999 < v54) ? 9999 : v54);
+				v20 = true;
 				continue;
 			}
-			let v58;
-			if (v15) {
-				v16[v13] = v14;
-				v58 = v16;
+			let v63;
+			if (v20) {
+				v21[v18] = v19;
+				v63 = v21;
 			} else {
-				v58 = v16;
+				v63 = v21;
 			}
-			v13 = (v15 ? (v13 + 1) : v13);
-			v14 = 0;
-			v15 = false;
-			v16 = v58;
+			v18 = (v20 ? (v18 + 1) : v18);
+			v19 = 0;
+			v20 = false;
+			v21 = v63;
 			continue;
 		}
-		if ((v15 && (v13 < 24))) {
-			v16[v13] = v14;
-			v10 = (v13 + 1);
+		if ((v20 && (v18 < 24))) {
+			v21[v18] = v19;
+			v15 = (v18 + 1);
 			break;
 		}
-		v10 = v13;
+		v15 = v18;
 		break;
 	}
-	return {f0: v16, f1: v10};
+	return {f0: v21, f1: v15};
 }
 
 export function genStart() {

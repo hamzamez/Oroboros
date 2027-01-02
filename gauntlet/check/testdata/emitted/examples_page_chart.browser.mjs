@@ -23,14 +23,14 @@ export function genContext(v0) {
 export function genDraw(v0, v1, v2) {
 	const v4 = new Uint16Array(24);
 	const {f0: v5, f1: v6} = genRead(v4, v1);
-	let v17 = 0;
-	let v18 = 1;
 	let v19 = 0;
-	for (;; v17 = (v17 + 1)) {
-		if ((v17 < v6)) {
-			const v25 = v5[v17];
-			v18 = ((v18 < v25) ? v25 : v18);
-			v19 = (v19 + v5[v17]);
+	let v20 = 1;
+	let v21 = 0;
+	for (;; v19 = (v19 + 1)) {
+		if ((v19 < v6)) {
+			const v27 = v5[v19];
+			v20 = ((v20 < v27) ? v27 : v20);
+			v21 = (v21 + v5[v19]);
 			continue;
 		}
 		break;
@@ -40,23 +40,23 @@ export function genDraw(v0, v1, v2) {
 	v0.font = "12px sans-serif";
 	v0.fillStyle = v2;
 	if ((v6 > 0)) {
-		const v50 = ((Math.trunc(400 / v6) + 0));
-		let v52 = 0;
-		for (;; v52 = (v52 + 1)) {
-			if ((v52 < v6)) {
-				const v59 = ((Math.trunc((v5[v52] * 180) / v18) + 0));
-				v0.fillRect((((v52 * v50) + (v50 >> 3))), ((200 - v59)), ((v50 - (v50 >> 2))), (v59));
-				v0.fillText((String(v5[v52])), (((v52 * v50) + (v50 >> 1))), (((200 - v59) - 4)));
+		const v52 = ((Math.trunc(400 / v6) + 0));
+		let v54 = 0;
+		for (;; v54 = (v54 + 1)) {
+			if ((v54 < v6)) {
+				const v61 = ((Math.trunc((v5[v54] * 180) / v20) + 0));
+				v0.fillRect((((v54 * v52) + (v52 >> 3))), ((200 - v61)), ((v52 - (v52 >> 2))), (v61));
+				v0.fillText((String(v5[v54])), (((v54 * v52) + (v52 >> 1))), (((200 - v61) - 4)));
 				continue;
 			}
 			break;
 		}
-		const v98 = (200 - (((v19 * 180)) / ((v6 * v18))));
-		const v101 = [4, 4];
-		v0.setLineDash(v101);
+		const v100 = (200 - (((v21 * 180)) / ((v6 * v20))));
+		const v103 = [4, 4];
+		v0.setLineDash(v103);
 		v0.beginPath();
-		v0.moveTo(0, v98);
-		v0.lineTo(400, v98);
+		v0.moveTo(0, v100);
+		v0.lineTo(400, v100);
 		v0.stroke();
 	}
 	return 0;

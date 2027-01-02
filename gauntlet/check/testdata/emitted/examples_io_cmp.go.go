@@ -101,62 +101,62 @@ func GenCompare(v0 string, v1 string) int {
 		v114 := int(v114h)
 		v115 := int(v115h)
 		if (v114 == 1) {
-			var v131 string
+			var v137 string
 			if (v115 == 0) {
-				v131 = "not-found"
+				v137 = "not-found"
 			} else {
-				var v137 string
+				var v143 string
 				if (v115 == 1) {
-					v137 = "exists"
+					v143 = "exists"
 				} else {
-					var v143 string
+					var v149 string
 					if (v115 == 2) {
-						v143 = "permission"
+						v149 = "permission"
 					} else {
-						v143 = "other"
+						v149 = "other"
 					}
-					v137 = v143
+					v143 = v149
 				}
-				v131 = v137
+				v137 = v143
 			}
-			fmt.Println(((("cmp: " + v0) + ": ") + v131))
+			fmt.Println(((("cmp: " + v0) + ": ") + v137))
 			v14 = 2
 			break
 		}
-		v153, v154h, v155h, v156h, _ := GenOsReadAt2(v22, v1, v15)
-		v154 := int(v154h)
-		v155 := int(v155h)
-		v156 := int(v156h)
-		if (v155 == 1) {
-			var v172 string
-			if (v156 == 0) {
-				v172 = "not-found"
+		v159, v160h, v161h, v162h, _ := GenOsReadAt2(v22, v1, v15)
+		v160 := int(v160h)
+		v161 := int(v161h)
+		v162 := int(v162h)
+		if (v161 == 1) {
+			var v184 string
+			if (v162 == 0) {
+				v184 = "not-found"
 			} else {
-				var v178 string
-				if (v156 == 1) {
-					v178 = "exists"
+				var v190 string
+				if (v162 == 1) {
+					v190 = "exists"
 				} else {
-					var v184 string
-					if (v156 == 2) {
-						v184 = "permission"
+					var v196 string
+					if (v162 == 2) {
+						v196 = "permission"
 					} else {
-						v184 = "other"
+						v196 = "other"
 					}
-					v178 = v184
+					v190 = v196
 				}
-				v172 = v178
+				v184 = v190
 			}
-			fmt.Println(((("cmp: " + v1) + ": ") + v172))
+			fmt.Println(((("cmp: " + v1) + ": ") + v184))
 			v14 = 2
 			break
 		}
-		var v196 int
-		if (v113 < v154) {
-			v196 = v113
+		var v208 int
+		if (v113 < v160) {
+			v208 = v113
 		} else {
-			v196 = v154
+			v208 = v160
 		}
-		v15, v16, v17, v18, v19, v21, v22 = (v15 + v113), v15, v113, v154, int(GenFirstDiff(v112, v153, v196)), v112, v153
+		v15, v16, v17, v18, v19, v21, v22 = (v15 + v113), v15, v113, v160, int(GenFirstDiff(v112, v159, v208)), v112, v159
 		continue
 	}
 	return v14
@@ -201,9 +201,9 @@ func GenOsReadAt2(v0 []byte, v1 string, v2 int) ([]byte, int, int, int, error) {
 	if (v10 == 0) {
 		return v8, v9, 0, 0, nil
 	}
-	v24h, v25 := GenOsClassify(v11)
-	v24 := int(v24h)
-	return v8, v9, 1, v24, v25
+	v28h, v29 := GenOsClassify(v11)
+	v28 := int(v28h)
+	return v8, v9, 1, v28, v29
 }
 
 func GenOsClassify(v0 error) (int, error) {

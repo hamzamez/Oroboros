@@ -1983,22 +1983,22 @@ entry:
   %v7 = extractvalue { ptr, i64, i64 } %.agg1, 0
   %v8 = extractvalue { ptr, i64, i64 } %.agg1, 1
   %v9 = extractvalue { ptr, i64, i64 } %.agg1, 2
-  %v15 = load i64, ptr %v7
-  %v16 = icmp samesign sle i64 %v8, %v15
-  %.sel4 = select i1 %v16, i64 %v8, i64 0
+  %v17 = load i64, ptr %v7
+  %v18 = icmp samesign sle i64 %v8, %v17
+  %.sel4 = select i1 %v18, i64 %v8, i64 0
   store i64 %.sel4, ptr %.s5
-  %v17 = load i64, ptr %.s5
-  %v24 = icmp eq i64 %v9, 0
-  br i1 %v24, label %.then7, label %.else8
+  %v19 = load i64, ptr %.s5
+  %v26 = icmp eq i64 %v9, 0
+  br i1 %v26, label %.then7, label %.else8
 .then7:
   %.r9 = insertvalue { ptr, i64, i64, i64 } undef, ptr %v7, 0
-  %.r10 = insertvalue { ptr, i64, i64, i64 } %.r9, i64 %v17, 1
+  %.r10 = insertvalue { ptr, i64, i64, i64 } %.r9, i64 %v19, 1
   %.r11 = insertvalue { ptr, i64, i64, i64 } %.r10, i64 1, 2
   %.r12 = insertvalue { ptr, i64, i64, i64 } %.r11, i64 0, 3
   ret { ptr, i64, i64, i64 } %.r12
 .else8:
   %.r13 = insertvalue { ptr, i64, i64, i64 } undef, ptr %v7, 0
-  %.r14 = insertvalue { ptr, i64, i64, i64 } %.r13, i64 %v17, 1
+  %.r14 = insertvalue { ptr, i64, i64, i64 } %.r13, i64 %v19, 1
   %.r15 = insertvalue { ptr, i64, i64, i64 } %.r14, i64 0, 2
   %.r16 = insertvalue { ptr, i64, i64, i64 } %.r15, i64 %v9, 3
   ret { ptr, i64, i64, i64 } %.r16

@@ -7785,67 +7785,67 @@ entry:
   %v67 = extractvalue { ptr, i64, i64 } %.agg71, 1
   %v68 = extractvalue { ptr, i64, i64 } %.agg71, 2
   %.c73 = call i32 @CloseHandle(ptr %v8)
-  %v73 = sext i32 %.c73 to i64
-  %v74 = load i64, ptr %v66
-  %v75 = icmp samesign sge i64 %v67, %v74
-  br i1 %v75, label %.then75, label %.else76
+  %v75 = sext i32 %.c73 to i64
+  %v76 = load i64, ptr %v66
+  %v77 = icmp samesign sge i64 %v67, %v76
+  br i1 %v77, label %.then75, label %.else76
 .then75:
   store ptr %v66, ptr %.s78
   br label %.join77
 .else76:
-  %v82 = call ptr @term.lang.allocate_raw(i64 %v67, i64 1)
-  store i64 %v67, ptr %v82
+  %v84 = call ptr @term.lang.allocate_raw(i64 %v67, i64 1)
+  store i64 %v67, ptr %v84
   store i64 0, ptr %.s80
   br label %.tab81
 .tab81:
-  %v84 = load i64, ptr %.s80
-  %.c85 = icmp slt i64 %v84, %v67
+  %v86 = load i64, ptr %.s80
+  %.c85 = icmp slt i64 %v86, %v67
   br i1 %.c85, label %.tabbody82, label %.tabdone84
 .tabbody82:
   %.d86 = getelementptr inbounds i8, ptr %v66, i64 8
-  %.e87 = getelementptr inbounds i8, ptr %.d86, i64 %v84
+  %.e87 = getelementptr inbounds i8, ptr %.d86, i64 %v86
   %.b88 = load i8, ptr %.e87
-  %v85 = zext i8 %.b88 to i64
-  %.d89 = getelementptr inbounds i8, ptr %v82, i64 8
-  %.e90 = getelementptr inbounds i8, ptr %.d89, i64 %v84
-  %.z91 = trunc i64 %v85 to i8
+  %v87 = zext i8 %.b88 to i64
+  %.d89 = getelementptr inbounds i8, ptr %v84, i64 8
+  %.e90 = getelementptr inbounds i8, ptr %.d89, i64 %v86
+  %.z91 = trunc i64 %v87 to i8
   store i8 %.z91, ptr %.e90
   br label %.tabnext83
 .tabnext83:
-  %.k92 = add nuw nsw i64 %v84, 1
+  %.k92 = add nuw nsw i64 %v86, 1
   store i64 %.k92, ptr %.s80
   br label %.tab81
 .tabdone84:
-  %v86 = getelementptr i8, ptr %v66, i64 0
-  %v88 = call i1 @term.lang.text_drop(ptr %v86, i64 1)
-  store ptr %v82, ptr %.s78
+  %v88 = getelementptr i8, ptr %v66, i64 0
+  %v90 = call i1 @term.lang.text_drop(ptr %v88, i64 1)
+  store ptr %v84, ptr %.s78
   br label %.join77
 .join77:
-  %v76 = load ptr, ptr %.s78
-  %.r94 = insertvalue { ptr, i64 } undef, ptr %v76, 0
+  %v78 = load ptr, ptr %.s78
+  %.r94 = insertvalue { ptr, i64 } undef, ptr %v78, 0
   %.r95 = insertvalue { ptr, i64 } %.r94, i64 %v68, 1
   ret { ptr, i64 } %.r95
 .else3:
-  %v91 = call ptr @term.lang.allocate_raw(i64 0, i64 1)
-  store i64 0, ptr %v91
+  %v93 = call ptr @term.lang.allocate_raw(i64 0, i64 1)
+  store i64 0, ptr %v93
   store i64 0, ptr %.s97
   br label %.tab98
 .tab98:
-  %v93 = load i64, ptr %.s97
-  %.c102 = icmp slt i64 %v93, 0
+  %v95 = load i64, ptr %.s97
+  %.c102 = icmp slt i64 %v95, 0
   br i1 %.c102, label %.tabbody99, label %.tabdone101
 .tabbody99:
-  %.d103 = getelementptr inbounds i8, ptr %v91, i64 8
-  %.e104 = getelementptr inbounds i8, ptr %.d103, i64 %v93
+  %.d103 = getelementptr inbounds i8, ptr %v93, i64 8
+  %.e104 = getelementptr inbounds i8, ptr %.d103, i64 %v95
   %.z105 = trunc i64 0 to i8
   store i8 %.z105, ptr %.e104
   br label %.tabnext100
 .tabnext100:
-  %.k106 = add nuw nsw i64 %v93, 1
+  %.k106 = add nuw nsw i64 %v95, 1
   store i64 %.k106, ptr %.s97
   br label %.tab98
 .tabdone101:
-  %.r107 = insertvalue { ptr, i64 } undef, ptr %v91, 0
+  %.r107 = insertvalue { ptr, i64 } undef, ptr %v93, 0
   %.r108 = insertvalue { ptr, i64 } %.r107, i64 123, 1
   ret { ptr, i64 } %.r108
 }

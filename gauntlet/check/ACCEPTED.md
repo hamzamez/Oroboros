@@ -20640,3 +20640,47 @@ The initial compile-time baseline, the minimum of two sweeps.
 - compiler output changed — `examples/win/web.oro windows`
 - emitted text changed — `examples/win/words.oro windows`
 - compiler output changed — `examples/win/words.oro windows`
+
+## 2027-01-02 — on 99b9425dc, with uncommitted changes
+
+**Reason:** What a header says of a value is one row, so a function lent a table is compiled once where it was copied (io/roundtrip, pe/pe, win/chart); the other texts differ by their names' numbers
+
+2900 runs: 1544 emitted, 1356 refused; 33374 of 33376 integer operations bounded, 11285 of 11478 loops proven. compiler pass, differential pass, tooling pass.
+
+35 change(s):
+
+- emitted text changed — `examples/containers/schedule.oro windows`
+- emitted text changed — `examples/files/copy.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/hexd.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- compiler output changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/fleet.oro windows`
+- emitted text changed — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/page/chart.oro browser`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/text/expenses.oro windows`
+- emitted text changed — `examples/win/chart.oro windows`
+- compiler output changed — `examples/win/chart.oro windows`
+- emitted text changed — `examples/win/fetch.oro windows`
+- emitted text changed — `examples/win/keeper.oro windows`
+- emitted text changed — `examples/win/recorded.oro windows`
+- emitted text changed — `examples/win/sealed.oro windows`
+- emitted text changed — `examples/win/secret.oro windows`
+- emitted text changed — `examples/win/serves.oro windows`
+- emitted text changed — `examples/win/squeeze.oro windows`
+- emitted text changed — `examples/win/vault.oro windows`
+- emitted text changed — `examples/win/voice.oro windows`
+- emitted text changed — `examples/win/vouched.oro windows`
+- emitted text changed — `examples/win/web.oro windows`
+- emitted text changed — `examples/win/words.oro windows`

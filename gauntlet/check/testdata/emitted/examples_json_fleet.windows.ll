@@ -1282,141 +1282,141 @@ entry:
   %v62 = extractvalue { ptr, i64, i64 } %.agg62, 0
   %v63 = extractvalue { ptr, i64, i64 } %.agg62, 1
   %v64 = extractvalue { ptr, i64, i64 } %.agg62, 2
-  %v69 = load i64, ptr %v62
-  %v70 = icmp samesign sge i64 %v63, %v69
-  br i1 %v70, label %.then65, label %.else66
+  %v71 = load i64, ptr %v62
+  %v72 = icmp samesign sge i64 %v63, %v71
+  br i1 %v72, label %.then65, label %.else66
 .then65:
   store ptr %v62, ptr %.s68
   br label %.join67
 .else66:
-  %v77 = call ptr @term.lang.allocate_raw(i64 %v63, i64 1)
-  store i64 %v63, ptr %v77
+  %v79 = call ptr @term.lang.allocate_raw(i64 %v63, i64 1)
+  store i64 %v63, ptr %v79
   store i64 0, ptr %.s70
   br label %.tab71
 .tab71:
-  %v79 = load i64, ptr %.s70
-  %.c75 = icmp slt i64 %v79, %v63
+  %v81 = load i64, ptr %.s70
+  %.c75 = icmp slt i64 %v81, %v63
   br i1 %.c75, label %.tabbody72, label %.tabdone74
 .tabbody72:
   %.d76 = getelementptr inbounds i8, ptr %v62, i64 8
-  %.e77 = getelementptr inbounds i8, ptr %.d76, i64 %v79
+  %.e77 = getelementptr inbounds i8, ptr %.d76, i64 %v81
   %.b78 = load i8, ptr %.e77
-  %v80 = zext i8 %.b78 to i64
-  %.d79 = getelementptr inbounds i8, ptr %v77, i64 8
-  %.e80 = getelementptr inbounds i8, ptr %.d79, i64 %v79
-  %.z81 = trunc i64 %v80 to i8
+  %v82 = zext i8 %.b78 to i64
+  %.d79 = getelementptr inbounds i8, ptr %v79, i64 8
+  %.e80 = getelementptr inbounds i8, ptr %.d79, i64 %v81
+  %.z81 = trunc i64 %v82 to i8
   store i8 %.z81, ptr %.e80
   br label %.tabnext73
 .tabnext73:
-  %.k82 = add nuw nsw i64 %v79, 1
+  %.k82 = add nuw nsw i64 %v81, 1
   store i64 %.k82, ptr %.s70
   br label %.tab71
 .tabdone74:
-  %v81 = getelementptr i8, ptr %v62, i64 0
-  %v83 = call i1 @term.lang.text_drop(ptr %v81, i64 1)
-  store ptr %v77, ptr %.s68
+  %v83 = getelementptr i8, ptr %v62, i64 0
+  %v85 = call i1 @term.lang.text_drop(ptr %v83, i64 1)
+  store ptr %v79, ptr %.s68
   br label %.join67
 .join67:
-  %v71 = load ptr, ptr %.s68
-  store ptr %v71, ptr %.s59
+  %v73 = load ptr, ptr %.s68
+  store ptr %v73, ptr %.s59
   store i64 %v64, ptr %.s60
   br label %.join39
 .else38:
-  %v87 = call ptr @term.lang.allocate_raw(i64 0, i64 1)
-  store i64 0, ptr %v87
+  %v89 = call ptr @term.lang.allocate_raw(i64 0, i64 1)
+  store i64 0, ptr %v89
   store i64 0, ptr %.s85
   br label %.tab86
 .tab86:
-  %v89 = load i64, ptr %.s85
-  %.c90 = icmp slt i64 %v89, 0
+  %v91 = load i64, ptr %.s85
+  %.c90 = icmp slt i64 %v91, 0
   br i1 %.c90, label %.tabbody87, label %.tabdone89
 .tabbody87:
-  %.d91 = getelementptr inbounds i8, ptr %v87, i64 8
-  %.e92 = getelementptr inbounds i8, ptr %.d91, i64 %v89
+  %.d91 = getelementptr inbounds i8, ptr %v89, i64 8
+  %.e92 = getelementptr inbounds i8, ptr %.d91, i64 %v91
   %.z93 = trunc i64 0 to i8
   store i8 %.z93, ptr %.e92
   br label %.tabnext88
 .tabnext88:
-  %.k94 = add nuw nsw i64 %v89, 1
+  %.k94 = add nuw nsw i64 %v91, 1
   store i64 %.k94, ptr %.s85
   br label %.tab86
 .tabdone89:
-  store ptr %v87, ptr %.s59
+  store ptr %v89, ptr %.s59
   store i64 %v25, ptr %.s60
   br label %.join39
 .join39:
   %v38 = load ptr, ptr %.s59
   %v39 = load i64, ptr %.s60
   %.c95 = call i32 @CloseHandle(ptr %v3)
-  %v91 = sext i32 %.c95 to i64
-  %v93 = icmp eq i64 %v39, 0
-  br i1 %v93, label %.then97, label %.else98
+  %v93 = sext i32 %.c95 to i64
+  %v95 = icmp eq i64 %v39, 0
+  br i1 %v95, label %.then97, label %.else98
 .then97:
   store i64 0, ptr %.s22
   store ptr %v38, ptr %.s23
   store i64 0, ptr %.s24
   br label %.join7
 .else98:
-  %v98 = getelementptr i8, ptr %v38, i64 0
-  %v100 = call i1 @term.lang.text_drop(ptr %v98, i64 1)
-  %v103 = load i64, ptr @oro.zerotable
-  %v105 = call ptr @term.lang.allocate_raw(i64 %v103, i64 1)
-  store i64 %v103, ptr %v105
+  %v100 = getelementptr i8, ptr %v38, i64 0
+  %v102 = call i1 @term.lang.text_drop(ptr %v100, i64 1)
+  %v105 = load i64, ptr @oro.zerotable
+  %v107 = call ptr @term.lang.allocate_raw(i64 %v105, i64 1)
+  store i64 %v105, ptr %v107
   store i64 0, ptr %.s101
   br label %.tab102
 .tab102:
-  %v107 = load i64, ptr %.s101
-  %.c106 = icmp slt i64 %v107, %v103
+  %v109 = load i64, ptr %.s101
+  %.c106 = icmp slt i64 %v109, %v105
   br i1 %.c106, label %.tabbody103, label %.tabdone105
 .tabbody103:
   %.d107 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
-  %.e108 = getelementptr inbounds i8, ptr %.d107, i64 %v107
+  %.e108 = getelementptr inbounds i8, ptr %.d107, i64 %v109
   %.b109 = load i8, ptr %.e108
-  %v108 = zext i8 %.b109 to i64
-  %.d110 = getelementptr inbounds i8, ptr %v105, i64 8
-  %.e111 = getelementptr inbounds i8, ptr %.d110, i64 %v107
-  %.z112 = trunc i64 %v108 to i8
+  %v110 = zext i8 %.b109 to i64
+  %.d110 = getelementptr inbounds i8, ptr %v107, i64 8
+  %.e111 = getelementptr inbounds i8, ptr %.d110, i64 %v109
+  %.z112 = trunc i64 %v110 to i8
   store i8 %.z112, ptr %.e111
   br label %.tabnext104
 .tabnext104:
-  %.k113 = add nuw nsw i64 %v107, 1
+  %.k113 = add nuw nsw i64 %v109, 1
   store i64 %.k113, ptr %.s101
   br label %.tab102
 .tabdone105:
   store i64 1, ptr %.s22
-  store ptr %v105, ptr %.s23
+  store ptr %v107, ptr %.s23
   store i64 %v39, ptr %.s24
   br label %.join7
 .join7:
   %v7 = load i64, ptr %.s22
   %v8 = load ptr, ptr %.s23
   %v9 = load i64, ptr %.s24
-  %v110 = icmp eq i64 %v7, 0
-  br i1 %v110, label %.then115, label %.else116
+  %v112 = icmp eq i64 %v7, 0
+  br i1 %v112, label %.then115, label %.else116
 .then115:
-  %v112 = getelementptr i8, ptr %v1, i64 0
-  %v113 = getelementptr i8, ptr %v112, i64 0
-  %v115 = call i1 @term.lang.text_drop(ptr %v113, i64 1)
-  %v119 = getelementptr i8, ptr %v8, i64 0
-  %v120 = call i64 @"lang.table_share~60e0c5a375"(ptr %v119)
+  %v114 = getelementptr i8, ptr %v1, i64 0
+  %v115 = getelementptr i8, ptr %v114, i64 0
+  %v117 = call i1 @term.lang.text_drop(ptr %v115, i64 1)
+  %v121 = getelementptr i8, ptr %v8, i64 0
+  %v122 = call i64 @"lang.table_share~60e0c5a375"(ptr %v121)
   %.r120 = insertvalue { i64, ptr, i64, i64 } undef, i64 0, 0
   %.r121 = insertvalue { i64, ptr, i64, i64 } %.r120, ptr %v8, 1
   %.r122 = insertvalue { i64, ptr, i64, i64 } %.r121, i64 0, 2
   %.r123 = insertvalue { i64, ptr, i64, i64 } %.r122, i64 0, 3
   ret { i64, ptr, i64, i64 } %.r123
 .else116:
-  %v122 = getelementptr i8, ptr %v8, i64 0
-  %v124 = call i1 @term.lang.text_drop(ptr %v122, i64 1)
+  %v124 = getelementptr i8, ptr %v8, i64 0
+  %v126 = call i1 @term.lang.text_drop(ptr %v124, i64 1)
   %.agg125 = call { i64, i64 } @gen_files_refused(ptr %v1, i64 0, i64 %v9)
-  %v126 = extractvalue { i64, i64 } %.agg125, 0
-  %v127 = extractvalue { i64, i64 } %.agg125, 1
-  %v128 = getelementptr i8, ptr %v1, i64 0
-  %v129 = getelementptr i8, ptr %v128, i64 0
-  %v131 = call i1 @term.lang.text_drop(ptr %v129, i64 1)
+  %v128 = extractvalue { i64, i64 } %.agg125, 0
+  %v129 = extractvalue { i64, i64 } %.agg125, 1
+  %v130 = getelementptr i8, ptr %v1, i64 0
+  %v131 = getelementptr i8, ptr %v130, i64 0
+  %v133 = call i1 @term.lang.text_drop(ptr %v131, i64 1)
   %.r129 = insertvalue { i64, ptr, i64, i64 } undef, i64 1, 0
   %.r130 = insertvalue { i64, ptr, i64, i64 } %.r129, ptr @oro.zerotable, 1
-  %.r131 = insertvalue { i64, ptr, i64, i64 } %.r130, i64 %v126, 2
-  %.r132 = insertvalue { i64, ptr, i64, i64 } %.r131, i64 %v127, 3
+  %.r131 = insertvalue { i64, ptr, i64, i64 } %.r130, i64 %v128, 2
+  %.r132 = insertvalue { i64, ptr, i64, i64 } %.r131, i64 %v129, 3
   ret { i64, ptr, i64, i64 } %.r132
 }
 

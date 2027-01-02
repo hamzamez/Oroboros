@@ -215,57 +215,57 @@ entry:
   %v146 = extractvalue { ptr, i64, i64, i64, i64 } %.agg83, 2
   %v147 = extractvalue { ptr, i64, i64, i64, i64 } %.agg83, 3
   %v148 = extractvalue { ptr, i64, i64, i64, i64 } %.agg83, 4
-  %v155 = icmp eq i64 %v146, 1
-  br i1 %v155, label %.then86, label %.else87
+  %v161 = icmp eq i64 %v146, 1
+  br i1 %v161, label %.then86, label %.else87
 .then86:
-  %v157 = getelementptr i8, ptr %v24, i64 0
-  %v159 = call i1 @term.lang.text_drop(ptr %v157, i64 1)
-  %v160 = getelementptr i8, ptr %v144, i64 0
-  %v162 = call i1 @term.lang.text_drop(ptr %v160, i64 1)
-  %v164 = call ptr @"lang.cat~9f1570492f"(ptr %v0)
-  %v166 = call ptr @"lang.cat~560af7a006"(ptr %v164)
-  %v167 = call ptr @"kind_name~e2833b0f22"(i64 %v147)
-  %v168 = call ptr @"lang.cat~45bd993759"(ptr %v166, ptr %v167)
-  %v169 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v168)
+  %v163 = getelementptr i8, ptr %v24, i64 0
+  %v165 = call i1 @term.lang.text_drop(ptr %v163, i64 1)
+  %v166 = getelementptr i8, ptr %v144, i64 0
+  %v168 = call i1 @term.lang.text_drop(ptr %v166, i64 1)
+  %v170 = call ptr @"lang.cat~9f1570492f"(ptr %v0)
+  %v172 = call ptr @"lang.cat~560af7a006"(ptr %v170)
+  %v173 = call ptr @"kind_name~e2833b0f22"(i64 %v147)
+  %v174 = call ptr @"lang.cat~45bd993759"(ptr %v172, ptr %v173)
+  %v175 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v174)
   store i64 2, ptr %.s37
   br label %.exit4
 .else87:
   %.agg95 = call { ptr, i64, i64, i64, i64 } @gen_os_ReadAt_2(ptr %v24, ptr %v1, i64 %v17)
-  %v172 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 0
-  %v173 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 1
-  %v174 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 2
-  %v175 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 3
-  %v176 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 4
-  %v183 = icmp eq i64 %v174, 1
-  br i1 %v183, label %.then98, label %.else99
+  %v178 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 0
+  %v179 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 1
+  %v180 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 2
+  %v181 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 3
+  %v182 = extractvalue { ptr, i64, i64, i64, i64 } %.agg95, 4
+  %v195 = icmp eq i64 %v180, 1
+  br i1 %v195, label %.then98, label %.else99
 .then98:
-  %v185 = getelementptr i8, ptr %v144, i64 0
-  %v187 = call i1 @term.lang.text_drop(ptr %v185, i64 1)
-  %v188 = getelementptr i8, ptr %v172, i64 0
-  %v190 = call i1 @term.lang.text_drop(ptr %v188, i64 1)
-  %v192 = call ptr @"lang.cat~9f1570492f"(ptr %v1)
-  %v194 = call ptr @"lang.cat~560af7a006"(ptr %v192)
-  %v195 = call ptr @"kind_name~e2833b0f22"(i64 %v175)
-  %v196 = call ptr @"lang.cat~45bd993759"(ptr %v194, ptr %v195)
-  %v197 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v196)
+  %v197 = getelementptr i8, ptr %v144, i64 0
+  %v199 = call i1 @term.lang.text_drop(ptr %v197, i64 1)
+  %v200 = getelementptr i8, ptr %v178, i64 0
+  %v202 = call i1 @term.lang.text_drop(ptr %v200, i64 1)
+  %v204 = call ptr @"lang.cat~9f1570492f"(ptr %v1)
+  %v206 = call ptr @"lang.cat~560af7a006"(ptr %v204)
+  %v207 = call ptr @"kind_name~e2833b0f22"(i64 %v181)
+  %v208 = call ptr @"lang.cat~45bd993759"(ptr %v206, ptr %v207)
+  %v209 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v208)
   store i64 2, ptr %.s37
   br label %.exit4
 .else99:
-  %v200 = add nuw nsw i64 %v17, %v145
-  %v201 = icmp samesign slt i64 %v145, %v173
-  %.sel109 = select i1 %v201, i64 %v145, i64 %v173
+  %v212 = add nuw nsw i64 %v17, %v145
+  %v213 = icmp samesign slt i64 %v145, %v179
+  %.sel109 = select i1 %v213, i64 %v145, i64 %v179
   store i64 %.sel109, ptr %.s110
-  %v202 = load i64, ptr %.s110
-  %v207 = call i64 @gen_first_diff(ptr %v144, ptr %v172, i64 %v202)
-  %v214 = add nuw nsw i64 %v22, 1
-  store i64 %v200, ptr %.s5
+  %v214 = load i64, ptr %.s110
+  %v219 = call i64 @gen_first_diff(ptr %v144, ptr %v178, i64 %v214)
+  %v226 = add nuw nsw i64 %v22, 1
+  store i64 %v212, ptr %.s5
   store i64 %v17, ptr %.s6
   store i64 %v145, ptr %.s7
-  store i64 %v173, ptr %.s8
-  store i64 %v207, ptr %.s9
-  store i64 %v214, ptr %.s10
+  store i64 %v179, ptr %.s8
+  store i64 %v219, ptr %.s9
+  store i64 %v226, ptr %.s10
   store ptr %v144, ptr %.s11
-  store ptr %v172, ptr %.s12
+  store ptr %v178, ptr %.s12
   br label %.head3
 .exit4:
   %v16 = load i64, ptr %.s37
@@ -397,12 +397,13 @@ entry:
   %.s7 = alloca i64
   %.s8 = alloca i64
   %.s9 = alloca i64
-  %.agg1 = call { ptr, i64, i64 } @gen_os_host_readat_2(ptr %v0, ptr %v1, i64 %v2)
-  %v8 = extractvalue { ptr, i64, i64 } %.agg1, 0
-  %v9 = extractvalue { ptr, i64, i64 } %.agg1, 1
-  %v10 = extractvalue { ptr, i64, i64 } %.agg1, 2
-  %v17 = icmp eq i64 %v10, 0
-  br i1 %v17, label %.then4, label %.else5
+  %.agg1 = call { ptr, i64, i64, i64 } @"os/host.ReadAt~82041fe9f9"(ptr %v0, ptr %v1, i64 %v2)
+  %v8 = extractvalue { ptr, i64, i64, i64 } %.agg1, 0
+  %v9 = extractvalue { ptr, i64, i64, i64 } %.agg1, 1
+  %v10 = extractvalue { ptr, i64, i64, i64 } %.agg1, 2
+  %v11 = extractvalue { ptr, i64, i64, i64 } %.agg1, 3
+  %v12 = icmp eq i64 %v10, %v11
+  br i1 %v12, label %.then4, label %.else5
 .then4:
   store i64 0, ptr %.s7
   store i64 0, ptr %.s8
@@ -410,21 +411,21 @@ entry:
   br label %.join6
 .else5:
   %.agg10 = call { i64, i64 } @gen_os_classify(i64 %v10)
-  %v30 = extractvalue { i64, i64 } %.agg10, 0
-  %v31 = extractvalue { i64, i64 } %.agg10, 1
+  %v21 = extractvalue { i64, i64 } %.agg10, 0
+  %v22 = extractvalue { i64, i64 } %.agg10, 1
   store i64 1, ptr %.s7
-  store i64 %v30, ptr %.s8
-  store i64 %v31, ptr %.s9
+  store i64 %v21, ptr %.s8
+  store i64 %v22, ptr %.s9
   br label %.join6
 .join6:
-  %v22 = load i64, ptr %.s7
-  %v23 = load i64, ptr %.s8
-  %v24 = load i64, ptr %.s9
+  %v13 = load i64, ptr %.s7
+  %v14 = load i64, ptr %.s8
+  %v15 = load i64, ptr %.s9
   %.r12 = insertvalue { ptr, i64, i64, i64, i64 } undef, ptr %v8, 0
   %.r13 = insertvalue { ptr, i64, i64, i64, i64 } %.r12, i64 %v9, 1
-  %.r14 = insertvalue { ptr, i64, i64, i64, i64 } %.r13, i64 %v22, 2
-  %.r15 = insertvalue { ptr, i64, i64, i64, i64 } %.r14, i64 %v23, 3
-  %.r16 = insertvalue { ptr, i64, i64, i64, i64 } %.r15, i64 %v24, 4
+  %.r14 = insertvalue { ptr, i64, i64, i64, i64 } %.r13, i64 %v13, 2
+  %.r15 = insertvalue { ptr, i64, i64, i64, i64 } %.r14, i64 %v14, 3
+  %.r16 = insertvalue { ptr, i64, i64, i64, i64 } %.r15, i64 %v15, 4
   ret { ptr, i64, i64, i64, i64 } %.r16
 }
 
@@ -945,25 +946,25 @@ entry:
   %v41 = extractvalue { ptr, i64, i64 } %.agg29, 1
   %v42 = extractvalue { ptr, i64, i64 } %.agg29, 2
   %.c31 = call i32 @CloseHandle(ptr %v13)
-  %v48 = sext i32 %.c31 to i64
-  %v49 = load i64, ptr %v40
-  %v50 = icmp samesign sgt i64 %v41, %v49
-  br i1 %v50, label %.then33, label %.else34
+  %v50 = sext i32 %.c31 to i64
+  %v51 = load i64, ptr %v40
+  %v52 = icmp samesign sgt i64 %v41, %v51
+  br i1 %v52, label %.then33, label %.else34
 .then33:
-  %v54 = load i64, ptr %v40
-  store i64 %v54, ptr %.s36
+  %v56 = load i64, ptr %v40
+  store i64 %v56, ptr %.s36
   br label %.join35
 .else34:
-  %v58 = icmp samesign slt i64 %v41, 0
-  %.sel38 = select i1 %v58, i64 0, i64 %v41
+  %v60 = icmp samesign slt i64 %v41, 0
+  %.sel38 = select i1 %v60, i64 0, i64 %v41
   store i64 %.sel38, ptr %.s39
-  %v59 = load i64, ptr %.s39
-  store i64 %v59, ptr %.s36
+  %v61 = load i64, ptr %.s39
+  store i64 %v61, ptr %.s36
   br label %.join35
 .join35:
-  %v51 = load i64, ptr %.s36
+  %v53 = load i64, ptr %.s36
   %.r40 = insertvalue { ptr, i64, i64 } undef, ptr %v40, 0
-  %.r41 = insertvalue { ptr, i64, i64 } %.r40, i64 %v51, 1
+  %.r41 = insertvalue { ptr, i64, i64 } %.r40, i64 %v53, 1
   %.r42 = insertvalue { ptr, i64, i64 } %.r41, i64 %v42, 2
   ret { ptr, i64, i64 } %.r42
 .else3:
@@ -2737,6 +2738,19 @@ entry:
 .join4:
   %v7 = load ptr, ptr %.s6
   ret ptr %v7
+}
+
+define internal { ptr, i64, i64, i64 } @"os/host.ReadAt~82041fe9f9"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
+entry:
+  %.agg1 = call { ptr, i64, i64 } @gen_os_host_readat_2(ptr %v0, ptr %v1, i64 %v2)
+  %v3 = extractvalue { ptr, i64, i64 } %.agg1, 0
+  %v4 = extractvalue { ptr, i64, i64 } %.agg1, 1
+  %v5 = extractvalue { ptr, i64, i64 } %.agg1, 2
+  %.r3 = insertvalue { ptr, i64, i64, i64 } undef, ptr %v3, 0
+  %.r4 = insertvalue { ptr, i64, i64, i64 } %.r3, i64 %v4, 1
+  %.r5 = insertvalue { ptr, i64, i64, i64 } %.r4, i64 %v5, 2
+  %.r6 = insertvalue { ptr, i64, i64, i64 } %.r5, i64 0, 3
+  ret { ptr, i64, i64, i64 } %.r6
 }
 
 define internal range(i64 0, 536854529) i64 @"os/host.arg_hi~b517c4d3fb"(i64 range(i64 0, 32768) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {

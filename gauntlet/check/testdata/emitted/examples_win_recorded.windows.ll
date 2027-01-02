@@ -878,40 +878,40 @@ entry:
   %v205 = extractvalue { ptr, i64, i64, i64, ptr, i64, ptr, i64 } %.agg150, 6
   %v206 = extractvalue { ptr, i64, i64, i64, ptr, i64, ptr, i64 } %.agg150, 7
   %.c152 = call i32 @CloseHandle(ptr %v22)
-  %v212 = sext i32 %.c152 to i64
+  %v214 = sext i32 %.c152 to i64
   %.c153 = call i32 @CloseHandle(ptr %v90)
-  %v213 = sext i32 %.c153 to i64
-  %v215 = icmp eq i64 %v204, 0
-  br i1 %v215, label %.then155, label %.else156
+  %v215 = sext i32 %.c153 to i64
+  %v217 = icmp eq i64 %v204, 0
+  br i1 %v217, label %.then155, label %.else156
 .then155:
   %.c158 = call i32 @CloseHandle(ptr %v205)
-  %v217 = sext i32 %.c158 to i64
+  %v219 = sext i32 %.c158 to i64
   br label %.join157
 .else156:
   br label %.join157
 .join157:
-  %v220 = icmp eq i64 %v202, 1
-  br i1 %v220, label %.then160, label %.else161
+  %v222 = icmp eq i64 %v202, 1
+  br i1 %v222, label %.then160, label %.else161
 .then160:
-  %v223 = call ptr @"lang.render~51975752f6"(i64 %v206)
-  %v225 = call ptr @"lang.cat~ab79d9f940"(ptr %v223)
-  %v226 = call i64 @gen_say(ptr %v225)
-  %v227 = getelementptr i8, ptr %v225, i64 0
-  %v228 = getelementptr i8, ptr %v227, i64 0
-  %v230 = call i1 @term.lang.text_drop(ptr %v228, i64 1)
+  %v225 = call ptr @"lang.render~51975752f6"(i64 %v206)
+  %v227 = call ptr @"lang.cat~ab79d9f940"(ptr %v225)
+  %v228 = call i64 @gen_say(ptr %v227)
+  %v229 = getelementptr i8, ptr %v227, i64 0
+  %v230 = getelementptr i8, ptr %v229, i64 0
+  %v232 = call i1 @term.lang.text_drop(ptr %v230, i64 1)
   store i64 125, ptr %.s168
   br label %.join162
 .else161:
-  %v233 = call i64 @gen_follow(ptr %v203, ptr %v87, ptr %v1)
+  %v235 = call i64 @gen_follow(ptr %v203, ptr %v87, ptr %v1)
   %.c170 = call i32 @CloseHandle(ptr %v203)
-  %v234 = sext i32 %.c170 to i64
-  store i64 %v233, ptr %.s168
+  %v236 = sext i32 %.c170 to i64
+  store i64 %v235, ptr %.s168
   br label %.join162
 .join162:
-  %v221 = load i64, ptr %.s168
+  %v223 = load i64, ptr %.s168
   call void @ClosePseudoConsole(ptr %v153)
-  %v236 = call i64 @gen_drain_2(ptr %v87, ptr %v1)
-  store i64 %v221, ptr %.s172
+  %v238 = call i64 @gen_drain_2(ptr %v87, ptr %v1)
+  store i64 %v223, ptr %.s172
   store ptr %v199, ptr %.s173
   br label %.join131
 .join131:
@@ -924,9 +924,9 @@ entry:
   %v157 = load i64, ptr %.s127
   %v158 = load ptr, ptr %.s128
   %.c174 = call i32 @CloseHandle(ptr %v25)
-  %v240 = sext i32 %.c174 to i64
+  %v242 = sext i32 %.c174 to i64
   %.c175 = call i32 @CloseHandle(ptr %v87)
-  %v241 = sext i32 %.c175 to i64
+  %v243 = sext i32 %.c175 to i64
   store i64 %v157, ptr %.s176
   store ptr %v158, ptr %.s177
   br label %.join84

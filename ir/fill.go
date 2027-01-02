@@ -60,10 +60,10 @@ func FillDead(f *Func, s *Stmt) bool { return fillDead(f, s) }
 func fillDead(f *Func, s *Stmt) bool { return PlantFillDead || fillLoop(f, s) != nil }
 
 // fillLoop is the loop that the theorem finds to write every element of what s builds, nil where it finds none.
-func fillLoop(f *Func, s *Stmt) *Stmt { return loopThatFills(f, s, false) }
+func fillLoop(f *Func, s *Stmt) *Stmt { return loopThatFills(f, s, false, nil) }
 
 // loopThatFills is fillLoop, and with undecided it passes over what is claimed of the buffer: before the decision each store stands behind its own `require`, which reads the length and stores nothing.
-func loopThatFills(f *Func, s *Stmt, undecided bool) *Stmt {
+func loopThatFills(f *Func, s *Stmt, undecided bool, def map[V]*Stmt) *Stmt {
 	claims := func(st *Stmt) bool { return undecided && st.Op == ORequire }
 	var stmts []Stmt
 	var b0 V
@@ -73,14 +73,16 @@ func loopThatFills(f *Func, s *Stmt, undecided bool) *Stmt {
 	default:
 		return nil
 	}
-	def := map[V]*Stmt{}
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			for _, v := range r.Stmts[i].Res {
-				def[v] = &r.Stmts[i]
+	if def == nil { // what makes each value, where who asks has not found it
+		def = map[V]*Stmt{}
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				for _, v := range r.Stmts[i].Res {
+					def[v] = &r.Stmts[i]
+				}
 			}
-		}
-	})
+		})
+	}
 	konst := func(v V) (int64, bool) {
 		if d := def[v]; d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt {
 			return d.Lit.Int, true
@@ -88,7 +90,13 @@ func loopThatFills(f *Func, s *Stmt, undecided bool) *Stmt {
 		return 0, false
 	}
 	// a π of a table is the table, renamed on an arm
-	table := namesOf(f).root
+	var root func(V) V
+	table := func(v V) V {
+		if root == nil {
+			root = namesOf(f).root
+		}
+		return root(v)
+	}
 	// n and m denote the same count: one value, two equal constants, or by
 	// CONGRUENCE one pure arithmetic operation on the same counts (in SSA an
 	// operation is a function, so equal arguments give equal results): the
@@ -564,7 +572,7 @@ func (a *intervals) fillOf(made *Stmt) *Stmt {
 		if a.fills == nil {
 			a.fills = map[*Stmt]*Stmt{}
 		}
-		l = loopThatFills(a.f, made, true)
+		l = loopThatFills(a.f, made, true, a.def)
 		a.fills[made] = l
 	}
 	return l

@@ -215,19 +215,16 @@ func (p *Program) takesFunction(name string) bool {
 }
 
 // statesInvariant is whether a body has a loop with an `invariant`.
-func statesInvariant(t *core.Term) bool {
+func statesInvariant(t *core.Term) bool { return marked(t, core.LoopInvariantDef) }
+
+// statesAssert is whether a body has an `assert`.
+func statesAssert(t *core.Term) bool { return marked(t, core.AssertDef) }
+
+func marked(t *core.Term, mark string) bool {
 	if t == nil {
 		return false
 	}
-	if t.Kind == core.KStr && t.Str == core.LoopInvariantDef {
-		return true
-	}
-	for _, k := range t.Kids {
-		if statesInvariant(k) {
-			return true
-		}
-	}
-	return false
+	return t.Kind == core.KStr && t.Str == mark || slices.ContainsFunc(t.Kids, func(k *core.Term) bool { return marked(k, mark) })
 }
 
 // PlantInvariantEachCall proves whole only a definition that takes a function (TestALoopsInvariantIsProvenOnce).

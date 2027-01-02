@@ -67,3 +67,30 @@ func TestARunForInvariantsReachesNothing(t *testing.T) {
 		t.Errorf("PlantRunReaches: want a claim asked of nobody, and got %v", err)
 	}
 }
+
+// AND SO IS AN ASSERTION (ADR 0337): `2 * m == lo + hi` of the middle of two numbers was refused by nobody where the calls made were of two that are both even.
+func TestAFalseAssertIsRefusedWhereItIsWritten(t *testing.T) {
+	planted.Beside(t)
+	const mid = "fn mid(lo ∈ 0..1000, hi ∈ 0..1000) (Int) where lo <= hi { m = lo + (hi - lo) / 2\n assert CLAIM\n m }\n"
+	of := func(claim, main string) string {
+		return "use io\n" + strings.Replace(mid, "CLAIM", claim, 1) + "export fn main() () { io.print_int(" + main + ") }\n"
+	}
+	const no = "!an `assert` is false: 2 * m == lo + hi"
+	called := of("2 * m == lo + hi", "mid(2, 10)")
+	for _, c := range []struct{ what, src, want string }{
+		{"called where it holds", called, no},
+		{"and the values it is false at", called, "!false at: "},
+		{"called by nothing", of("2 * m == lo + hi", "3"), no},
+		{"true by the header's `where`", of("lo <= m && m <= hi", "mid(2, 11)"), "6"},
+		{"in an arm no value of the header's comes to", "use io\nfn f(n ∈ 0..10) (Int) { if n > 10 { assert n == 3\n 1 } else { 2 } }\nexport fn main() () { io.print_int(f(3)) }\n", "2"},
+		{"in an arm some come to", "use io\nfn f(n ∈ 0..10) (Int) { if n > 8 { assert n == 9\n 1 } else { 2 } }\nexport fn main() () { io.print_int(f(3)) }\n", "!an `assert` is false: n == 9"},
+		{"after one that says no more than the calls owe", "use io\nfn f(n ∈ 0..10) (Int) where n % 2 == 0 { assert n != 7\n n }\nexport fn main() () { io.print_int(f(4)) }\n", "4"},
+		{"of a table", "use io\nfn f(t ∈ Array(0..9)) (Int) where len(t) > 0 { assert t[0] < 9\n t[0] }\nexport fn main() () { io.print_int(f(array { 1, 2 })) }\n", "!an `assert` is false: t[0] < 9"},
+	} {
+		t.Run(c.what, func(t *testing.T) { answersOn(t, c.src, c.want, "go") })
+	}
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &eval.PlantFalseAssertUnasked, called, no, "go")
+}

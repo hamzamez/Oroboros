@@ -21,4 +21,4 @@ s is 45 at n = 10. What a body owes is owed at each call ([0204](0204-a-line-owe
 
 - **To prove it at the definition or refuse it.** Many a body needs what its caller knows, and an invariant that is right would be refused for want of a proof. A run says no only of what is false.
 - **The same of every `where` a body's calls owe**: `t[n]` in a function that is called with n < len(t) alone. It is a duty of the call and no sentence the body says of itself. Opened in its caller it is right.
-- **The same of an `assert`.** It is such a sentence too. It was not asked of hamza. Counted on 2027-01-02: of the 111 definitions with one that the corpus' programs stage, none is false at a value its header allows, so no program would be refused.
+- **The same of an `assert`.** It is such a sentence too. It was not asked of hamza. Counted on 2027-01-02: of the 111 definitions with one that the corpus' programs stage, none is false at a value its header allows, so no program would be refused. hamza said yes to it the same day: [0337](0337-a-written-assert-is-of-its-definition.md).

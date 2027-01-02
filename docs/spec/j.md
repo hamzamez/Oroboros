@@ -166,7 +166,8 @@ naming `inout` and the claim that says what is given back.
 These three paragraphs are the reader's words: `TestJsKeywordsAreTheReadersKeywords`
 (emit/inventory_test.go) reads every word a token is compared against in core/jparse.go and
 core/jreadtarget.go, and requires the paragraphs to list that set, less the two operands of repr the target loader reads (word, narrow). `assert` is built
-(ADR 0145, stage 2): `assert φ` a statement of a block, a sequent at its point, φ assumed after it.
+(ADR 0145, stage 2): `assert φ` a statement of a block, a sequent at its point, φ assumed after it. It is said of the
+definition at every value its header takes, and refused where a run finds it false, whatever the calls are (ADR 0337).
 The logic's symbols are `∀ x ∈ S : φ`, `∃ x ∈ S : φ`, `⇒` (right-associative) and `⇔`, below `||`,
 in `where`, `ensure`, `assert` and `invariant`, and in a host declaration's `ensure` (ADR 0145 L1,
 L2, L5); a formula's conjunction, disjunction and negation are the computation's `&&`, `||`, `!`. **Not built:

@@ -10,7 +10,7 @@ import (
 	"github.com/hamzamez/oroboros/tally"
 )
 
-// A LOOP'S INVARIANT IS SAID OF ITS DEFINITION, at every value its header takes (ADR 0333). Each call owes it of the values it gives, so one that is false at some other value was refused by nobody: the program was right, and its text was not. What a body says is proven at its calls still, as it
+// A LOOP'S INVARIANT, AND AN ASSERTION, IS SAID OF ITS DEFINITION, at every value its header takes (ADR 0333). Each call owes it of the values it gives, so one that is false at some other value was refused by nobody: the program was right, and its text was not. What a body says is proven at its calls still, as it
 // may need what they know. Here it is run at values of the header's sets, and where a run is false at it, so is the text.
 
 // InvariantsRun counts the definitions whose invariants were run.
@@ -18,6 +18,12 @@ var InvariantsRun tally.N
 
 // PlantFalseInvariantUnasked leaves an invariant to the calls that are made, as before (TestAFalseInvariantIsRefusedWhereItIsWritten).
 var PlantFalseInvariantUnasked bool
+
+// PlantFalseAssertUnasked leaves an assertion to the calls that are made, as before (TestAFalseAssertIsRefusedWhereItIsWritten).
+var PlantFalseAssertUnasked bool
+
+// assertFalse begins what is said of an assertion that is false.
+const assertFalse = "an `assert` is false: "
 
 // PlantFalseRemembered says nothing of an invariant that another compile found false (the same test).
 var PlantFalseRemembered bool
@@ -28,7 +34,7 @@ func (p *Program) invariantsRun() {
 	}
 	var ns []string
 	for n, d := range p.Defs {
-		if d != nil && d.Kind == core.KFn && !p.wholes[n] && !slices.Contains(p.Resolved.Exports, n) && p.logicKind(n) == "" && len(p.familyAt(n)) == 0 && statesInvariant(d) {
+		if d != nil && d.Kind == core.KFn && !p.wholes[n] && !slices.Contains(p.Resolved.Exports, n) && p.logicKind(n) == "" && len(p.familyAt(n)) == 0 && (statesInvariant(d) || statesAssert(d) && !PlantFalseAssertUnasked) {
 			ns = append(ns, n)
 		}
 	}
@@ -48,11 +54,13 @@ func (p *Program) invariantsRun() {
 				}
 				f, err := p.stagedAtUnknowns(n)
 				if err == nil {
-					msg = ir.RunFalse(p.Target, f, func(c *ir.Claim) bool { return strings.HasPrefix(c.Say, core.LoopInvariantDef) })
+					msg = ir.RunFalse(p.Target, f, func(c *ir.Claim) bool {
+						return strings.HasPrefix(c.Say, core.LoopInvariantDef) || strings.HasPrefix(c.False, assertFalse) && !PlantFalseAssertUnasked
+					})
 				}
 				return msg == ""
 			}
-			if !p.theorem(n, "its invariants, run\n"+p.reads(n), run) && msg == "" && !PlantFalseRemembered {
+			if !p.theorem(n, "its invariants and assertions, run\n"+p.reads(n), run) && msg == "" && !PlantFalseRemembered {
 				run() // false as another compile found, whose words are not kept
 			}
 			if msg != "" {

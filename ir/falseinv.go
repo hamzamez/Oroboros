@@ -26,7 +26,7 @@ func RunFalse(tg *emit.Target, f *Func, asked func(*Claim) bool) string {
 	u.slice(falseJudge)
 	for s := range f.owing() {
 		if no, ran := u.no[s.Claim]; ran {
-			said := s.Claim.Say
+			said := cmp.Or(s.Claim.False, s.Claim.Say)
 			if said == "" {
 				said = s.Claim.What
 			}

@@ -1096,7 +1096,7 @@ func (e *ev) where(t Where, en *env) {
 		if t.Src != nil && !PlantAssertUnwritten {
 			at = core.ShowTerm(t.Src)
 		}
-		e.requireSaying(p, args, t.Def, e.what(p, args), "an `assert` does not follow at its point: "+at, "an `assert` is false: "+at)
+		e.requireSaying(p, args, t.Def, e.what(p, args), "an `assert` does not follow at its point: "+at, assertFalse+at)
 		return
 	}
 	e.requireSaying(p, args, t.Def, e.what(p, args), say, "")

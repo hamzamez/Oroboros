@@ -107,11 +107,15 @@ func TestARunGoesIntoABody(t *testing.T) {
 	}
 	for _, c := range cases {
 		*c.plant = true
+		if eval.CloseFrom = 1; c.src == readKept { // compiled once, `readinto` is where the host says it, and is believed: it is said within a function proven whole where that is written out
+			eval.CloseFrom = 0
+		}
 		if n, err := compile(c.target, c.src); err == nil || !strings.Contains(err.Error(), "a run against a host") {
 			t.Errorf("%s: the fault is not found: %d opened, %v", c.what, n, err)
 		}
 		*c.plant = false
 	}
+	eval.CloseFrom = 1
 	// the false relation, where a run makes up the answer, where it asks nothing of what is known of it, and where what it finds opens the body and is told to nobody, as it was
 	ir.PlantRelationsUnasked = true
 	defer func() { ir.PlantRelationsUnasked = false }()

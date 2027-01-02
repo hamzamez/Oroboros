@@ -1410,11 +1410,18 @@ func (t *takenCtx) makes(s *Stmt, h lockState, next *lockState) {
 		if !kept && !strings.HasPrefix(t.f.Types[v], "array ") {
 			continue
 		}
+		// WHAT A BODY WAS LENT TO WRITE and answers is its caller's storage (ADR 0336), and numbers written in it are no part of an object it was given beside it: a file's bytes are read once the file is closed
+		if s.Op == OCall && ok && p.Program && j < p.Lends() && ofNumbers(t.f.Types[v]) && !PlantLentIsAPart {
+			continue
+		}
 		if t.w.mem(v) && !(s.Op == OCall && ok && p.Gives(j)) {
 			next.part[v] = true
 		}
 	}
 }
+
+// PlantLentIsAPart takes a table of numbers that a body was lent for a part of an object it was given (TestABodyLentATableIsCompiledOnce).
+var PlantLentIsAPart bool
 
 // chosen says a truth's value on this path.
 func (h *lockState) chosen(t *takenCtx, c V, b int64) {

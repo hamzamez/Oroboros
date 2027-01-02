@@ -23,6 +23,9 @@ import (
 // verbs are the holes of a format, at which a sentence is cut; and `|`, which parts a test's alternatives.
 var verbs = regexp.MustCompile(`%[-+# 0-9.]*[a-zA-Z]|\||\x00`)
 
+// words are two of them, one after the other: what a sentence has and a set or a call written out, `(String, String)`, has not.
+var words = regexp.MustCompile(`\pL \pL`)
+
 // shortest is the length from which a piece of text is a sentence's and not a word that stands in many.
 const shortest = 16
 
@@ -32,7 +35,7 @@ type quote struct {
 	gone bool // its line says it asks for a text that is gone
 }
 
-// quotesOf are the pieces of src's strings, each long enough and of more than one word.
+// quotesOf are the pieces of src's strings, each long enough and with two words of a sentence.
 func quotesOf(src []byte) []quote {
 	var out []quote
 	fset := token.NewFileSet()
@@ -54,7 +57,7 @@ func quotesOf(src []byte) []quote {
 		}
 		at := file.Line(pos)
 		for _, p := range verbs.Split(strings.ReplaceAll(text, "%%", "%"), -1) {
-			if p = strings.TrimSpace(p); len(p) >= shortest && strings.Contains(p, " ") {
+			if p = strings.TrimSpace(p); len(p) >= shortest && words.MatchString(p) {
 				out = append(out, quote{p, at, strings.Contains(string(lines[at-1]), "// gone")})
 			}
 		}

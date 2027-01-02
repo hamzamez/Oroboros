@@ -547,7 +547,7 @@ The message has put the starting values in for you: `s` is 0, and 1 is not at mo
 **An invariant is a statement about the function, not about today's calls of it.** This sum of the
 numbers below `n` is called once, with 3, and there it is true that `s` never passes 20:
 
-<!-- file docs/book/code/claims/no-every.oro -->
+<!-- file docs/book/code/claims/no-every-call.oro -->
 ```oro
 use io
 
@@ -563,13 +563,13 @@ export fn main() {
 }
 ```
 
-<!-- gen go docs/book/code/claims/no-every.oro -->
+<!-- gen go docs/book/code/claims/no-every-call.oro -->
 ```
 oro: below, line 4: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20
-  false at: n = 10
+  false at: n = 7, s = 21, i = 6
 ```
 
-The header allows 10, and there `s` reaches 45. Somebody reading `below` would believe the line, and
+The header allows 7, and there, after the round in which `i` is 6, `s` is 21. Somebody reading `below` would believe the line, and
 the next call might lean on it. So the compiler tries it at values the header allows, and refuses it
 where it is written.
 

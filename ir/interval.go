@@ -958,6 +958,7 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	a.thresh = thresholds(tg, f)
 	for _, x := range f.Params {
 		a.fs[x] = a.declared(f.Types[x])
+		a.hostFilled(x)
 		a.rowsOf(x)
 	}
 	return a
@@ -1549,6 +1550,11 @@ func (a *intervals) stmtOf(s *Stmt, args []fact) {
 	case OEq, ONe, OLt, OLe, OGt, OGe:
 		one(fact{v: rangeIV(0, 1)})
 	case OCall:
+		defer func() {
+			for _, v := range s.Res {
+				a.hostFilled(v)
+			}
+		}()
 		p := a.tg.Prims.At(s.Name)
 		// A LENT STATEMENT'S VALUE comes after the buffers it is lent, whose versions the λ's fixpoint gives (below); taken as its first result, a buffer
 		// lent to JavaScript's forEach had the length of the table it walks (dups-2026-12-20). PlantLentStatementFirst.

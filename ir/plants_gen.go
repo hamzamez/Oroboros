@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1256 planted faults, registered so that a memo can key on the active ones.
+// 1260 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -371,6 +371,7 @@ func init() {
 		"PlantFiniteModWraps":               &PlantFiniteModWraps,
 		"PlantFiniteWraps":                  &PlantFiniteWraps,
 		"PlantFirstFactorIsTheLargest":      &PlantFirstFactorIsTheLargest,
+		"PlantFirstFalseSaid":               &PlantFirstFalseSaid,
 		"PlantFitCount":                     &PlantFitCount,
 		"PlantFitEveryOp":                   &PlantFitEveryOp,
 		"PlantFitOfOneWord":                 &PlantFitOfOneWord,
@@ -561,6 +562,7 @@ func init() {
 		"PlantLentByTheHolder":              &PlantLentByTheHolder,
 		"PlantLentBytesLeave":               &PlantLentBytesLeave,
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
+		"PlantLentIsAPart":                  &PlantLentIsAPart,
 		"PlantLentIsNotLentOn":              &PlantLentIsNotLentOn,
 		"PlantLentIsOwned":                  &PlantLentIsOwned,
 		"PlantLentLengthUnknown":            &PlantLentLengthUnknown,
@@ -779,6 +781,7 @@ func init() {
 		"PlantPairsKeepAll":                 &PlantPairsKeepAll,
 		"PlantPairsSearched":                &PlantPairsSearched,
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
+		"PlantParameterUnfilled":            &PlantParameterUnfilled,
 		"PlantParameterUnshared":            &PlantParameterUnshared,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
 		"PlantPartGivenBack":                &PlantPartGivenBack,
@@ -1241,6 +1244,7 @@ func init() {
 		"PlantWrapOfOneWidth":               &PlantWrapOfOneWidth,
 		"PlantWrapUnstated":                 &PlantWrapUnstated,
 		"PlantWrappedReadExact":             &PlantWrappedReadExact,
+		"PlantWriteOfABufferAlone":          &PlantWriteOfABufferAlone,
 		"PlantWritesNoBranch":               &PlantWritesNoBranch,
 		"PlantWrittenTextMade":              &PlantWrittenTextMade,
 		"PlantXorQuantified":                &PlantXorQuantified,

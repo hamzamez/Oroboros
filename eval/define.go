@@ -433,13 +433,20 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params, e.b.Asked()...)
 	e.tellCopies()
+	if !PlantDefinitionUnnamed {
+		e.binders(body.Region) // and its loops' variables their own: a table's claim was false at nothing
+	}
 	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
 		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided
 		// ITS PARAMETERS HAVE THE HEADER'S NAMES in what is said of a refusal, `false at: t = 5`: they had none, and the values a claim was false at were left out
 		if !PlantDefinitionUnnamed {
 			f.ParamNames = make([]string, len(params))
 			for i, q := range sig.Params {
-				if d, ok := e.read(as[i]).(dyn); ok {
+				x := e.read(as[i])
+				if t, ok := x.(tab); ok && len(t.cols) == 1 {
+					x = t.cols[0]
+				}
+				if d, ok := x.(dyn); ok {
 					if k := slices.Index(params, d.v); k >= 0 {
 						f.ParamNames[k] = q.Name
 					}

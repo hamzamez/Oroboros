@@ -428,7 +428,7 @@ pub fn print(ir ∈ String) (result.Result(String, String)) {
 
 <!-- gen loud docs/book/code/printer/area.oro -->
 ```
-oro: the printer of target "loud", docs\book\code\printer\print\loud.oro: main, line 19: argument 1 of printed, at its pure arrow f, runs an effect: a pure arrow's argument is a function, which writes no place it captures and runs no effect (ADR 0178)
+oro: the printer of target "loud", docs\book\code\printer\print\loud.oro: main, line 22: argument 1 of printed, at its pure arrow f, runs an effect: a pure arrow's argument is a function, which writes no place it captures and runs no effect (ADR 0178)
 ```
 
 Read it from *runs an effect*. A pure arrow is [§46.5](proofs.md#claims-about-a-function)'s: the compiler takes `print` as a function

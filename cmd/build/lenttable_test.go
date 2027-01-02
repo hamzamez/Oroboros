@@ -50,6 +50,14 @@ export fn main() () {
 }
 `
 
+// lentRead reads files into what the library's `readall` lends `readinto`.
+const lentRead = `use io
+use os
+use result
+fn odd(f ∈ String) (Int) where nulfree(f) { case os.ReadFile(f) { result.'ok(b) -> len(b) % 2; result.'err(e) -> 3 } }
+export fn main() () { io.print_int(odd("no such a") + odd("no such b")) }
+`
+
 // lentMade lends a table made while running, whose storage ends after the body's answer is read.
 const lentMade = `use io
 use os
@@ -85,6 +93,10 @@ func TestABodyLentATableIsCompiledOnce(t *testing.T) {
 			}
 		}
 	}
+	// and what is read into it is no part of the file's handle, which is given up before the bytes are read
+	if fell, _ := ask(lentRead, "6", "windows"); fell != 0 {
+		t.Errorf("%d bodies opened of a file read into what its caller lends", fell)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -97,6 +109,7 @@ func TestABodyLentATableIsCompiledOnce(t *testing.T) {
 		{"PlantLentLeftApart", &eval.PlantLentLeftApart, lentWide, wide, "go", false},
 		{"PlantLentToABodyBorrowed", &ir.PlantLentToABodyBorrowed, lentMade, made, "windows", false},
 		{"PlantLentToABodyUnfixed", &ir.PlantLentToABodyUnfixed, lentWide, wide, "go", false},
+		{"PlantLentIsAPart", &ir.PlantLentIsAPart, lentRead, "6", "windows", false},
 		{"PlantLentTableOpened", &eval.PlantLentTableOpened, lentState, state, "go", true},
 		{"PlantMadeOfZeroOpened", &eval.PlantMadeOfZeroOpened, lentState, state, "go", true},
 	} {

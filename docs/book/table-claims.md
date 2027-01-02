@@ -195,11 +195,10 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
 oro: search, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
-  known: 0 <= lo, lo <= 0
-  false at: lo = 0, hi = 0
+  false at: a = array { 1 }, t = 0, lo = 0, hi = -1
 ```
 
-Refused. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
+Refused, with a table of one number at which it goes wrong. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
 nothing says so: the search has skipped a square it never read. A test finds this bug only if
 the target happens to sit on the skipped square.
 
@@ -252,7 +251,7 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
 oro: pmax, line 9: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
-  false at: i = 3
+  false at: t = array { 0, 1 }, i = 2
 ```
 
 With the greater one stored:

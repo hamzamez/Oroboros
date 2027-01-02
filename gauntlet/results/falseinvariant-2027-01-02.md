@@ -7,7 +7,7 @@ fn f(n ∈ 0..10) (Int) {
     loop i = 0, s = 0 invariant s <= 20 { i >= n -> s; else -> again(i + 1, s + i) }
 }
 f(3)            // f, line 2: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20
-                //   false at: n = 10
+                //   false at: n = 7, s = 21, i = 6
 ```
 
 It was accepted: f(3) keeps it, and what a body owes is each call's.
@@ -17,7 +17,13 @@ It was accepted: f(3) keeps it, and what a body owes is each call's.
 - Each definition with an invariant that is no entry point and is not proven whole is staged at unknowns of its header's sets and run, by the runs that find a false claim of an entry point (`ir.RunFalse`, `eval/falseinv.go`). No proof is sought.
 - That nothing was found is kept on disk, as a proof is. That something was is run again, for its words.
 
-What failed first: the second compile of a false one was accepted. The disk said that the run had not held, without its reason, and the pass went on.
+- The values are said by their names, a table's too, and of the runs that are false the one said in the fewest letters is told: `t = 0` where the first drawn was `t = -73786976294837980190`. That costs as many runs again, of a program that is refused and of no other.
+
+What failed first:
+
+- The second compile of a false one was accepted. The disk said that the run had not held, without its reason, and the pass went on.
+- What is staged only to be run must reach nothing. On Windows a first compile of a program that reads its arguments was told that a claim inside the library's `ReadFile` was asked of nobody, and a second compile, which had the answer, was told nothing.
+- An example of the book was replaced by this step's own, of the same name; each chapter being checked found it.
 
 ## Not found
 
@@ -25,7 +31,7 @@ A run draws values, so an invariant that is false at few of them can pass, and i
 
 ## Checked
 
-`TestAFalseInvariantIsRefusedWhereItIsWritten`, six false and two true; `PlantFalseInvariantUnasked` and `PlantFalseRemembered` seen. @@CORPUS@@
+`TestAFalseInvariantIsRefusedWhereItIsWritten`, six false and two true; `PlantFalseInvariantUnasked`, `PlantFalseRemembered` and `PlantFirstFalseSaid` seen. @@CORPUS@@
 
 ## Paid and bought
 
@@ -33,6 +39,6 @@ A run draws values, so an invariant that is false at few of them can pass, and i
 |---|---|
 | bought | a sentence in a program that is false is not accepted |
 | compiler | about 90 lines |
-| compile time | @@TIME@@ |
+| compile time | the run is 1.8% of freight's compile and 2% of card's, by their profiles |
 | refusals of right programs | @@REFUSED@@ |
 | emitted text | none can change: what it stages is thrown away |

@@ -29,7 +29,7 @@ export fn main() { io.print_int(total(array { 1, 0, 0, 5 })) }
 		}
 		return err.Error(), ir.Searches.Get() + ir.SearchesWide.Get() - from
 	}
-	for _, c := range []struct{ src, says string }{{adds, "s = 1"}, {rare, "d = "}, {named, "n = "}} {
+	for _, c := range []struct{ src, says string }{{adds, "t = array { 0 }, i = 1, s = 0"}, {rare, "d = "}, {named, "n = "}} {
 		said, n := asked(c.src)
 		if n != 0 {
 			t.Errorf("a proof of what is false was sought %d times:\n%s", n, said)
@@ -105,7 +105,10 @@ export fn pick(names ∈ Array(String), order ∈ Array(Int)) (String) where len
 	func() {
 		ir.PlantConstantsGuessed = true
 		defer func() { ir.PlantConstantsGuessed = false }()
-		if said, n := asked(adds); n == 0 {
+		// in an entry point, whose invariants no run of its definition asks first (ADR 0333)
+		const constants = "use io\nexport fn main() {\n    t = array { 1, 0, 0, 5 }\n" +
+			"    io.print_int(loop i = 0, s = 0 invariant 0 <= i && i <= len(t) && s >= i { i >= len(t) -> s; else -> again(i + 1, s + t[i]) })\n}\n"
+		if said, n := asked(constants); n == 0 {
 			t.Errorf("a table of constants is made up, and its claim is found false: %s", said)
 		}
 	}()

@@ -111,7 +111,7 @@ func faultElsewhere() bool {
 var ofTheRuns = map[string]bool{
 	"ir.PlantConstantsGuessed": true, "ir.PlantUnsaidBelieved": true, "ir.PlantSymbolsMadeUp": true, "ir.PlantSettledOutside": true, "ir.PlantUnmetRefuses": true,
 	"ir.PlantProvenElsewhereUnread": true, "ir.PlantBrokenLawUnsaid": true, "ir.PlantNameOfTwo": true, "eval.PlantDefinitionUnnamed": true,
-	"eval.PlantUntoldExplained": true, "ir.PlantTextsSaidAsNumbers": true, // what a refusal costs, and nothing is proven by them
+	"ir.PlantFirstFalseSaid": true, "eval.PlantUntoldExplained": true, "ir.PlantTextsSaidAsNumbers": true, // what a refusal costs, and nothing is proven by them
 }
 
 // done is whether no run is left to make.

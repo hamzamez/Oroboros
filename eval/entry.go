@@ -537,7 +537,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 					if el := core.CellElem(ps[i].Type); el != "" && !PlantEntryPlaceUndeclared {
 						ts = append(ts, p.resultLeaves(el)...)
 					} else {
-						ts = append(ts, ps[i].Type) // as written: its class is its parameter's, which fixes it
+						ts = append(ts, p.Target.UnfoldType("", ps[i].Type)) // its class is its parameter's, which fixes it
 					}
 				}
 				if produced := len(e.results(v)); produced == declared+len(ts) && !PlantEntryBackUndeclared {

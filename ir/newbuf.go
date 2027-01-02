@@ -1,6 +1,10 @@
 package ir
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/hamzamez/oroboros/emit"
+)
 
 // A BUFFER AS A STATEMENT (spec/eval.md §7): `new` is `build` without its region, so what a region said of its buffer, which
 // calls write it and what comes after it, is read off the buffer's versions.
@@ -104,7 +108,7 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 					continue
 				}
 				for j, x := range s.Args {
-					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
+					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") && !(known && writesIn(p, j)) || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
 						continue
 					}
 					// A FUNCTION OF THE PROGRAM WRITES THE TABLE IT IS LENT, AND NO TABLE IT IS GIVEN TO READ: taken for a host that may write it, one that compared a table of bytes with another
@@ -130,6 +134,32 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 	w, ok := a.written[a.roots(b)]
 	return w, ok
 }
+
+// writesIn says that a call's function declares that it writes the table at argument j. ASKED OF THE DECLARATION and not of the value's type: while the sets of a body are sought, a table it is lent is typed as one that is read (hullsOf), and its
+// writes were then no host's (filledparam-2027-01-02).
+func writesIn(p emit.Prim, j int) bool {
+	return j < len(p.Args) && strings.HasPrefix(p.Args[j], "buffer") && !PlantWriteOfABufferAlone
+}
+
+// PlantWriteOfABufferAlone records a host's write in a table typed a buffer alone (TestAHostFillsWhatItIsLent).
+var PlantWriteOfABufferAlone bool
+
+// hostFilled adds to what the elements of v may be all that hosts store in it. A table has one storage for all its versions, and a host given a part of it, or all of it, makes no version: so wherever a table begins for this function, where it is made, where it is
+// lent by a caller and where a call it was lent to hands it back, it is of what hosts write in it too. Asked where one is made alone, a parameter `b ∈ Array(0..9) inout` was 0..9 after a file had been read into it (filledparam-2027-01-02).
+func (a *intervals) hostFilled(v V) {
+	f := &a.fs[v]
+	if PlantParameterUnfilled || !f.hasEl {
+		return
+	}
+	if w, ok := a.hostWritesTo(v); ok {
+		if el := joinIV(f.el, w); el != f.el {
+			f.el, f.cols = el, columns{}
+		}
+	}
+}
+
+// PlantParameterUnfilled reads a table that a function is lent, or is handed back, as what its header says alone (TestAHostFillsWhatItIsLent).
+var PlantParameterUnfilled bool
 
 // PlantBodyWritesWhatItReads has a function of the program write every table it is given (TestAFunctionWritesNoTableItReads).
 var PlantBodyWritesWhatItReads bool

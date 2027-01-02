@@ -41,6 +41,7 @@ func TestARoundThatGoesOnIsReadBefore(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantEndsUnasked = true // the theorem by itself: the prover, asked where it fails, proves two of these its own way (ADR 0329)
 	for _, c := range []struct {
 		plant *bool
 		name  string
@@ -51,12 +52,16 @@ func TestARoundThatGoesOnIsReadBefore(t *testing.T) {
 		{&ir.PlantUnboundedKeepsItsEnd, "PlantUnboundedKeepsItsEnd", half},
 		{&ir.PlantLongShiftAnything, "PlantLongShiftAnything", shift},
 	} {
+		if !ends(c.body) {
+			t.Errorf("the theorem alone does not prove that %s ends", c.body)
+		}
 		*c.plant = true
 		if ends(c.body) {
 			t.Errorf("under %s, %s is proven to end still", c.name, c.body)
 		}
 		*c.plant = false
 	}
+	ir.PlantEndsUnasked = false
 }
 
 // WHAT IS PROVEN TO END ENDS: loops of two variables drawn at random, of guards and steps that may or may not bring them down, and each the compiler proves is run from every small start. One that goes on for longer than its states could last is a

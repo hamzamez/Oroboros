@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -61,11 +62,24 @@ export fn f(k ∈ 0..99, c ∈ 0..9) (Int) {
 		name  string
 		body  string
 		want  int
-	}{{&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", way, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", called, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", onward, 1}, {&eval.PlantPartOwnEachRound, "PlantPartOwnEachRound", given, 2}} {
+	}{{&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", way, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", called, 1}} {
 		*c.plant = true
 		if n := made(c.body); n <= c.want {
 			t.Errorf("%s: %d tables made, no more than without it:\n%s", c.name, n, c.body)
 		}
 		*c.plant = false
 	}
+	// and a loop that is given the part by a function: what it is of is known in the loop where its copy is made in front of it, and a queue's set was asked of who took from it
+	desk, err := os.ReadFile("../../examples/containers/desk.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := genGo(t, string(desk)); err != nil {
+		t.Error(err)
+	}
+	eval.PlantPartOwnEachRound = true
+	if _, err := genGo(t, string(desk)); err == nil {
+		t.Error("PlantPartOwnEachRound: the queue in a loop is compiled as with the rule")
+	}
+	eval.PlantPartOwnEachRound = false
 }

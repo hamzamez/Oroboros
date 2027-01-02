@@ -18,9 +18,11 @@ func TestAFalseInvariantIsRefusedWhereItIsWritten(t *testing.T) {
 	const sum = "{ loop i = 0, s = 0 invariant s <= 20 { i >= n -> s; else -> again(i + 1, s + i) } }\n"
 	const no = "!a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20"
 	called := "use io\nfn f(n ∈ 0..10) (Int) " + sum + "export fn main() () { io.print_int(f(3)) }\n"
+	small := "use io\nfn f(n ∈ Int) (Int) { loop i = 0 invariant n <= 5 { i >= 3 -> i; else -> again(i + 1) } }\nexport fn main() () { io.print_int(f(3)) }\n"
 	for _, c := range []struct{ what, src, want string }{
 		{"called where it holds", called, no},
-		{"and the value it is false at", called, "!false at: n = 10"},
+		{"and the values it is false at", called, "!false at: n = 7, s = 21, i = 6"},
+		{"and of an integer of any size a small one", small, "!false at: n = 6"},
 		{"called by nothing", "use io\nfn f(n ∈ 0..10) (Int) " + sum + "export fn main() () { io.print_int(3) }\n", no},
 		{"beside a claim that holds", "use io\nfn f(n ∈ 0..10) (r ∈ Int) ensure r >= 0 " + sum + "export fn main() () { io.print_int(f(3)) }\n", no},
 		{"on entry", "use io\nfn f(n ∈ 0..10, k ∈ 0..10) (Int) { loop i = k, s = 0 invariant i <= n { i >= n -> s; else -> again(i + 1, s + i) } }\nexport fn main() () { io.print_int(f(3, 1)) }\n", "!a loop's invariant does not hold on entry: k <= n"},
@@ -35,6 +37,7 @@ func TestAFalseInvariantIsRefusedWhereItIsWritten(t *testing.T) {
 	}
 	withFault(t, &eval.PlantFalseInvariantUnasked, called, no, "go")
 	withFault(t, &eval.PlantFalseRemembered, called, no, "go") // found false before, by the first of these
+	withFault(t, &ir.PlantFirstFalseSaid, small, "!false at: n = 6", "go")
 }
 
 // WHAT IS STAGED ONLY TO BE RUN ASKS NOTHING and reaches nothing. A first compile on Windows of a program that reads its arguments was told that what the library's `ReadFile` is given "was asked of nobody": a loop beside it had been run for its

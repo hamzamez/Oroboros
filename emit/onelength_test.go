@@ -25,8 +25,15 @@ func TestATableHasOneLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantEndsUnasked = true // by the size-change theorem alone: the prover, asked where it fails, knows a length for what it is (ADR 0329)
+	if !ends("len(b)") {
+		t.Error("the theorem alone does not prove it")
+	}
 	ir.PlantComputedAgainApart = true
-	defer func() { ir.PlantComputedAgainApart = false }()
+	defer func() {
+		ir.PlantComputedAgainApart = false
+		ir.PlantEndsUnasked = false
+	}()
 	if ends("len(b)") {
 		t.Error("with each length another value the loop is still proven: the test sees nothing")
 	}

@@ -1,0 +1,12 @@
+use io
+
+fn below(n ∈ 0..10) (Int) {
+    loop i = 0, s = 0 invariant s <= 20 {
+        i >= n -> s
+        else -> again(i + 1, s + i)
+    }
+}
+
+export fn main() {
+    io.print_int(below(3))
+}

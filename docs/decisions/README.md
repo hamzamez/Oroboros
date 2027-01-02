@@ -370,3 +370,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0333](0333-a-written-invariant-is-of-its-definition.md) | A loop's invariant is said of its definition at every value its header takes: it is run there, and refused where a run finds it false, called or not |
 | [0334](0334-a-function-may-receive-a-set-it-is-given.md) | `fn newest(M, first ∈ M) (M) receive M`: a function may receive a set that it is given, called in a process that takes that set, or begun by `start` at any |
 | [0335](0335-an-export-answers-its-places.md) | An exported function answers what is left in each place it is lent, then its own answer: `n ∈ 0..9 inout` is `func Bump(n int) int` |
+| [0336](0336-a-body-answers-what-it-leaves.md) | A body compiled once answers what it leaves in a place it is lent, and the call writes it back: built for numbers and texts, a table's storage to follow |

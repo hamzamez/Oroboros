@@ -246,9 +246,9 @@ export fn count(s ∈ go.bytestring, k ∈ 0..1000000) (0..2^63-1) {
 	if !strings.Contains(got, ":= func(") {
 		t.Error("the fault of closures changes nothing")
 	}
-	ir.PlantLentMarkCompared = true
+	ir.PlantLentMarkCompared, ir.PlantLentUnseeded = true, true // the two were of one type since what is lent is a buffer from the start: with that off, they are told apart by the mark alone
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
-	ir.PlantLentMarkCompared = false
+	ir.PlantLentMarkCompared, ir.PlantLentUnseeded = false, false
 	if err == nil || !strings.Contains(err.Error(), "lent parameter") {
 		t.Errorf("with the mark compared: %v", err)
 	}

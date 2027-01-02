@@ -52,10 +52,10 @@ func TestALentBufferIsNoalias(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// kept by the old compiler as shift~lent, outlined by the evaluator as shift~<its hash>, once per shape
+	// outlined as shift~<its hash>, once per shape, or a body compiled apart, x_shift
 	var lines []string
 	for _, l := range strings.Split(code, "\n") {
-		if strings.HasPrefix(l, "define") && strings.Contains(l, "shift~") {
+		if strings.HasPrefix(l, "define") && (strings.Contains(l, "shift~") || strings.Contains(l, "@x_shift(")) {
 			lines = append(lines, l)
 		}
 	}

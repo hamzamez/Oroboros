@@ -245,9 +245,8 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-small.oro -->
 ```
-oro: first, line 4: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
-  known: 2 < 3 * n, 3 * n <= 60
-  false at: n = 4
+oro: first, line 4: an `assert` is false: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+  false at: t = array { 11 }
 ```
 
 <!-- run go docs/book/code/claims/no-small.oro -checked -->

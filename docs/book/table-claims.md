@@ -321,6 +321,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 <!-- gen go docs/book/code/claims/no-zero.oro -->
 ```
 oro: last_zero, line 4: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
+  false at: a = array { 1, 0 }
 ```
 
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:

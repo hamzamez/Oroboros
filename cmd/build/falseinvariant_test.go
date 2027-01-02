@@ -85,6 +85,7 @@ func TestAFalseAssertIsRefusedWhereItIsWritten(t *testing.T) {
 		{"in an arm no value of the header's comes to", "use io\nfn f(n ∈ 0..10) (Int) { if n > 10 { assert n == 3\n 1 } else { 2 } }\nexport fn main() () { io.print_int(f(3)) }\n", "2"},
 		{"in an arm some come to", "use io\nfn f(n ∈ 0..10) (Int) { if n > 8 { assert n == 9\n 1 } else { 2 } }\nexport fn main() () { io.print_int(f(3)) }\n", "!an `assert` is false: n == 9"},
 		{"after one that says no more than the calls owe", "use io\nfn f(n ∈ 0..10) (Int) where n % 2 == 0 { assert n != 7\n n }\nexport fn main() () { io.print_int(f(4)) }\n", "4"},
+		{"of a function whose name has two words", strings.ReplaceAll(called, "mid(", "mid_of("), "!mid_of, line 3: an `assert` is false"},
 		{"of a table", "use io\nfn f(t ∈ Array(0..9)) (Int) where len(t) > 0 { assert t[0] < 9\n t[0] }\nexport fn main() () { io.print_int(f(array { 1, 2 })) }\n", "!an `assert` is false: t(0) < 9"},
 	} {
 		t.Run(c.what, func(t *testing.T) { answersOn(t, c.src, c.want, "go") })

@@ -1110,6 +1110,9 @@ func (p *parser) nameBound(what string) (string, error) {
 // PlantLiteralIsAParameter reads `fn f(0) { 1 }` as a function of one parameter that nothing names, as before (TestAParameterIsAName).
 var PlantLiteralIsAParameter bool
 
+// PlantSecondClauseTaken takes a header's second `where` or `ensure` in place of its first, as before: what the first said was owed by nobody (TestAHeaderGivesAClauseOnce).
+var PlantSecondClauseTaken bool
+
 // lamHeader reads a definition's parameters, result, clauses and body: a λ
 // carrying its claims (ADR 0051), the claim present when the header states a
 // set, a result, a precondition or a postcondition. An anonymous λ, `anon`,
@@ -1315,6 +1318,9 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			claim.Takes, claimed = s, true
 			continue
 		case p.accept("where"):
+			if claim.Pre != nil && !PlantSecondClauseTaken { // as a host declaration's (oneClause)
+				return nil, p.errorf("a header gives `where` twice, and one would be dropped; write one, `where a && b`")
+			}
 			e, err := p.expr()
 			if err != nil {
 				return nil, err
@@ -1322,6 +1328,9 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			claim.Pre, claimed = e, true
 			continue
 		case p.accept("ensure"):
+			if claim.Post != nil && !PlantSecondClauseTaken { // as a host declaration's (oneClause)
+				return nil, p.errorf("a header gives `ensure` twice, and one would be dropped; write one, `ensure a && b`")
+			}
 			p.ensures = true
 			e, err := p.expr()
 			p.ensures = false

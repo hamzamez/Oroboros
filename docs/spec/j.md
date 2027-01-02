@@ -309,7 +309,8 @@ arrow       ::= "fn" params result? clause*
 ```
 
 - **The header is the membership statement** f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}). {r ∈ U : ψ} (ADR 0062 item 1):
-  binders with their sets, the result, `where φ`, `ensure ψ`, then markers.
+  binders with their sets, the result, `where φ`, `ensure ψ`, then markers. Each clause stands once: a second `where` or
+  `ensure` is refused, and `&&` joins what two would say.
 - **The result**: `()` the unit; `(U)` a set alone; `(r ∈ U)` a named result, which ψ may use; a group
   `(q ∈ Int, m ∈ 0..b-1)` the tuple pattern tuple(q, m) ∈ Int × 0..b−1. In the result position a lone
   name is a set; a named result needs `∈`.

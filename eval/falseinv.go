@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"errors"
 	"slices"
 	"sort"
 	"strings"
@@ -44,7 +45,7 @@ func (p *Program) invariantsRun() {
 			continue
 		}
 		p.each(n, func() {
-			msg := ""
+			msg, as := "", ""
 			run := func() bool {
 				InvariantsRun.Inc()
 				if PlantRunReaches {
@@ -54,6 +55,7 @@ func (p *Program) invariantsRun() {
 				}
 				f, err := p.stagedAtUnknowns(n)
 				if err == nil {
+					as = f.Name
 					msg = ir.RunFalse(p.Target, f, func(c *ir.Claim) bool {
 						return strings.HasPrefix(c.Say, core.LoopInvariantDef) || strings.HasPrefix(c.False, assertFalse) && !PlantFalseAssertUnasked
 					})
@@ -64,7 +66,7 @@ func (p *Program) invariantsRun() {
 				run() // false as another compile found, whose words are not kept
 			}
 			if msg != "" {
-				panic(refusal{msg: strings.TrimPrefix(msg, "claim-"), claim: true})
+				panic(refusal{msg: renamed(errors.New(msg), as, core.ShowName(n)).Error(), claim: true}) // `last_zero`, and not the name it is compiled by
 			}
 		})
 	}

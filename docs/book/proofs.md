@@ -275,13 +275,15 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
-oro: mid, line 5: an `assert` does not follow at its point: 2 * m == lo + hi
-  known: 0 <= k, k <= 3
-  false at: m = 5, lo = 1, k = 1
+oro: mid, line 5: an `assert` is false: 2 * m == lo + hi
+  false at: lo = 0, hi = 1, m = 0
 ```
 
-The second round calls `mid(1, 10)`: `lo + hi` is 11, and no m has 2m = 11. The midpoint is 5. What does hold is that m is between the two,
-and that every number from `lo` to `m` is at most halfway:
+`lo + hi` is 1, and no m has 2m = 1. The program never calls `mid(0, 1)`, and that changes nothing: **an
+`assert` is a statement about the function, at every value its header takes**, as a loop's invariant is
+([chapter 45](facts.md)). What is true by the callers alone is the header's to say, as a `where`.
+
+What does hold is that m is between the two, and that every number from `lo` to `m` is at most halfway:
 
 <!-- file docs/book/code/claims/assert.oro -->
 ```oro
@@ -496,7 +498,7 @@ in the body wherever c is applied inside those sets.
 - **`ensure` and `assert` may say `∀`, `∃`, `⇒` and `⇔`**, over integers, the program's values
   and remainders by constants. Every quantifier ranges over a set you write, and is decided for
   all its values at once.
-- **An `assert` is proven where it stands, or the program is refused.** It does not run.
+- **An `assert` is proven where it stands, or the program is refused.** It does not run. It is said of every value the header takes, and one that is false at some of them is refused whatever the calls are.
 - **A function may be a parameter**, its set an arrow, `c ∈ fn(u ∈ S, v ∈ S) (Int) pure`, and a
   law it must obey a named set of functions; a call owes the law of what it passes.
 - **A proven claim is erased.** It costs nothing at run time.

@@ -57,7 +57,7 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 	refused := []struct{ name, src, why string }{
 		{"an assert the facts do not give", "use io\nfn g(a ∈ 0..100, b ∈ 0..100) (Int) {\n    assert a <= b\n    b - a\n}\n" +
 			"export fn main() { loop k = 0 { k <= 100 -> { io.print_int(g(k, 50)); again(k + 1) }; else -> () } }\n",
-			"an `assert` does not follow"},
+			"an `assert` does not follow|an `assert` is false"}, // a run finds it (ADR 0337)
 		{"a false quantified assert", "use io\nfn f(lo ∈ 0..100, hi ∈ 0..100) (Int) where lo <= hi {\n    m = lo + (hi - lo) / 2\n    assert ∀ j ∈ 0..m : j < lo\n    m\n}\nexport fn main() { io.print_int(f(2, 9)) }\n",
 			"an `assert` does not follow|an `assert` is false"}, // the evaluator refutes it: j = lo <= m
 		{"a quantified claim, false", "use io\nfn h(x ∈ 0..10) (r ∈ Int) ensure ∀ j ∈ 0..r : j <= 9 {\n    x\n}\n" +

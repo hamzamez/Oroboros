@@ -217,6 +217,41 @@ printer ever sees.
   program. A printer can look there first and decline early.
 - **`(hosts)`** is empty here. [§71.3](printer-more.md#the-target-s-own-names) fills it.
 
+**Two things a printer may rely on.** The first is the exported function's name: it is the
+build's name, a hyphen, and the function's own. `oro gen -name=printer` and `export fn area` make
+`printer-area`, and where no `-name` is given the build's name is the program's file's. So a
+printer that must find one function among several, or must write a name the host will call, can
+look for it by that spelling. The name of any other function in the text is the compiler's, and
+may change from one version to the next.
+
+The second is the order of a record's parts. A record ([chapter 13](records.md)) reaches a printer as its parts,
+and they come in the order of their labels' spellings, never in the order they were written in:
+
+<!-- file docs/book/code/printer/order.oro -->
+```oro
+export fn area(r ∈ record { w ∈ 0..100, h ∈ 0..50 }) (Int) { r.w * r.h + 1 }
+```
+
+<!-- gen seen docs/book/code/printer/order.oro -->
+```
+(ir 1
+  (target seen)
+  (stage P)
+  (ops const add mul yield)
+  (func printer-area (params (%0 (int 0 50)) (%1 (int 0 100))) (results int)
+    (region
+      (val (%2 (int 0 5000)) (mul exact %1 %0))
+      (val (%3 (int 1 1)) (const 1))
+      (val (%4 (int 1 5001)) (add exact %2 %3))
+      (yield %4))))
+(hosts)
+```
+
+`w` was written first, and `%0` is `h`: its range, 0 to 50, says so, and `h` is spelled before
+`w`. The product is `(mul exact %1 %0)`, `w` times `h`, as the program wrote it. It is the same
+in a function's results and in a table's columns, so a printer that gives a C function a struct
+knows which field each value is without being told.
+
 What is *not* there is the lesson. There is no `w` and no `h`, no call of anything, no claim to
 check, no question of how big a number may get. A printer does not need to know the language. It
 needs to know this notation, which is a dozen words.
@@ -440,6 +475,8 @@ refuses. A printer that skipped what it did not know would write C with a piece 
   or why there is none, which `oro gen` says as a refusal.
 - **It is handed the IR's text**: values made once, each with its proven range, `exact` where an
   operation was proven to fit, and after the program how the target spells each of its own names.
+- **It may rely on two things of that text**: an exported function is named by the build's name,
+  a hyphen and its own, and a record's parts come in the order of their labels' spellings.
 
 ---
 

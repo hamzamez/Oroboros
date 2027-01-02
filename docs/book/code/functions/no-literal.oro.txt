@@ -1,0 +1,5 @@
+use io
+
+fn ten(1) { 1 * 10 }
+
+export fn main() { io.print_int(ten(5)) }

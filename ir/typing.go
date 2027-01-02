@@ -743,6 +743,18 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 		}
 	}
 	buf := buffers(tg, f)
+	handedBack := map[V]bool{} // by a call of a function of the program that was lent it
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall {
+				if p := tg.Prims.At(s.Name); p.Program {
+					for j := 0; j < p.Lends() && j < len(s.Res); j++ {
+						handedBack[s.Res[j]] = true
+					}
+				}
+			}
+		}
+	})
 	f.Types = make([]string, nv)
 	for _, d := range u.decimal { // A NUMERAL NOTHING HELD IS ONE OF N, and where it is no double it cannot be held as one: 12.30, of a table that a proof alone reads
 		if r := u.find(d); u.n[r].con == litDec {
@@ -751,6 +763,11 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	}
 	for v := 0; v < nv; v++ {
 		if ty, ok := decl[V(v)]; ok {
+			// WHAT IT HOLDS IS SAID, AND THAT IT IS WRITTEN IS FOUND: a table lent to one function of the program and handed back is its lender's buffer still, whatever set the function says of it. Typed a table, it was a frozen one to the function
+			// made of the block that stores into it next (raylib's wall 68)
+			if el, table := strings.CutPrefix(ty, "array "); table && buf[v] && handedBack[V(v)] && !PlantHandedBackFrozen {
+				ty = "buffer " + el
+			}
 			f.Types[v] = ty
 			continue
 		}
@@ -812,6 +829,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	}
 	joinHosts(tg, f, decl, uses)
 }
+
+// PlantHandedBackFrozen types a table that a function of the program was lent and hands back as a frozen one, as before (TestABlockStoresIntoATableHandedBack).
+var PlantHandedBackFrozen bool
 
 // joinFlows raises each value that several values flow into to the join of
 // their types (emit.Target.JoinSameRepr, types.md §3.2).

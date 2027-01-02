@@ -87,6 +87,7 @@ type closing struct {
 	of     map[string]*body
 	first  map[string]string // of a definition at a shape, the constants it was first given
 	fails  map[string]int    // how often a function's claims did not follow
+	neared map[string]bool   // the claims for which the nearest calls were opened
 	order  []*body
 	sigs   []*core.Sig
 	why    string   // the first operation or claim not proven in a body by itself, for which bodies were opened
@@ -466,6 +467,9 @@ func (c *closing) inLoops(b *body, each func(*body)) {
 var PlantDigitsAnswered bool
 var PlantClosedExact bool
 
+// PlantAllBehindAtOnce opens all that a claim's values are made of at its first failure, as before (TestTheNearestIsOpenedFirst).
+var PlantAllBehindAtOnce bool
+
 // PlantGivenOfOneCall tells a body what its first call gives and no other (TestABodyIsProvenOfAllItsCalls).
 var PlantGivenOfOneCall bool
 
@@ -513,6 +517,8 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 		c.again = true
 		return
 	}
+	// THE NEAREST FIRST, those whose answer the claim reads with no other between: what those were made of is what they are given, and is asked for more, or opened, only where that did not do
+	nearest := errors.As(err, &n) && len(n.Near) < len(n.Calls) && !c.neared[g.name+"\x00"+n.Error()] && !PlantAllBehindAtOnce && slices.ContainsFunc(n.Near, func(name string) bool { return byName[name] != nil })
 	if !PlantRelationsSoughtFirst {
 		more := false
 		ask := func(b *body) {
@@ -523,7 +529,11 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 			}
 		}
 		if errors.As(err, &n) {
-			for _, name := range n.Calls {
+			of := n.Calls
+			if nearest {
+				of = n.Near
+			}
+			for _, name := range of {
 				ask(byName[name])
 			}
 		} else {
@@ -535,6 +545,18 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 		}
 	}
 	if errors.As(err, &n) {
+		if nearest {
+			if c.neared == nil {
+				c.neared = map[string]bool{}
+			}
+			c.neared[g.name+"\x00"+n.Error()] = true
+			for _, name := range n.Near {
+				if b := byName[name]; b != nil {
+					open[b] = err
+				}
+			}
+			return
+		}
 		// ONCE MORE AND ALL THAT IS UNDER IT is opened, and a third time says that no body hides what is missing: staging does, by what it knew of the call and gave as a value
 		c.fails[g.name]++
 		if c.fails[g.name] > 2 && g == c.root {
@@ -756,6 +778,9 @@ func lendable(v Val) bool {
 	}
 	return false
 }
+
+// PlantLentJoinUnbounded joins what a lent table is given and left at with no thought of its header's set, as before (TestALentTableStaysInItsHeadersSet).
+var PlantLentJoinUnbounded bool
 
 // PlantLentLeftApart has a table a body is lent be of one set as it is given and of another as it is left.
 var PlantLentLeftApart bool
@@ -1509,9 +1534,42 @@ func (p *Program) saidOf(v Val, ty string, slot bool) []string {
 		if len(v.cols) == 1 {
 			return p.saidOf(v.cols[0], ty, slot)
 		}
-		return each(v.cols, nil, false)
+		// A TABLE OF ROWS is a table for each part of a row, and each is of that part's set: with nothing said of them, a field that is counted in was every number of a word, and every function given such a table was opened
+		out := make([]string, len(v.cols))
+		if el := core.ArrayElem(p.denotes(ty)); el != "" && !PlantRowsSetUnsaid {
+			if sets := p.saidOf(leafy(v.shape), p.denotes(el), false); len(sets) == len(out) {
+				for i, t := range sets {
+					if t = p.denotes(t); ir.KindOf(t) == "int" && t != "int" {
+						out[i] = "array " + t
+					}
+				}
+			}
+		}
+		return out
 	}
 	return nil
+}
+
+// PlantRowsSetUnsaid says of a table of rows that a body is given nothing its header says of their parts, as before (TestALentTableStaysInItsHeadersSet).
+var PlantRowsSetUnsaid bool
+
+// leafy is a row's shape with a value of the run in the place of each leaf, one that is known while compiling too: each is a table.
+func leafy(v Val) Val {
+	of := func(vs []Val) []Val {
+		out := make([]Val, len(vs))
+		for i, x := range vs {
+			out[i] = leafy(x)
+		}
+		return out
+	}
+	switch a := v.(type) {
+	case tup:
+		a.vs = of(a.vs)
+		return a
+	case rec:
+		return rec{a.labels, of(a.vs)}
+	}
+	return dyn{-1}
 }
 
 // withZero is a set of integers and 0.
@@ -1997,13 +2055,23 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 			}
 		}
 		// A TABLE LENT IS GIVEN AND LEFT IN ONE STORAGE: the two are of one set, the least that holds both
+		// Widened, it is still in its header's, which the caller owes and the body owes back: left out, `t[1] := (a + 1) mod 100` of an `Array(0..99) inout` was every number of a word, and the body opened for its caller's claim (raylib's wall 67)
+		joined := func(was, now string, of []string, j int) (string, bool) {
+			y, grew := ir.JoinSets(p.Target, was, now, s.grew)
+			if j < len(of) && !PlantLentJoinUnbounded {
+				if y = ir.Within(y, of[j]); y == was {
+					grew = false
+				}
+			}
+			return y, grew
+		}
 		for j := 0; j < g.lent && !PlantLentLeftApart; j++ {
-			y, grew := ir.JoinSets(p.Target, s.given[j], s.answers[j], s.grew)
+			y, grew := joined(s.given[j], s.answers[j], g.said, j)
 			if s.given[j] = y; grew {
 				s.grew++
 				s.dirty = true
 			}
-			y, grew = ir.JoinSets(p.Target, s.answers[j], s.given[j], s.grew)
+			y, grew = joined(s.answers[j], s.given[j], g.says, j)
 			s.answers[j], anew = y, anew || grew
 		}
 		if anew {

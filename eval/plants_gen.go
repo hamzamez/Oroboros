@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 587 planted faults, registered so that a memo can key on the active ones.
+// 590 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -19,6 +19,7 @@ func init() {
 		"PlantAfterOneUnknown":           &PlantAfterOneUnknown,
 		"PlantAgainUnmarked":             &PlantAgainUnmarked,
 		"PlantAgainUses":                 &PlantAgainUses,
+		"PlantAllBehindAtOnce":           &PlantAllBehindAtOnce,
 		"PlantAllBlamedForOne":           &PlantAllBlamedForOne,
 		"PlantAllocKeepsWindow":          &PlantAllocKeepsWindow,
 		"PlantAnswerHeldAsItsKind":       &PlantAnswerHeldAsItsKind,
@@ -281,6 +282,7 @@ func init() {
 		"PlantLemmaUnnamed":              &PlantLemmaUnnamed,
 		"PlantLentCallOpened":            &PlantLentCallOpened,
 		"PlantLentHandedUnnamed":         &PlantLentHandedUnnamed,
+		"PlantLentJoinUnbounded":         &PlantLentJoinUnbounded,
 		"PlantLentLeftApart":             &PlantLentLeftApart,
 		"PlantLentMapUnclaimed":          &PlantLentMapUnclaimed,
 		"PlantLentNameIsAfter":           &PlantLentNameIsAfter,
@@ -449,6 +451,7 @@ func init() {
 		"PlantRowsLengthsUnsaid":         &PlantRowsLengthsUnsaid,
 		"PlantRowsNotReadBack":           &PlantRowsNotReadBack,
 		"PlantRowsOfVariantsOneColumn":   &PlantRowsOfVariantsOneColumn,
+		"PlantRowsSetUnsaid":             &PlantRowsSetUnsaid,
 		"PlantRowsShared":                &PlantRowsShared,
 		"PlantRowsUnflattened":           &PlantRowsUnflattened,
 		"PlantRowsVariantUnasked":        &PlantRowsVariantUnasked,

@@ -3,6 +3,7 @@ package ir
 import (
 	"errors"
 	"maps"
+	"math"
 	"math/big"
 	"slices"
 	"strings"
@@ -304,11 +305,15 @@ func Within(ty, said string) string {
 	return strings.Join(a, " ")
 }
 
+// PlantLentLengthUntold tells a body the length of a table it is given and not of one it is lent, as before (TestALentTableStaysInItsHeadersSet).
+var PlantLentLengthUntold bool
+
 // KnowLens says in f how long its table parameters are, and what the calls of the program's functions answer: true of each run, since the sets are of every call.
 func KnowLens(tg *emit.Target, f *Func, params []string, of func(name string) []string) {
 	say := func(v V, set string) (out []Stmt) {
 		w := strings.Fields(set)
-		if len(w) != 3 || !strings.HasPrefix(f.Types[v], "array ") {
+		lent := strings.HasPrefix(f.Types[v], "buffer ") && !strings.HasPrefix(f.Types[v], "buffer map ") && !PlantLentLengthUntold // as long as it was, whatever is stored in it
+		if len(w) != 3 || !strings.HasPrefix(f.Types[v], "array ") && !lent {
 			return nil
 		}
 		lo, okl := new(big.Int).SetString(w[1], 10)
@@ -383,6 +388,7 @@ func SetIn(a, b string) bool {
 type NotFollows struct {
 	Err   error
 	Calls []string
+	Near  []string        // of Calls those whose answer it reads with no other between
 	Open  map[*Claim]bool // the claims that do not, as the text has them; every other of the function's was found to
 	// Unrooted is that one of them is a claim of a pass's own, and no claim of the text is known not to be it
 	Unrooted bool
@@ -439,7 +445,7 @@ func (l *Legality) Of(err error) error {
 	if n := (*NotFollows)(nil); err == nil || len(l.behind) == 0 || errors.As(err, &n) {
 		return err
 	}
-	return &NotFollows{Err: err, Calls: l.behind}
+	return &NotFollows{Err: err, Calls: l.behind, Near: l.near}
 }
 
 // PlantOverflowOfAllCalls has an operation that is not proven be of every function that its own calls (TestWhatOverflowsNamesItsCalls).
@@ -449,7 +455,9 @@ func (n *NotFollows) Error() string { return n.Err.Error() }
 func (n *NotFollows) Unwrap() error { return n.Err }
 
 // behind is what the claims' values are made of: each call of the program's functions, and "" for a parameter.
-func behind(tg *emit.Target, f *Func, open []*Stmt) []string {
+//
+// And near is those of them that are reached with no other call between, by what each element is made of: `mx - menu[5]` reads what the last function to be lent the menu left there, and nothing that was stored at menu[7].
+func behind(tg *emit.Target, f *Func, open []*Stmt) (all, near []string) {
 	made, pis, exits := map[V]*Stmt{}, map[V]Pi{}, map[V][]V{}
 	join := func(to []V, sub *Region, k Term) {
 		for _, y := range exitsOf(sub, k) {
@@ -523,8 +531,74 @@ func behind(tg *emit.Target, f *Func, open []*Stmt) []string {
 			see(v)
 		}
 	}
-	return slices.Sorted(maps.Keys(out))
+	constant := func(v V) int64 { // an index, where it is a number, and else anyPlace
+		for {
+			if p, ok := pis[v]; ok {
+				v = p.Of
+				continue
+			}
+			if s := made[v]; s != nil && s.Op == OConst && s.Lit.Kind == core.KInt {
+				return s.Lit.Int
+			}
+			return anyPlace
+		}
+	}
+	type part struct {
+		v  V
+		at int64
+	}
+	found, been := map[string]bool{}, map[part]bool{}
+	var reach func(v V, at int64) // what v, or its element there, is made of
+	reach = func(v V, at int64) {
+		if v < 0 || been[part{v, at}] {
+			return
+		}
+		been[part{v, at}] = true
+		if p, ok := pis[v]; ok {
+			reach(p.Of, at)
+			reach(p.Other, anyPlace)
+		}
+		for _, x := range exits[v] {
+			reach(x, at)
+		}
+		s := made[v]
+		if s == nil || s.Op == OLoop {
+			return
+		}
+		switch {
+		case s.Op == OCall && tg.Prims.At(s.Name).Program:
+			found[s.Name] = true
+			p := tg.Prims.At(s.Name)
+			if j := slices.Index(s.Res, v); j >= 0 && j < p.Lends() && p.LendArg+j < len(s.Args) { // it was lent, and another may have stored there before
+				reach(s.Args[p.LendArg+j], at)
+			}
+		case s.Op == OIndex && len(s.Args) == 2:
+			reach(s.Args[0], constant(s.Args[1]))
+			reach(s.Args[1], anyPlace)
+		case s.Op == OSet && len(s.Args) == 3:
+			reach(s.Args[0], at)
+			if k := constant(s.Args[1]); at == anyPlace || k == anyPlace || k == at {
+				reach(s.Args[1], anyPlace)
+				reach(s.Args[2], anyPlace)
+			}
+		case s.Op == OFreeze && len(s.Args) == 1:
+			reach(s.Args[0], at)
+		default:
+			for _, x := range s.Args {
+				reach(x, anyPlace)
+			}
+		}
+	}
+	for _, s := range open {
+		for _, v := range s.Args {
+			reach(v, anyPlace)
+		}
+	}
+	return slices.Sorted(maps.Keys(out)), slices.Sorted(maps.Keys(found))
 }
+
+// anyPlace is the index that is no number.
+const anyPlace = math.MinInt64
 
 // CopiesOf are the copies b was told of, and those of the bodies put in what it made.
 func (b *Builder) CopiesOf() []Copy {
@@ -538,6 +612,8 @@ func (b *Builder) CopiesOf() []Copy {
 // gives them, and what the call answered is what the body yields (β, on the IR). The body is as staged: no pass has read it.
 func (b *Builder) PutBody(r *Region, name string, from *Builder, params []V, body *Region) int {
 	n, as := 0, names{}
+	var known *folder
+	r0 := r
 	var put func(r *Region)
 	put = func(r *Region) {
 		if r == nil {
@@ -630,6 +706,13 @@ func (b *Builder) PutBody(r *Region, name string, from *Builder, params []V, bod
 					}
 				}
 			})
+			if !PlantPutUnfolded {
+				if known == nil {
+					known = constantsIn(r0)
+					known.as = as
+				}
+				known.region(c)
+			}
 			for j, v := range s.Res {
 				as[v] = c.Args[j]
 			}

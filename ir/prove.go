@@ -4877,7 +4877,8 @@ func provenOr(tg *emit.Target, f *Func, checked, every bool, keys *[]string) err
 	if len(open) > 0 {
 		if f.Unsaid && !every {
 			*keys = nil
-			n := &NotFollows{fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What), behind(tg, f, open), map[*Claim]bool{}, false}
+			n := &NotFollows{Err: fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What), Open: map[*Claim]bool{}}
+			n.Calls, n.Near = behind(tg, f, open)
 			for _, s := range open {
 				if s.Claim.Root == nil || PlantOpenByItsPlace {
 					n.Open[s.Claim], n.Unrooted = true, !PlantOpenByItsPlace

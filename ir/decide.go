@@ -65,6 +65,7 @@ type Legality struct {
 	// domain of allocation (tables.md §2.3.1): below 0 on either end's side.
 	Sizes        int
 	SizeUnproven []string
+	near         []string // and of those what it reads with no other between
 	behind       []string // whose answers what is not proven is made of, of a function whose refusal is told to nobody (NotFollows)
 	// Wide says the rung runs over the function (ADR 0034): a term asks for an integer above the word, read off its text, a dead
 	// arm's `decimal` included; Exact that legality holds an operation in ℤ (D_A, ADR 0150), what a function factored at a hull
@@ -363,7 +364,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	rep.Ops += f.taken
 	rep.Proven += f.taken
 	if f.Unsaid && len(open) > 0 && !PlantOverflowOfAllCalls {
-		rep.behind = behind(tg, f, open)
+		rep.behind, rep.near = behind(tg, f, open)
 	}
 	return rep
 }

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1265 planted faults, registered so that a memo can key on the active ones.
+// 1268 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -430,6 +430,7 @@ func init() {
 		"PlantGuardsUnreadAtExits":          &PlantGuardsUnreadAtExits,
 		"PlantHaltsAskedAgain":              &PlantHaltsAskedAgain,
 		"PlantHaltsAskedEachRound":          &PlantHaltsAskedEachRound,
+		"PlantHandedBackFrozen":             &PlantHandedBackFrozen,
 		"PlantHandedUnasked":                &PlantHandedUnasked,
 		"PlantHandedWidthUnchecked":         &PlantHandedWidthUnchecked,
 		"PlantHandleEqAsInteger":            &PlantHandleEqAsInteger,
@@ -568,6 +569,7 @@ func init() {
 		"PlantLentIsNotLentOn":              &PlantLentIsNotLentOn,
 		"PlantLentIsOwned":                  &PlantLentIsOwned,
 		"PlantLentLengthUnknown":            &PlantLentLengthUnknown,
+		"PlantLentLengthUntold":             &PlantLentLengthUntold,
 		"PlantLentMarkCompared":             &PlantLentMarkCompared,
 		"PlantLentParamsFixed":              &PlantLentParamsFixed,
 		"PlantLentStatementFirst":           &PlantLentStatementFirst,
@@ -847,6 +849,7 @@ func init() {
 		"PlantPutInUnasked":                 &PlantPutInUnasked,
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,
 		"PlantPutPastItsOwner":              &PlantPutPastItsOwner,
+		"PlantPutUnfolded":                  &PlantPutUnfolded,
 		"PlantPutsAskedOnce":                &PlantPutsAskedOnce,
 		"PlantQuantifierWhole":              &PlantQuantifierWhole,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,

@@ -1359,11 +1359,17 @@ func (t *takenCtx) step(h lockState) error {
 // PlantCellHoldsTheOld has the cell of a struct written in place hold what the call took of it still (TestWhatACStructOwns).
 var PlantCellHoldsTheOld bool
 
-// ofNumbers is a table whose entries are numbers or truths: filled here, it is storage of its own, and nothing of what its entries were read from is in it.
+// ofNumbers is a table whose entries are numbers or truths, written still or not: filled here, it is storage of its own, and nothing of what its entries were read from is in it.
 func ofNumbers(ty string) bool {
+	if !PlantWrittenTableIsAPart {
+		ty = unbuffer(ty)
+	}
 	e, ok := strings.CutPrefix(ty, "array ")
 	return ok && (e == "int" || strings.HasPrefix(e, "int ") || e == "bool")
 }
+
+// PlantWrittenTableIsAPart knows a table of numbers by the word its type begins with, which is another of one still written: a file's bytes were then of the file (TestABodyLentATableIsCompiledOnce).
+var PlantWrittenTableIsAPart bool
 
 // PlantTableOfNumbersIsAPart takes a table filled by reading what was given for a part of it, as before (TestAKindEndsItself).
 var PlantTableOfNumbersIsAPart bool

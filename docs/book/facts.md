@@ -566,7 +566,7 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-every-call.oro -->
 ```
 oro: below, line 4: a loop's invariant does not hold at every iteration: it is not kept by every `again`, s <= 20
-  false at: n = 7, s = 21, i = 6
+  false at: n = 7, s = 21, after the round where i = 6
 ```
 
 The header allows 7, and there, after the round in which `i` is 6, `s` is 21. Somebody reading `below` would believe the line, and

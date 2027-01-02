@@ -110,6 +110,7 @@ func TestABodyLentATableIsCompiledOnce(t *testing.T) {
 		{"PlantLentToABodyBorrowed", &ir.PlantLentToABodyBorrowed, lentMade, made, "windows", false},
 		{"PlantLentToABodyUnfixed", &ir.PlantLentToABodyUnfixed, lentWide, wide, "go", false},
 		{"PlantLentIsAPart", &ir.PlantLentIsAPart, lentRead, "6", "windows", false},
+		{"PlantWrittenTableIsAPart", &ir.PlantWrittenTableIsAPart, lentRead, "6", "windows", false},
 		{"PlantLentTableOpened", &eval.PlantLentTableOpened, lentState, state, "go", true},
 		{"PlantMadeOfZeroOpened", &eval.PlantMadeOfZeroOpened, lentState, state, "go", true},
 	} {

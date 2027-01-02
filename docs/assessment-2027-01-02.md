@@ -1,6 +1,6 @@
 # Assessment: what the redesign gave, and what it did not (2027-01-02)
 
-Everything since [assessment-2027-01-01b](assessment-2027-01-01b.md): 94 commits, six decisions ([0331](decisions/0331-a-set-may-have-one-case.md) to [0336](decisions/0336-a-body-answers-what-it-leaves.md)), three merges and the batch this is written in. That one promised two things: that the steps of the redesign would be judged by right answers and by less code, and that if the compiler was not smaller at their end, a redesign of the analysis alone would be discussed with hamza.
+Everything since [assessment-2027-01-01b](assessment-2027-01-01b.md): 96 commits, six decisions ([0331](decisions/0331-a-set-may-have-one-case.md) to [0336](decisions/0336-a-body-answers-what-it-leaves.md)), three merges and the batch this is written in. That one promised two things: that the steps of the redesign would be judged by right answers and by less code, and that if the compiler was not smaller at their end, a redesign of the analysis alone would be discussed with hamza.
 
 ## 1. The plan, scored
 
@@ -48,6 +48,8 @@ So the promise of the last assessment is due, and my view has changed in writing
 
 - **A mend for a wrong answer refused a right program, and no check would have said so.** After the mend of `filledparam`, a function that sorts the table it is lent was refused: what `sort.Ints` writes was taken for any integer, though its declaration says that it leaves the same elements. Nothing in the corpus, the book or the tests sorts a table it is lent. It was seen by writing the refusal's words. The question had been asked rightly in another analysis already, so this too is §3's fault.
 
+- **The emission step is no formality.** The round before it compared 954 compiles and called them alike. The step then refused two of them: one way of compiling had been lost to a fault of the compiler's, and the next way hid it ([jsonplaces](../gauntlet/results/jsonplaces-2027-01-02.md)). A sweep that compares what comes out is to ask for that note too.
+
 ## 5. Process
 
 - **Two of my notes were wrong**: that a test passed on main which fails there, and that a doubly built program was compiled by the new compiler when its build had failed. Both were seen by asking again. A build and its run belong in one command joined by `&&`.
@@ -57,7 +59,7 @@ So the promise of the last assessment is due, and my view has changed in writing
 ## 6. The measures
 
 - **The balance**, `python gauntlet/balance.py`: **7.4 : 1**, the same.
-- **Proofs**: 33,268 of 33,270 operations inside their word → **@@OPS@@**; loops proven to end 11,061 of 11,253 → **@@LOOPS@@**.
+- **Proofs**: 33,268 of 33,270 operations inside their word → **33,536 of 33,538**; loops proven to end 11,061 of 11,253 → **11,373 of 11,566**.
 - **Languages against their references**: not run again since [gauntlet-2026-12-31](../gauntlet/results/gauntlet-2026-12-31.md).
 - **Time of a compile**, on a quiet machine: weblog 6.0 s, freight 18.8, stein 14.4; the class-file printer, the longest there is, 87 → 71 s.
 

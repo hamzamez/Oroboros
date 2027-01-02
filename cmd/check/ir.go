@@ -322,7 +322,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // lengths known after loops (storedlen-2027-01-01).
 // 10184: examples/processes/room.oro waits at three places where it waited at two, so that both screens are heard before either is printed: 73 more on its three targets, the counters of a queue and the lengths a text grown in
 // place writes, as those before (the book's reorganization, 2027-01-02).
-const mostOwed = 10184
+// 10299: functions lent a table are compiled once (ADR 0336), and `os/host.argv`'s lengths are then owed in some 80 programs on windows, two or three each, with a few cells; json/tasks.oro and json/fleet.oro bring 45, a
+// reader's places as before; page/bounce.oro, written over, 11. The judge reads a table handed back as one as long, which took 65 away (jsonplaces-2027-01-02).
+const mostOwed = 10299
 
 func countEmittedN(outs []outcome) int {
 	n := 0

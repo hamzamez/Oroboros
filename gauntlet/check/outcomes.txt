@@ -12635,20 +12635,18 @@
 == examples/processes/primes.oro windows emitted 23495a167e80e62a12df106fcd903808c01e3cc028920ab3285021c1a3a5669e
    note: main: 3 of 3 integer operations bounded; 14 of 14 loop(s) proven terminating
    note: sieve: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/processes/room.oro go emitted 7adbd28e7a0c8a9e746f9505da7bdf6c821d8d0660c6ea3691593db2013e33a3
-   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/processes/room.oro go emitted 96e2b1228a0be9b7e48a6794669bf3501405cd9bc64f235f1cd40c3929bcd47b
    note: room: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: screen: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: member: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/processes/room.oro browser emitted 0908ebc1faa77efdd43d4e91f5d8722b8b83347ff145a73d6938bdf79c83efe3
-   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/processes/room.oro browser emitted 013f15440a41522f5ecc2e7aa6aa1f73b7896cb6451bb3a87f39ff436b4a0f70
    note: room: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: screen: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: member: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/room.oro java refused
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
-== examples/processes/room.oro windows emitted cb4badf703523f40a47c550fb3f4dab8d47ade1c1336eaf35989be009de8afc3
-   note: main: 2 of 2 integer operations bounded; 15 of 15 loop(s) proven terminating
+== examples/processes/room.oro windows emitted df064dbaf19cb97b6566bd14bb9ead2d85744e59a2536935821b50da16c2f9aa
+   note: main: 1 of 1 integer operations bounded; 32 of 32 loop(s) proven terminating
    note: room: 2 of 2 integer operations bounded; 15 of 15 loop(s) proven terminating
    note: screen: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: member: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating

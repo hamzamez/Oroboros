@@ -14,10 +14,11 @@ export function genMain() {
 	const v11 = ([]);
 	const v12 = ([]);
 	const v13 = ([]);
-	v13.push(0);
-	const v15 = (v1.length);
-	const v17 = ((Math.trunc(v15 / 7) + 0));
-	v1.push(v17);
+	const v14 = ([]);
+	v14.push(0);
+	const v16 = (v1.length);
+	const v18 = ((Math.trunc(v16 / 7) + 0));
+	v1.push(v18);
 	v1.push(0);
 	v1.push(0);
 	v1.push(0);
@@ -25,782 +26,832 @@ export function genMain() {
 	v1.push(0);
 	v1.push(0);
 	v5.push(null);
-	const v27 = (v17 * 7);
-	const v28 = (v1[v27]);
-	v1[(v27 + 1)] = 1;
-	v3.push(v28);
+	v7.push("");
+	const v29 = (v18 * 7);
+	const v30 = (v1[v29]);
+	v1[(v29 + 1)] = 1;
+	v3.push(v30);
 	v3.push(0);
 	v3.push(0);
 	v3.push(0);
-	v8.push("");
-	let v38 = v3;
-	let v39 = v2;
-	let v40 = v8;
-	let v41 = v7;
-	let v42 = 0;
-	let v43 = 0;
+	v9.push("");
+	let v40 = v3;
+	let v41 = v2;
+	let v42 = v9;
+	let v43 = v8;
 	let v44 = 0;
 	let v45 = 0;
 	let v46 = 0;
 	let v47 = 0;
-	let v48 = 0;
-	let v49 = 0;
 	for (;;) {
-		if ((v46 === 0)) {
-			const v52 = (v42 * 4 + 0);
-			const v53 = (v43 === 0);
-			let v54;
-			if (v53) {
-				const v55 = (v38.length);
-				v54 = (v52 >= v55);
-			} else {
-				v54 = false;
-			}
-			if (v54) {
-				const v58 = (v39.length);
-				if ((v58 === 0)) {
-					throw new Error("nothing can happen: every process waits for a message, and none is on its way");
-				}
-				for (let $n = v38.length - 0; $n > 0; $n--) v38.pop();
-				for (let $n = v40.length - 0; $n > 0; $n--) v40.pop();
-				v42 = 0;
-				const u1 = v38;
-				v38 = v39;
-				v39 = u1;
-				const u2 = v40;
-				v40 = v41;
-				v41 = u2;
-				continue;
-			}
-			let v64;
-			let v65;
-			let v66;
-			let v67;
-			if (v53) {
-				const v68 = (v38[v52]);
-				v64 = v42;
-				v65 = v68;
-				v66 = v38;
-				v67 = v40;
-			} else {
-				v64 = (v43 - 1);
-				v65 = v45;
-				v66 = v10;
-				v67 = v11;
-			}
-			const v72 = (v64 * 4 + 0);
-			const v74 = (v65 & 67108863);
-			const v76 = (v74 * 7 + 0);
-			const v77 = (v1[v76]);
-			if ((v77 === v65)) {
-				const v81 = (v1[(v76 + 1)]);
-				if ((v81 < 7)) {
-					if ((v81 < 3)) {
-						if ((v81 < 2)) {
-							const v88 = (v9.length);
-							let v90;
-							if ((v88 === 0)) {
-								const v91 = (v1.length);
-								const v93 = ((Math.trunc(v91 / 7) + 0));
-								v1.push(v93);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v5.push(null);
-								v90 = v93;
-							} else {
-								const v103 = (v88 - 1);
-								const v104 = (v9[v103]);
-								for (let $n = v9.length - v103; $n > 0; $n--) v9.pop();
-								v90 = v104;
-							}
-							const v107 = (v90 * 7 + 0);
-							const v108 = (v1[v107]);
-							v1[(v107 + 1)] = 7;
-							v39.push(v108);
-							v39.push(0);
-							v39.push(0);
-							v39.push(0);
-							v41.push("");
-							const v119 = (v9.length);
-							let v121;
-							if ((v119 === 0)) {
-								const v122 = (v1.length);
-								const v124 = ((Math.trunc(v122 / 7) + 0));
-								v1.push(v124);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v5.push(null);
-								v121 = v124;
-							} else {
-								const v134 = (v119 - 1);
-								const v135 = (v9[v134]);
-								for (let $n = v9.length - v134; $n > 0; $n--) v9.pop();
-								v121 = v135;
-							}
-							const v138 = (v121 * 7 + 0);
-							const v139 = (v1[v138]);
-							v1[(v138 + 1)] = 9;
-							v1[(v138 + 4)] = 1;
-							v1[(v138 + 5)] = v108;
-							v1[(v138 + 6)] = v65;
-							v39.push(v139);
-							v39.push(0);
-							v39.push(0);
-							v39.push(0);
-							v41.push("");
-							v1[(v76 + 4)] = v108;
-							v1[(v76 + 1)] = 2;
-							const v167 = (v1[(v76 + 2)]);
-							if ((v167 === 0)) {
-								v42 = (v42 + 1);
-								v43 = 0;
-								v46 = 0;
-								continue;
-							}
-							v43 = v167;
-							v44 = 0;
-							v45 = v65;
-							v46 = 0;
-							continue;
-						}
-						const v173 = (v1[(v76 + 4)]);
-						const v176 = (v66[(v72 + 1)]);
-						(v66[(v72 + 2)]);
-						const v184 = (v66[(v72 + 3)]);
-						(v66[(v72 + 2)]);
-						(v67[v64]);
-						if (((v176 + -1) === 0)) {
-							const v204 = (v9.length);
-							let v206;
-							if ((v204 === 0)) {
-								const v207 = (v1.length);
-								const v209 = ((Math.trunc(v207 / 7) + 0));
-								v1.push(v209);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v5.push(null);
-								v206 = v209;
-							} else {
-								const v219 = (v204 - 1);
-								const v220 = (v9[v219]);
-								for (let $n = v9.length - v219; $n > 0; $n--) v9.pop();
-								v206 = v220;
-							}
-							const v223 = (v206 * 7 + 0);
-							const v224 = (v1[v223]);
-							v1[(v223 + 1)] = 9;
-							v1[(v223 + 4)] = 2;
-							v1[(v223 + 5)] = v173;
-							v1[(v223 + 6)] = v65;
-							v39.push(v224);
-							v39.push(0);
-							v39.push(0);
-							v39.push(0);
-							v41.push("");
-							if ((v43 === 0)) {
-							} else {
-								const v245 = (v43 - 1);
-								const v246 = (v12[v245]);
-								if ((v44 === 0)) {
-									v1[(v76 + 2)] = v246;
-								} else {
-									v12[(v44 - 1)] = v246;
-								}
-								if ((v246 === 0)) {
-									v1[(v76 + 3)] = v44;
-								}
-								const v258 = (v13[0]);
-								v12[v245] = v258;
-								v13[0] = v43;
-							}
-							v1[(v76 + 4)] = v184;
-							v1[(v76 + 1)] = 3;
-							const v270 = (v1[(v76 + 2)]);
-							if ((v270 === 0)) {
-								v42 = (v42 + 1);
-								v43 = 0;
-								v46 = 0;
-								continue;
-							}
-							v43 = v270;
-							v44 = 0;
-							v45 = v65;
-							v46 = 0;
-							continue;
-						}
-						if ((v43 === 0)) {
-							const v277 = (v66[(v64 * 4 + 0)]);
-							const v282 = (v66[((v64 * 4 + 0) + 1)]);
-							const v287 = (v66[((v64 * 4 + 0) + 2)]);
-							const v292 = (v66[((v64 * 4 + 0) + 3)]);
-							const v293 = (v67[v64]);
-							const v294 = (v13[0]);
-							let v296;
-							if ((v294 === 0)) {
-								v10.push(v277);
-								v10.push(v282);
-								v10.push(v287);
-								v10.push(v292);
-								v11.push(v293);
-								v12.push(0);
-								const v303 = (v12.length);
-								v296 = v303;
-							} else {
-								const v305 = (v294 - 1);
-								const v306 = (v12[v305]);
-								v13[0] = v306;
-								const v309 = (v305 * 4 + 0);
-								v10[v309] = v277;
-								v10[(v309 + 1)] = v282;
-								v10[(v309 + 2)] = v287;
-								v10[(v309 + 3)] = v292;
-								v11[v305] = v293;
-								v12[v305] = 0;
-								v296 = v294;
-							}
-							const v324 = (v1[(v76 + 3)]);
-							if ((v324 === 0)) {
-								v1[(v76 + 2)] = v296;
-							} else {
-								v12[(v324 - 1)] = v296;
-							}
-							v1[(v76 + 3)] = v296;
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						const v339 = (v12[(v43 - 1)]);
-						if ((v339 === 0)) {
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						v44 = v43;
-						v43 = v339;
-						continue;
-					}
-					if ((v81 < 4)) {
-						const v347 = (v1[(v76 + 4)]);
-						const v350 = (v66[(v72 + 1)]);
-						(v66[(v72 + 2)]);
-						const v358 = (v66[(v72 + 3)]);
-						(v66[(v72 + 2)]);
-						(v67[v64]);
-						if (((v350 + -1) === 0)) {
-							v39.push(v347);
-							v39.push(4);
-							v39.push(0);
-							v39.push(0);
-							v41.push("hello");
-							if ((v43 === 0)) {
-							} else {
-								const v387 = (v43 - 1);
-								const v388 = (v12[v387]);
-								if ((v44 === 0)) {
-									v1[(v76 + 2)] = v388;
-								} else {
-									v12[(v44 - 1)] = v388;
-								}
-								if ((v388 === 0)) {
-									v1[(v76 + 3)] = v44;
-								}
-								const v400 = (v13[0]);
-								v12[v387] = v400;
-								v13[0] = v43;
-							}
-							v45 = v65;
-							v46 = 5;
-							v47 = v347;
-							v48 = v358;
-							v49 = 0;
-							continue;
-						}
-						if ((v43 === 0)) {
-							const v409 = (v66[(v64 * 4 + 0)]);
-							const v414 = (v66[((v64 * 4 + 0) + 1)]);
-							const v419 = (v66[((v64 * 4 + 0) + 2)]);
-							const v424 = (v66[((v64 * 4 + 0) + 3)]);
-							const v425 = (v67[v64]);
-							const v426 = (v13[0]);
-							let v428;
-							if ((v426 === 0)) {
-								v10.push(v409);
-								v10.push(v414);
-								v10.push(v419);
-								v10.push(v424);
-								v11.push(v425);
-								v12.push(0);
-								const v435 = (v12.length);
-								v428 = v435;
-							} else {
-								const v437 = (v426 - 1);
-								const v438 = (v12[v437]);
-								v13[0] = v438;
-								const v441 = (v437 * 4 + 0);
-								v10[v441] = v409;
-								v10[(v441 + 1)] = v414;
-								v10[(v441 + 2)] = v419;
-								v10[(v441 + 3)] = v424;
-								v11[v437] = v425;
-								v12[v437] = 0;
-								v428 = v426;
-							}
-							const v456 = (v1[(v76 + 3)]);
-							if ((v456 === 0)) {
-								v1[(v76 + 2)] = v428;
-							} else {
-								v12[(v456 - 1)] = v428;
-							}
-							v1[(v76 + 3)] = v428;
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						const v471 = (v12[(v43 - 1)]);
-						if ((v471 === 0)) {
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						v44 = v43;
-						v43 = v471;
-						continue;
-					}
-					if ((v81 < 6)) {
-						const v479 = (v66[(v72 + 1)]);
-						(v66[(v72 + 2)]);
-						(v66[(v72 + 3)]);
-						const v490 = (v66[(v72 + 2)]);
-						const v491 = (v67[v64]);
-						if (((v479 + -1) === 1)) {
-							console.log((((String(v490)) + " ") + v491));
-							return;
-						}
-						if ((v43 === 0)) {
-							const v515 = (v66[(v64 * 4 + 0)]);
-							const v520 = (v66[((v64 * 4 + 0) + 1)]);
-							const v525 = (v66[((v64 * 4 + 0) + 2)]);
-							const v530 = (v66[((v64 * 4 + 0) + 3)]);
-							const v531 = (v67[v64]);
-							const v532 = (v13[0]);
-							let v534;
-							if ((v532 === 0)) {
-								v10.push(v515);
-								v10.push(v520);
-								v10.push(v525);
-								v10.push(v530);
-								v11.push(v531);
-								v12.push(0);
-								const v541 = (v12.length);
-								v534 = v541;
-							} else {
-								const v543 = (v532 - 1);
-								const v544 = (v12[v543]);
-								v13[0] = v544;
-								const v547 = (v543 * 4 + 0);
-								v10[v547] = v515;
-								v10[(v547 + 1)] = v520;
-								v10[(v547 + 2)] = v525;
-								v10[(v547 + 3)] = v530;
-								v11[v543] = v531;
-								v12[v543] = 0;
-								v534 = v532;
-							}
-							const v562 = (v1[(v76 + 3)]);
-							if ((v562 === 0)) {
-								v1[(v76 + 2)] = v534;
-							} else {
-								v12[(v562 - 1)] = v534;
-							}
-							v1[(v76 + 3)] = v534;
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						const v577 = (v12[(v43 - 1)]);
-						if ((v577 === 0)) {
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						v44 = v43;
-						v43 = v577;
-						continue;
-					}
-					const v583 = (v1[(v76 + 4)]);
-					const v586 = (v1[(v76 + 5)]);
-					const v589 = (v1[(v76 + 6)]);
-					const v592 = (v66[(v72 + 1)]);
-					(v66[(v72 + 2)]);
-					(v66[(v72 + 3)]);
-					const v603 = (v66[(v72 + 2)]);
-					const v604 = (v67[v64]);
-					if (((v592 + -1) === 1)) {
-						console.log((((String(v603)) + " ") + v604));
-						if ((v43 === 0)) {
-						} else {
-							const v633 = (v43 - 1);
-							const v634 = (v12[v633]);
-							if ((v44 === 0)) {
-								v1[(v76 + 2)] = v634;
-							} else {
-								v12[(v44 - 1)] = v634;
-							}
-							if ((v634 === 0)) {
-								v1[(v76 + 3)] = v44;
-							}
-							const v646 = (v13[0]);
-							v12[v633] = v646;
-							v13[0] = v43;
-						}
-						v45 = v65;
-						v46 = 5;
-						v47 = v583;
-						v48 = v586;
-						v49 = (v589 + 1);
-						continue;
-					}
-					if ((v43 === 0)) {
-						const v653 = (v66[(v64 * 4 + 0)]);
-						const v658 = (v66[((v64 * 4 + 0) + 1)]);
-						const v663 = (v66[((v64 * 4 + 0) + 2)]);
-						const v668 = (v66[((v64 * 4 + 0) + 3)]);
-						const v669 = (v67[v64]);
-						const v670 = (v13[0]);
-						let v672;
-						if ((v670 === 0)) {
-							v10.push(v653);
-							v10.push(v658);
-							v10.push(v663);
-							v10.push(v668);
-							v11.push(v669);
-							v12.push(0);
-							const v679 = (v12.length);
-							v672 = v679;
-						} else {
-							const v681 = (v670 - 1);
-							const v682 = (v12[v681]);
-							v13[0] = v682;
-							const v685 = (v681 * 4 + 0);
-							v10[v685] = v653;
-							v10[(v685 + 1)] = v658;
-							v10[(v685 + 2)] = v663;
-							v10[(v685 + 3)] = v668;
-							v11[v681] = v669;
-							v12[v681] = 0;
-							v672 = v670;
-						}
-						const v700 = (v1[(v76 + 3)]);
-						if ((v700 === 0)) {
-							v1[(v76 + 2)] = v672;
-						} else {
-							v12[(v700 - 1)] = v672;
-						}
-						v1[(v76 + 3)] = v672;
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					const v715 = (v12[(v43 - 1)]);
-					if ((v715 === 0)) {
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					v44 = v43;
-					v43 = v715;
-					continue;
-				}
-				if ((v81 < 10)) {
-					if ((v81 < 8)) {
-						const v724 = {[$size]: 0};
-						v1[(v76 + 4)] = 0;
-						v5[v74] = v724;
-						v1[(v76 + 1)] = 8;
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					if ((v81 < 9)) {
-						const v741 = (v1[(v76 + 4)]);
-						const v742 = (v5[v74]);
-						const v745 = (v66[(v72 + 1)]);
-						const v747 = (v745 + -6);
-						const v750 = (v66[(v72 + 2)]);
-						const v751 = (v67[v64]);
-						const v754 = (v66[(v72 + 2)]);
-						if ((v747 === 0)) {
-							if (((v741 > 999) || (v742[$size] >= 1000))) {
-								v39.push(v750);
-								v39.push(11);
-								v39.push(0);
-								v39.push(0);
-								v41.push("");
-								v42 = (v42 + 1);
-								v43 = 0;
-								v46 = 0;
-								continue;
-							}
-							const v791 = (v9.length);
-							let v793;
-							if ((v791 === 0)) {
-								const v794 = (v1.length);
-								const v796 = ((Math.trunc(v794 / 7) + 0));
-								v1.push(v796);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v1.push(0);
-								v5.push(null);
-								v793 = v796;
-							} else {
-								const v806 = (v791 - 1);
-								const v807 = (v9[v806]);
-								for (let $n = v9.length - v806; $n > 0; $n--) v9.pop();
-								v793 = v807;
-							}
-							const v810 = (v793 * 7 + 0);
-							const v811 = (v1[v810]);
-							v1[(v810 + 1)] = 11;
-							v1[(v810 + 4)] = v741;
-							v1[(v810 + 5)] = v750;
-							v1[(v810 + 6)] = v65;
-							v39.push(v811);
-							v39.push(0);
-							v39.push(0);
-							v39.push(0);
-							v41.push("");
-							{
-								const $k = v741;
-								const $new = v742[$k] === undefined;
-								v742[$k] = v811;
-								if ($new) v742[$size]++;
-							}
-							v1[(v76 + 4)] = (v741 + 1);
-							v5[v74] = v742;
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						if ((v747 === 1)) {
-							let v843 = 0;
-							for (;; v843 = (v843 + 1)) {
-								if ((v843 >= v741)) {
-									break;
-								}
-								const r3 = v742[v843];
-								const v849 = r3 === undefined ? 1 : 0;
-								const v850 = r3 ?? 0;
-								if ((v849 === 0)) {
-									v39.push(v850);
-									v39.push(3);
-									v39.push(0);
-									v39.push(0);
-									v41.push(v751);
-								}
-								continue;
-							}
-							v42 = (v42 + 1);
-							v43 = 0;
-							v46 = 0;
-							continue;
-						}
-						{
-							const $k = v754;
-							if (v742[$k] !== undefined) { v742[$size]--; delete v742[$k]; }
-						}
-						v5[v74] = v742;
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					(v1[(v76 + 4)]);
-					const v878 = (v1[(v76 + 5)]);
-					(v1[(v76 + 6)]);
-					v39.push(v878);
-					v39.push(6);
-					v39.push(v65);
-					v39.push(0);
-					v41.push("");
-					v1[(v76 + 1)] = 10;
-					v42 = (v42 + 1);
-					v43 = 0;
-					v46 = 0;
-					continue;
-				}
-				if ((v81 < 11)) {
-					const v905 = (v1[(v76 + 4)]);
-					const v908 = (v1[(v76 + 6)]);
-					const v911 = (v66[(v72 + 1)]);
-					const v913 = (v911 + -9);
-					const v916 = (v66[(v72 + 2)]);
-					const v917 = (v67[v64]);
-					if ((v913 === 0)) {
-						v39.push(v908);
-						v39.push(1);
-						v39.push(v905);
-						v39.push(v916);
-						v41.push("");
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					if ((v913 === 1)) {
-						v39.push(v908);
-						v39.push(2);
-						v39.push(v905);
-						v39.push(0);
-						v41.push(v917);
-						v42 = (v42 + 1);
-						v43 = 0;
-						v46 = 0;
-						continue;
-					}
-					v1[(v76 + 2)] = 0;
-					v1[(v76 + 3)] = 0;
-					if ((v65 > 9007199187632127)) {
-						v1[v76] = -1;
-					} else {
-						v1[v76] = (v65 + 67108864);
-						v9.push(v74);
-					}
-					v42 = (v42 + 1);
-					v43 = 0;
-					v46 = 0;
-					continue;
-				}
-				if ((v81 < 12)) {
-					(v1[(v76 + 4)]);
-					const v975 = (v1[(v76 + 5)]);
-					(v1[(v76 + 6)]);
-					v39.push(v975);
-					v39.push(9);
-					v39.push(v65);
-					v39.push(0);
-					v41.push("");
-					v1[(v76 + 1)] = 12;
-					v42 = (v42 + 1);
-					v43 = 0;
-					v46 = 0;
-					continue;
-				}
-				const v999 = (v1[(v76 + 4)]);
-				const v1002 = (v1[(v76 + 5)]);
-				const v1005 = (v1[(v76 + 6)]);
-				const v1008 = (v66[(v72 + 1)]);
-				const v1010 = (v1008 + -3);
-				const v1011 = (v67[v64]);
-				if ((v1010 === 0)) {
-					v39.push(v1002);
-					v39.push(10);
-					v39.push(0);
-					v39.push(0);
-					v41.push(v1011);
-					v42 = (v42 + 1);
-					v43 = 0;
-					v46 = 0;
-					continue;
-				}
-				if ((v1010 === 1)) {
-					v39.push(v1005);
-					v39.push(7);
-					v39.push(0);
-					v39.push(0);
-					v41.push(v1011);
-					v42 = (v42 + 1);
-					v43 = 0;
-					v46 = 0;
-					continue;
-				}
-				v39.push(v1005);
-				v39.push(8);
-				v39.push(v999);
-				v39.push(0);
-				v41.push("");
-				v1[(v76 + 2)] = 0;
-				v1[(v76 + 3)] = 0;
-				if ((v65 > 9007199187632127)) {
-					v1[v76] = -1;
-				} else {
-					v1[v76] = (v65 + 67108864);
-					v9.push(v74);
-				}
-				v42 = (v42 + 1);
-				v43 = 0;
-				v46 = 0;
-				continue;
-			}
-			v42 = (v42 + 1);
-			v43 = 0;
-			v46 = 0;
-			continue;
+		const v49 = (v44 * 4 + 0);
+		const v50 = (v45 === 0);
+		let v51;
+		if (v50) {
+			const v52 = (v40.length);
+			v51 = (v49 >= v52);
+		} else {
+			v51 = false;
 		}
-		if ((v49 === 2)) {
-			v39.push(v47);
-			v39.push(5);
-			v39.push(0);
-			v39.push(0);
-			v41.push("");
-			v39.push(v48);
-			v39.push(4);
-			v39.push(0);
-			v39.push(0);
-			v41.push("anyone?");
-			const v1097 = ((v45 & 67108863) * 7 + 0);
-			v1[(v1097 + 1)] = 4;
-			const v1104 = (v1[(v1097 + 2)]);
-			if ((v1104 === 0)) {
-				v42 = (v42 + 1);
-				v43 = 0;
-				v46 = 0;
-				continue;
+		if (v51) {
+			const v55 = (v41.length);
+			if ((v55 === 0)) {
+				throw new Error("nothing can happen: every process waits for a message, and none is on its way");
 			}
-			v43 = v1104;
+			for (let $n = v40.length - 0; $n > 0; $n--) v40.pop();
+			for (let $n = v42.length - 0; $n > 0; $n--) v42.pop();
 			v44 = 0;
-			v46 = 0;
+			const u1 = v40;
+			v40 = v41;
+			v41 = u1;
+			const u2 = v42;
+			v42 = v43;
+			v43 = u2;
 			continue;
 		}
-		const v1111 = ((v45 & 67108863) * 7 + 0);
-		v1[(v1111 + 4)] = v47;
-		v1[(v1111 + 5)] = v48;
-		v1[(v1111 + 6)] = v49;
-		v1[(v1111 + 1)] = 6;
-		const v1127 = (v1[(v1111 + 2)]);
-		if ((v1127 === 0)) {
-			v42 = (v42 + 1);
-			v43 = 0;
-			v46 = 0;
+		let v61;
+		let v62;
+		let v63;
+		let v64;
+		if (v50) {
+			const v65 = (v40[v49]);
+			v61 = v44;
+			v62 = v65;
+			v63 = v40;
+			v64 = v42;
+		} else {
+			v61 = (v45 - 1);
+			v62 = v47;
+			v63 = v11;
+			v64 = v12;
+		}
+		const v69 = (v61 * 4 + 0);
+		const v71 = (v62 & 67108863);
+		const v73 = (v71 * 7 + 0);
+		const v74 = (v1[v73]);
+		if ((v74 === v62)) {
+			const v78 = (v1[(v73 + 1)]);
+			if ((v78 < 7)) {
+				if ((v78 < 4)) {
+					if ((v78 < 2)) {
+						const v85 = (v10.length);
+						let v87;
+						if ((v85 === 0)) {
+							const v88 = (v1.length);
+							const v90 = ((Math.trunc(v88 / 7) + 0));
+							v1.push(v90);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v5.push(null);
+							v7.push("");
+							v87 = v90;
+						} else {
+							const v101 = (v85 - 1);
+							const v102 = (v10[v101]);
+							for (let $n = v10.length - v101; $n > 0; $n--) v10.pop();
+							v87 = v102;
+						}
+						const v105 = (v87 * 7 + 0);
+						const v106 = (v1[v105]);
+						v1[(v105 + 1)] = 7;
+						v41.push(v106);
+						v41.push(0);
+						v41.push(0);
+						v41.push(0);
+						v43.push("");
+						const v117 = (v10.length);
+						let v119;
+						if ((v117 === 0)) {
+							const v120 = (v1.length);
+							const v122 = ((Math.trunc(v120 / 7) + 0));
+							v1.push(v122);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v5.push(null);
+							v7.push("");
+							v119 = v122;
+						} else {
+							const v133 = (v117 - 1);
+							const v134 = (v10[v133]);
+							for (let $n = v10.length - v133; $n > 0; $n--) v10.pop();
+							v119 = v134;
+						}
+						const v137 = (v119 * 7 + 0);
+						const v138 = (v1[v137]);
+						v1[(v137 + 1)] = 9;
+						v1[(v137 + 4)] = 1;
+						v1[(v137 + 5)] = v106;
+						v1[(v137 + 6)] = v62;
+						v41.push(v138);
+						v41.push(0);
+						v41.push(0);
+						v41.push(0);
+						v43.push("");
+						v1[(v73 + 4)] = v106;
+						v1[(v73 + 1)] = 2;
+						const v166 = (v1[(v73 + 2)]);
+						if ((v166 === 0)) {
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						v45 = v166;
+						v46 = 0;
+						v47 = v62;
+						continue;
+					}
+					if ((v78 < 3)) {
+						const v174 = (v1[(v73 + 4)]);
+						const v177 = (v63[(v69 + 1)]);
+						(v63[(v69 + 2)]);
+						const v185 = (v63[(v69 + 3)]);
+						(v63[(v69 + 2)]);
+						(v64[v61]);
+						if (((v177 + -1) === 0)) {
+							const v205 = (v10.length);
+							let v207;
+							if ((v205 === 0)) {
+								const v208 = (v1.length);
+								const v210 = ((Math.trunc(v208 / 7) + 0));
+								v1.push(v210);
+								v1.push(0);
+								v1.push(0);
+								v1.push(0);
+								v1.push(0);
+								v1.push(0);
+								v1.push(0);
+								v5.push(null);
+								v7.push("");
+								v207 = v210;
+							} else {
+								const v221 = (v205 - 1);
+								const v222 = (v10[v221]);
+								for (let $n = v10.length - v221; $n > 0; $n--) v10.pop();
+								v207 = v222;
+							}
+							const v225 = (v207 * 7 + 0);
+							const v226 = (v1[v225]);
+							v1[(v225 + 1)] = 9;
+							v1[(v225 + 4)] = 2;
+							v1[(v225 + 5)] = v174;
+							v1[(v225 + 6)] = v62;
+							v41.push(v226);
+							v41.push(0);
+							v41.push(0);
+							v41.push(0);
+							v43.push("");
+							if ((v45 === 0)) {
+							} else {
+								const v247 = (v45 - 1);
+								const v248 = (v13[v247]);
+								if ((v46 === 0)) {
+									v1[(v73 + 2)] = v248;
+								} else {
+									v13[(v46 - 1)] = v248;
+								}
+								if ((v248 === 0)) {
+									v1[(v73 + 3)] = v46;
+								}
+								const v260 = (v14[0]);
+								v13[v247] = v260;
+								v14[0] = v45;
+							}
+							v1[(v73 + 4)] = v185;
+							v1[(v73 + 1)] = 3;
+							const v272 = (v1[(v73 + 2)]);
+							if ((v272 === 0)) {
+								v44 = (v44 + 1);
+								v45 = 0;
+								continue;
+							}
+							v45 = v272;
+							v46 = 0;
+							v47 = v62;
+							continue;
+						}
+						if ((v45 === 0)) {
+							const v279 = (v63[(v61 * 4 + 0)]);
+							const v284 = (v63[((v61 * 4 + 0) + 1)]);
+							const v289 = (v63[((v61 * 4 + 0) + 2)]);
+							const v294 = (v63[((v61 * 4 + 0) + 3)]);
+							const v295 = (v64[v61]);
+							const v296 = (v14[0]);
+							let v298;
+							if ((v296 === 0)) {
+								v11.push(v279);
+								v11.push(v284);
+								v11.push(v289);
+								v11.push(v294);
+								v12.push(v295);
+								v13.push(0);
+								const v305 = (v13.length);
+								v298 = v305;
+							} else {
+								const v307 = (v296 - 1);
+								const v308 = (v13[v307]);
+								v14[0] = v308;
+								const v311 = (v307 * 4 + 0);
+								v11[v311] = v279;
+								v11[(v311 + 1)] = v284;
+								v11[(v311 + 2)] = v289;
+								v11[(v311 + 3)] = v294;
+								v12[v307] = v295;
+								v13[v307] = 0;
+								v298 = v296;
+							}
+							const v326 = (v1[(v73 + 3)]);
+							if ((v326 === 0)) {
+								v1[(v73 + 2)] = v298;
+							} else {
+								v13[(v326 - 1)] = v298;
+							}
+							v1[(v73 + 3)] = v298;
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						const v341 = (v13[(v45 - 1)]);
+						if ((v341 === 0)) {
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						v46 = v45;
+						v45 = v341;
+						continue;
+					}
+					const v347 = (v1[(v73 + 4)]);
+					const v350 = (v63[(v69 + 1)]);
+					(v63[(v69 + 2)]);
+					const v358 = (v63[(v69 + 3)]);
+					(v63[(v69 + 2)]);
+					(v64[v61]);
+					if (((v350 + -1) === 0)) {
+						v41.push(v347);
+						v41.push(4);
+						v41.push(0);
+						v41.push(0);
+						v43.push("hello");
+						if ((v45 === 0)) {
+						} else {
+							const v387 = (v45 - 1);
+							const v388 = (v13[v387]);
+							if ((v46 === 0)) {
+								v1[(v73 + 2)] = v388;
+							} else {
+								v13[(v46 - 1)] = v388;
+							}
+							if ((v388 === 0)) {
+								v1[(v73 + 3)] = v46;
+							}
+							const v400 = (v14[0]);
+							v13[v387] = v400;
+							v14[0] = v45;
+						}
+						v1[(v73 + 5)] = v358;
+						v1[(v73 + 1)] = 4;
+						const v412 = (v1[(v73 + 2)]);
+						if ((v412 === 0)) {
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						v45 = v412;
+						v46 = 0;
+						v47 = v62;
+						continue;
+					}
+					if ((v45 === 0)) {
+						const v419 = (v63[(v61 * 4 + 0)]);
+						const v424 = (v63[((v61 * 4 + 0) + 1)]);
+						const v429 = (v63[((v61 * 4 + 0) + 2)]);
+						const v434 = (v63[((v61 * 4 + 0) + 3)]);
+						const v435 = (v64[v61]);
+						const v436 = (v14[0]);
+						let v438;
+						if ((v436 === 0)) {
+							v11.push(v419);
+							v11.push(v424);
+							v11.push(v429);
+							v11.push(v434);
+							v12.push(v435);
+							v13.push(0);
+							const v445 = (v13.length);
+							v438 = v445;
+						} else {
+							const v447 = (v436 - 1);
+							const v448 = (v13[v447]);
+							v14[0] = v448;
+							const v451 = (v447 * 4 + 0);
+							v11[v451] = v419;
+							v11[(v451 + 1)] = v424;
+							v11[(v451 + 2)] = v429;
+							v11[(v451 + 3)] = v434;
+							v12[v447] = v435;
+							v13[v447] = 0;
+							v438 = v436;
+						}
+						const v466 = (v1[(v73 + 3)]);
+						if ((v466 === 0)) {
+							v1[(v73 + 2)] = v438;
+						} else {
+							v13[(v466 - 1)] = v438;
+						}
+						v1[(v73 + 3)] = v438;
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					const v481 = (v13[(v45 - 1)]);
+					if ((v481 === 0)) {
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					v46 = v45;
+					v45 = v481;
+					continue;
+				}
+				if ((v78 < 5)) {
+					(v1[(v73 + 4)]);
+					(v1[(v73 + 5)]);
+					const v495 = (v63[(v69 + 1)]);
+					(v63[(v69 + 2)]);
+					(v63[(v69 + 3)]);
+					const v506 = (v63[(v69 + 2)]);
+					const v507 = (v64[v61]);
+					if (((v495 + -1) === 1)) {
+						if ((v45 === 0)) {
+						} else {
+							const v524 = (v45 - 1);
+							const v525 = (v13[v524]);
+							if ((v46 === 0)) {
+								v1[(v73 + 2)] = v525;
+							} else {
+								v13[(v46 - 1)] = v525;
+							}
+							if ((v525 === 0)) {
+								v1[(v73 + 3)] = v46;
+							}
+							const v537 = (v14[0]);
+							v13[v524] = v537;
+							v14[0] = v45;
+						}
+						v1[(v73 + 6)] = v506;
+						v7[v71] = v507;
+						v1[(v73 + 1)] = 5;
+						const v550 = (v1[(v73 + 2)]);
+						if ((v550 === 0)) {
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						v45 = v550;
+						v46 = 0;
+						v47 = v62;
+						continue;
+					}
+					if ((v45 === 0)) {
+						const v557 = (v63[(v61 * 4 + 0)]);
+						const v562 = (v63[((v61 * 4 + 0) + 1)]);
+						const v567 = (v63[((v61 * 4 + 0) + 2)]);
+						const v572 = (v63[((v61 * 4 + 0) + 3)]);
+						const v573 = (v64[v61]);
+						const v574 = (v14[0]);
+						let v576;
+						if ((v574 === 0)) {
+							v11.push(v557);
+							v11.push(v562);
+							v11.push(v567);
+							v11.push(v572);
+							v12.push(v573);
+							v13.push(0);
+							const v583 = (v13.length);
+							v576 = v583;
+						} else {
+							const v585 = (v574 - 1);
+							const v586 = (v13[v585]);
+							v14[0] = v586;
+							const v589 = (v585 * 4 + 0);
+							v11[v589] = v557;
+							v11[(v589 + 1)] = v562;
+							v11[(v589 + 2)] = v567;
+							v11[(v589 + 3)] = v572;
+							v12[v585] = v573;
+							v13[v585] = 0;
+							v576 = v574;
+						}
+						const v604 = (v1[(v73 + 3)]);
+						if ((v604 === 0)) {
+							v1[(v73 + 2)] = v576;
+						} else {
+							v13[(v604 - 1)] = v576;
+						}
+						v1[(v73 + 3)] = v576;
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					const v619 = (v13[(v45 - 1)]);
+					if ((v619 === 0)) {
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					v46 = v45;
+					v45 = v619;
+					continue;
+				}
+				if ((v78 < 6)) {
+					const v627 = (v1[(v73 + 4)]);
+					const v630 = (v1[(v73 + 5)]);
+					const v633 = (v1[(v73 + 6)]);
+					const v634 = (v7[v71]);
+					const v637 = (v63[(v69 + 1)]);
+					(v63[(v69 + 2)]);
+					(v63[(v69 + 3)]);
+					const v648 = (v63[(v69 + 2)]);
+					const v649 = (v64[v61]);
+					if (((v637 + -1) === 1)) {
+						if ((v633 < v648)) {
+							console.log((((String(v633)) + " ") + v634));
+							console.log((((String(v648)) + " ") + v649));
+						} else {
+							console.log((((String(v648)) + " ") + v649));
+							console.log((((String(v633)) + " ") + v634));
+						}
+						v41.push(v627);
+						v41.push(5);
+						v41.push(0);
+						v41.push(0);
+						v43.push("");
+						v41.push(v630);
+						v41.push(4);
+						v41.push(0);
+						v41.push(0);
+						v43.push("anyone?");
+						if ((v45 === 0)) {
+						} else {
+							const v715 = (v45 - 1);
+							const v716 = (v13[v715]);
+							if ((v46 === 0)) {
+								v1[(v73 + 2)] = v716;
+							} else {
+								v13[(v46 - 1)] = v716;
+							}
+							if ((v716 === 0)) {
+								v1[(v73 + 3)] = v46;
+							}
+							const v728 = (v14[0]);
+							v13[v715] = v728;
+							v14[0] = v45;
+						}
+						v1[(v73 + 1)] = 6;
+						const v737 = (v1[(v73 + 2)]);
+						if ((v737 === 0)) {
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						v45 = v737;
+						v46 = 0;
+						v47 = v62;
+						continue;
+					}
+					if ((v45 === 0)) {
+						const v744 = (v63[(v61 * 4 + 0)]);
+						const v749 = (v63[((v61 * 4 + 0) + 1)]);
+						const v754 = (v63[((v61 * 4 + 0) + 2)]);
+						const v759 = (v63[((v61 * 4 + 0) + 3)]);
+						const v760 = (v64[v61]);
+						const v761 = (v14[0]);
+						let v763;
+						if ((v761 === 0)) {
+							v11.push(v744);
+							v11.push(v749);
+							v11.push(v754);
+							v11.push(v759);
+							v12.push(v760);
+							v13.push(0);
+							const v770 = (v13.length);
+							v763 = v770;
+						} else {
+							const v772 = (v761 - 1);
+							const v773 = (v13[v772]);
+							v14[0] = v773;
+							const v776 = (v772 * 4 + 0);
+							v11[v776] = v744;
+							v11[(v776 + 1)] = v749;
+							v11[(v776 + 2)] = v754;
+							v11[(v776 + 3)] = v759;
+							v12[v772] = v760;
+							v13[v772] = 0;
+							v763 = v761;
+						}
+						const v791 = (v1[(v73 + 3)]);
+						if ((v791 === 0)) {
+							v1[(v73 + 2)] = v763;
+						} else {
+							v13[(v791 - 1)] = v763;
+						}
+						v1[(v73 + 3)] = v763;
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					const v806 = (v13[(v45 - 1)]);
+					if ((v806 === 0)) {
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					v46 = v45;
+					v45 = v806;
+					continue;
+				}
+				const v812 = (v63[(v69 + 1)]);
+				(v63[(v69 + 2)]);
+				(v63[(v69 + 3)]);
+				const v823 = (v63[(v69 + 2)]);
+				const v824 = (v64[v61]);
+				if (((v812 + -1) === 1)) {
+					console.log((((String(v823)) + " ") + v824));
+					return;
+				}
+				if ((v45 === 0)) {
+					const v848 = (v63[(v61 * 4 + 0)]);
+					const v853 = (v63[((v61 * 4 + 0) + 1)]);
+					const v858 = (v63[((v61 * 4 + 0) + 2)]);
+					const v863 = (v63[((v61 * 4 + 0) + 3)]);
+					const v864 = (v64[v61]);
+					const v865 = (v14[0]);
+					let v867;
+					if ((v865 === 0)) {
+						v11.push(v848);
+						v11.push(v853);
+						v11.push(v858);
+						v11.push(v863);
+						v12.push(v864);
+						v13.push(0);
+						const v874 = (v13.length);
+						v867 = v874;
+					} else {
+						const v876 = (v865 - 1);
+						const v877 = (v13[v876]);
+						v14[0] = v877;
+						const v880 = (v876 * 4 + 0);
+						v11[v880] = v848;
+						v11[(v880 + 1)] = v853;
+						v11[(v880 + 2)] = v858;
+						v11[(v880 + 3)] = v863;
+						v12[v876] = v864;
+						v13[v876] = 0;
+						v867 = v865;
+					}
+					const v895 = (v1[(v73 + 3)]);
+					if ((v895 === 0)) {
+						v1[(v73 + 2)] = v867;
+					} else {
+						v13[(v895 - 1)] = v867;
+					}
+					v1[(v73 + 3)] = v867;
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				const v910 = (v13[(v45 - 1)]);
+				if ((v910 === 0)) {
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				v46 = v45;
+				v45 = v910;
+				continue;
+			}
+			if ((v78 < 10)) {
+				if ((v78 < 8)) {
+					const v919 = {[$size]: 0};
+					v1[(v73 + 4)] = 0;
+					v5[v71] = v919;
+					v1[(v73 + 1)] = 8;
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				if ((v78 < 9)) {
+					const v936 = (v1[(v73 + 4)]);
+					const v937 = (v5[v71]);
+					const v940 = (v63[(v69 + 1)]);
+					const v942 = (v940 + -6);
+					const v945 = (v63[(v69 + 2)]);
+					const v946 = (v64[v61]);
+					const v949 = (v63[(v69 + 2)]);
+					if ((v942 === 0)) {
+						if (((v936 > 999) || (v937[$size] >= 1000))) {
+							v41.push(v945);
+							v41.push(11);
+							v41.push(0);
+							v41.push(0);
+							v43.push("");
+							v44 = (v44 + 1);
+							v45 = 0;
+							continue;
+						}
+						const v986 = (v10.length);
+						let v988;
+						if ((v986 === 0)) {
+							const v989 = (v1.length);
+							const v991 = ((Math.trunc(v989 / 7) + 0));
+							v1.push(v991);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v1.push(0);
+							v5.push(null);
+							v7.push("");
+							v988 = v991;
+						} else {
+							const v1002 = (v986 - 1);
+							const v1003 = (v10[v1002]);
+							for (let $n = v10.length - v1002; $n > 0; $n--) v10.pop();
+							v988 = v1003;
+						}
+						const v1006 = (v988 * 7 + 0);
+						const v1007 = (v1[v1006]);
+						v1[(v1006 + 1)] = 11;
+						v1[(v1006 + 4)] = v936;
+						v1[(v1006 + 5)] = v945;
+						v1[(v1006 + 6)] = v62;
+						v41.push(v1007);
+						v41.push(0);
+						v41.push(0);
+						v41.push(0);
+						v43.push("");
+						{
+							const $k = v936;
+							const $new = v937[$k] === undefined;
+							v937[$k] = v1007;
+							if ($new) v937[$size]++;
+						}
+						v1[(v73 + 4)] = (v936 + 1);
+						v5[v71] = v937;
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					if ((v942 === 1)) {
+						let v1039 = 0;
+						for (;; v1039 = (v1039 + 1)) {
+							if ((v1039 >= v936)) {
+								break;
+							}
+							const r3 = v937[v1039];
+							const v1045 = r3 === undefined ? 1 : 0;
+							const v1046 = r3 ?? 0;
+							if ((v1045 === 0)) {
+								v41.push(v1046);
+								v41.push(3);
+								v41.push(0);
+								v41.push(0);
+								v43.push(v946);
+							}
+							continue;
+						}
+						v44 = (v44 + 1);
+						v45 = 0;
+						continue;
+					}
+					{
+						const $k = v949;
+						if (v937[$k] !== undefined) { v937[$size]--; delete v937[$k]; }
+					}
+					v5[v71] = v937;
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				(v1[(v73 + 4)]);
+				const v1074 = (v1[(v73 + 5)]);
+				(v1[(v73 + 6)]);
+				v41.push(v1074);
+				v41.push(6);
+				v41.push(v62);
+				v41.push(0);
+				v43.push("");
+				v1[(v73 + 1)] = 10;
+				v44 = (v44 + 1);
+				v45 = 0;
+				continue;
+			}
+			if ((v78 < 11)) {
+				const v1101 = (v1[(v73 + 4)]);
+				const v1104 = (v1[(v73 + 6)]);
+				const v1107 = (v63[(v69 + 1)]);
+				const v1109 = (v1107 + -9);
+				const v1112 = (v63[(v69 + 2)]);
+				const v1113 = (v64[v61]);
+				if ((v1109 === 0)) {
+					v41.push(v1104);
+					v41.push(1);
+					v41.push(v1101);
+					v41.push(v1112);
+					v43.push("");
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				if ((v1109 === 1)) {
+					v41.push(v1104);
+					v41.push(2);
+					v41.push(v1101);
+					v41.push(0);
+					v43.push(v1113);
+					v44 = (v44 + 1);
+					v45 = 0;
+					continue;
+				}
+				v1[(v73 + 2)] = 0;
+				v1[(v73 + 3)] = 0;
+				if ((v62 > 9007199187632127)) {
+					v1[v73] = -1;
+				} else {
+					v1[v73] = (v62 + 67108864);
+					v10.push(v71);
+				}
+				v44 = (v44 + 1);
+				v45 = 0;
+				continue;
+			}
+			if ((v78 < 12)) {
+				(v1[(v73 + 4)]);
+				const v1171 = (v1[(v73 + 5)]);
+				(v1[(v73 + 6)]);
+				v41.push(v1171);
+				v41.push(9);
+				v41.push(v62);
+				v41.push(0);
+				v43.push("");
+				v1[(v73 + 1)] = 12;
+				v44 = (v44 + 1);
+				v45 = 0;
+				continue;
+			}
+			const v1195 = (v1[(v73 + 4)]);
+			const v1198 = (v1[(v73 + 5)]);
+			const v1201 = (v1[(v73 + 6)]);
+			const v1204 = (v63[(v69 + 1)]);
+			const v1206 = (v1204 + -3);
+			const v1207 = (v64[v61]);
+			if ((v1206 === 0)) {
+				v41.push(v1198);
+				v41.push(10);
+				v41.push(0);
+				v41.push(0);
+				v43.push(v1207);
+				v44 = (v44 + 1);
+				v45 = 0;
+				continue;
+			}
+			if ((v1206 === 1)) {
+				v41.push(v1201);
+				v41.push(7);
+				v41.push(0);
+				v41.push(0);
+				v43.push(v1207);
+				v44 = (v44 + 1);
+				v45 = 0;
+				continue;
+			}
+			v41.push(v1201);
+			v41.push(8);
+			v41.push(v1195);
+			v41.push(0);
+			v43.push("");
+			v1[(v73 + 2)] = 0;
+			v1[(v73 + 3)] = 0;
+			if ((v62 > 9007199187632127)) {
+				v1[v73] = -1;
+			} else {
+				v1[v73] = (v62 + 67108864);
+				v10.push(v71);
+			}
+			v44 = (v44 + 1);
+			v45 = 0;
 			continue;
 		}
-		v43 = v1127;
-		v44 = 0;
-		v46 = 0;
+		v44 = (v44 + 1);
+		v45 = 0;
 		continue;
 	}
 }

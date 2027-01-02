@@ -293,6 +293,7 @@ type reader struct {
 	seed []string
 	// the program's functions, what each is found to give of its results' lengths, and what is asked when all are read
 	prog   map[string]*ir.Func
+	backs  map[*ir.Func][]int // what each has handed back (back.go)
 	gives  map[*ir.Func][]rng
 	after  func(func())
 	kept   map[string]rng     // what each cell a kept function holds is given, by its name
@@ -949,10 +950,15 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 						from.tally("a call's result", v, says, from.gives[g][k], func() bool { return false })
 					})
 				}
+				back := rng{}
+				if p := backs(g, j.prog, j.backs)[k]; p >= 0 && p < len(s.Args) {
+					back = j.length(s.Args[p])
+					defer func() { j.long[v] = both(j.length(v), back) }()
+				}
 				if _, ok := j.f.Long[v]; ok {
 					from, g, k, v := *j, g, k, v
 					from.rel = nil
-					j.after(func() { from.asksLong("a call's result, how long", v, v, from.gives[g][k]) })
+					j.after(func() { from.asksLong("a call's result, how long", v, v, both(from.gives[g][k], back)) })
 				}
 			}
 		}
@@ -1102,11 +1108,11 @@ func Read(p *ir.Program, host Host) Report {
 			gives[f] = append(gives[f], rng{none: true})
 		}
 	}
-	kept := map[string]rng{}
+	kept, handed := map[string]rng{}, map[*ir.Func][]int{}
 	var last []func() // what a call's result is said to be, asked when every function is read
 	for _, f := range p.Funcs {
 		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, each: map[ir.V]rng{}, now: map[ir.V]rng{}, mute: map[ir.V]bool{}, def: map[ir.V]*ir.Stmt{}, name: map[ir.V]ir.V{}, may: map[ir.V]truth{}, ways: map[*ir.Stmt][]way{}, start: map[*ir.Stmt]int{}, out: &out,
-			host: host, where: fromOf(f), prog: prog, gives: gives, kept: kept, after: func(f func()) { last = append(last, f) }}
+			host: host, where: fromOf(f), prog: prog, backs: handed, gives: gives, kept: kept, after: func(f func()) { last = append(last, f) }}
 		j.within(func(xs []ir.V) { // what the function gives
 			for k, x := range xs {
 				if k < len(f.Results) {

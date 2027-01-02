@@ -456,6 +456,8 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			if nat && !PlantNumeralResultInt {
 				f.Results[j] = NumeralType(tg)
 			}
+		} else if ExactElems(ty) && !PlantNumeralsAnsweredBare { // a table of them, its entries' type as its values' above
+			f.Results[j] = strings.TrimSuffix(ty, core.BigType) + NumeralType(tg)
 		}
 	}
 	ren := map[V]V{}

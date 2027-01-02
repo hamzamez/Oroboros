@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -94,6 +95,27 @@ func integerMap(tg *emit.Target, ty string) bool {
 	}
 	return false
 }
+
+// ClaimsNoSize takes from each table that f, a definition compiled apart, makes the set of all integers from an end on: `Array(Nat)` in its header is a claim of the entries, and a table's type in the IR says how they are
+// held (ADR 0079, 0189 item 3), which the facts are to choose. Taken for a declaration, positions below 2^26 were held as integers of any size, and the body went back to its calls. What it is given is its callers'.
+func ClaimsNoSize(f *Func) {
+	if PlantClaimIsASize {
+		return
+	}
+	for v, ty := range f.Types {
+		for _, held := range []string{"array int", "buffer int"} {
+			if strings.HasPrefix(ty, held+" ") && strings.HasSuffix(ty, "inf") && !slices.Contains(f.Params, V(v)) {
+				f.Types[v] = held
+			}
+		}
+	}
+}
+
+// PlantClaimIsASize leaves such a table typed by its header's claim (TestABodysTableIsHeldAsItsFactsAre).
+var PlantClaimIsASize bool
+
+// PlantNumeralsAnsweredBare leaves the type of a table of numerals that a function answers as the program has it, where the table made is of the target's (TestABodysTableIsHeldAsItsFactsAre).
+var PlantNumeralsAnsweredBare bool
 
 // PlantMapValuesAWord: integerMap.
 var PlantMapValuesAWord bool

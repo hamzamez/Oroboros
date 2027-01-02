@@ -2155,6 +2155,7 @@ func (p *Program) decided(open map[*body]error) {
 					f.Results[j] = b.found[j]
 				}
 			}
+			ir.ClaimsNoSize(f)
 			ir.KeepWritten(p.Target, f)
 			b.notes = heldNotes{}
 			f.Unsaid = true                                                                                       // what does not follow is asked again with the body at its calls, and told there
@@ -2179,7 +2180,7 @@ func (p *Program) decided(open map[*body]error) {
 				return b.leg.Of(err)
 			}
 			for j, t := range b.f.Results {
-				if j < len(b.found) && ir.KindOf(b.found[j]) == "int" && strings.HasPrefix(t, "array ") && !PlantDigitsAnswered {
+				if j < len(b.found) && (ir.KindOf(b.found[j]) == "int" && strings.HasPrefix(t, "array ") || ir.KindOf(b.found[j]) == "array int" && strings.HasPrefix(t, "array array ")) && !PlantDigitsAnswered {
 					return errDigits
 				}
 			}

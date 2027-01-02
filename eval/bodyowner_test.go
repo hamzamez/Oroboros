@@ -71,6 +71,44 @@ func TestABodyAnswersNoDigits(t *testing.T) {
 	}
 }
 
+// A CLAIM OF A TABLE'S ENTRIES IS NOT HOW THEY ARE HELD: `next/json`'s `places` answers an `Array(Nat)` of positions below 2^26, and the table it makes is of words whatever its header claims. Held as integers of any size, the body went
+// back to its calls; and the type of a table of numerals answered was left as the program has it, so the text did not verify, which another way of compiling then hid (jsonplaces-2027-01-02).
+func TestABodysTableIsHeldAsItsFactsAre(t *testing.T) {
+	const program = "../examples/json/tasks.oro"
+	asked := func() (stands bool, hidden string) {
+		units, err := compileWith("windows", program, "", "gen", false, func(s string) {
+			if strings.Contains(s, "did not verify") {
+				hidden = s
+			}
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, u := range units {
+			stands = stands || strings.Contains(u.Func.Name, "json-places")
+		}
+		return stands, hidden
+	}
+	if stands, hidden := asked(); !stands || hidden != "" {
+		t.Errorf("places stands: %v, and one way was given up for a fault of the compiler's: %q", stands, hidden)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantClaimIsASize = true
+	stands, hidden := asked()
+	ir.PlantNumeralsAnsweredBare = true
+	_, bare := asked()
+	ir.PlantNumeralsAnsweredBare = false
+	ir.PlantClaimIsASize = false
+	if stands || hidden != "" {
+		t.Errorf("PlantClaimIsASize: places stands: %v, given up: %q; want it opened, and nothing hidden", stands, hidden)
+	}
+	if bare == "" {
+		t.Error("PlantNumeralsAnsweredBare: every way's text verifies")
+	}
+}
+
 // standsUnless is that a program's bodies stand, none opened, and that one is with the fault.
 func standsUnless(t *testing.T, program, fault string, p *bool) {
 	t.Helper()

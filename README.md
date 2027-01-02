@@ -210,7 +210,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2027-01-01.* [docs/assessment-2027-01-01b.md](docs/assessment-2027-01-01b.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2027-01-02.* [docs/assessment-2027-01-02.md](docs/assessment-2027-01-02.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -219,7 +219,7 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 
 1. **The check asks less** ([how it works](docs/architecture/check.md)): a change is merged on the tests it can reach, and the rest run at night ([short](gauntlet/results/short-2026-12-28.md)). A run that is stopped goes on where it was, and six tests
    that spent 1,772 seconds now spend 291 ([testroom](gauntlet/results/testroom-2026-12-28.md)).
-2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
+2. **Who owns a thing** is asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
    Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program
    ([modular](docs/modular-research.md)). Its first parts are built: `freq` compiles after an edit in 4 seconds and not 12, and a program over the library's Prolog in 25 and not 103;
@@ -236,7 +236,10 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch: a function that the host keeps may hold a table on every target, a count for each button or a list of names ([kepttable](gauntlet/results/kepttable-2027-01-01.md)). A table's length is known after a loop, so growth that cannot happen is not written out, and an index that is never reached is no error
+The latest batch: a large program has one copy of a function that is lent its state, tables too, where each call wrote it out again ([lentonce](gauntlet/results/lentonce-2027-01-02.md), [ADR 0336](docs/decisions/0336-a-body-answers-what-it-leaves.md)). A loop's invariant that is false is refused where it is written, with the simplest values found at which it fails ([falseinvariant](gauntlet/results/falseinvariant-2027-01-02.md)). A set may have one case, so metres are no feet
+([onecase](gauntlet/results/onecase-2027-01-02.md)). A printer written in the language makes class files, and nine programs answer from them as they do from Java's compiler ([classfile](gauntlet/results/classfile-2027-01-01.md)), the first step to Android. One wrong answer is closed: a table that a host writes in was still taken at the set of its header ([filledparam](gauntlet/results/filledparam-2027-01-02.md)).
+
+Before it, a function that the host keeps may hold a table on every target, a count for each button or a list of names ([kepttable](gauntlet/results/kepttable-2027-01-01.md)). A table's length is known after a loop, so growth that cannot happen is not written out, and an index that is never reached is no error
 ([storedlen](gauntlet/results/storedlen-2027-01-01.md)). Three wrong answers are closed: a store whose right side changes the table it stores into ([storeplace](gauntlet/results/storeplace-2027-01-01.md)), a table inside a record given to C ([fieldtable](gauntlet/results/fieldtable-2027-01-01.md)), and a proof taken from another library of the same name ([libroots](gauntlet/results/libroots-2027-01-01.md)).
 
 Before it, a grammar looks one byte ahead, so reading records from JSON takes 2.8 ms where it took 3.6, on Go, where `encoding/json` takes 1.8 ([ahead](gauntlet/results/ahead-2027-01-01.md)); and whether a loop ends is tried in a run before it is proven, which halves the first compile of some programs

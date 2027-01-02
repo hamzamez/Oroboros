@@ -742,6 +742,14 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			u.unify(e[0], e[1])
 		}
 	}
+	if !PlantLentUnseeded { // what it is lent is a buffer before anything here stores into it: one that is only handed on was none
+		f.Types = make([]string, nv)
+		for v, ty := range decl {
+			if strings.HasPrefix(ty, "buffer ") {
+				f.Types[v] = ty
+			}
+		}
+	}
 	buf := buffers(tg, f)
 	handedBack := map[V]bool{} // by a call of a function of the program that was lent it
 	f.Walk(func(r *Region) {
@@ -832,6 +840,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 
 // PlantHandedBackFrozen types a table that a function of the program was lent and hands back as a frozen one, as before (TestABlockStoresIntoATableHandedBack).
 var PlantHandedBackFrozen bool
+
+// PlantLentUnseeded finds no buffer in a function that is lent one and only hands it on, as before: its loop's table was a frozen one, and an owner was counted for it (TestATableHandedOnInALoopIsCountedByNobody).
+var PlantLentUnseeded bool
 
 // joinFlows raises each value that several values flow into to the join of
 // their types (emit.Target.JoinSameRepr, types.md §3.2).

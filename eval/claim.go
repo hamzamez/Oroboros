@@ -933,7 +933,7 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)
 			say = "a loop's invariant does not hold on entry: " + core.ShowTerm(e.saidAt(c, as))
 		} else {
-			say = "a loop's invariant does not hold at every iteration: it is not kept by every `again`, " + core.ShowTerm(c.src)
+			say = "a loop's invariant does not hold at every iteration: " + ir.NotKept + ", " + core.ShowTerm(c.src)
 		}
 		false_ = say
 	}

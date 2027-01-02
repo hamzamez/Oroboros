@@ -21,7 +21,7 @@ func TestAFalseInvariantIsRefusedWhereItIsWritten(t *testing.T) {
 	small := "use io\nfn f(n ∈ Int) (Int) { loop i = 0 invariant n <= 5 { i >= 3 -> i; else -> again(i + 1) } }\nexport fn main() () { io.print_int(f(3)) }\n"
 	for _, c := range []struct{ what, src, want string }{
 		{"called where it holds", called, no},
-		{"and the values it is false at", called, "!false at: n = 7, s = 21, i = 6"},
+		{"and the values it is false at", called, "!false at: n = 7, s = 21, after the round where i = 6"},
 		{"and of an integer of any size a small one", small, "!false at: n = 6"},
 		{"called by nothing", "use io\nfn f(n ∈ 0..10) (Int) " + sum + "export fn main() () { io.print_int(3) }\n", no},
 		{"beside a claim that holds", "use io\nfn f(n ∈ 0..10) (r ∈ Int) ensure r >= 0 " + sum + "export fn main() () { io.print_int(f(3)) }\n", no},
@@ -37,6 +37,7 @@ func TestAFalseInvariantIsRefusedWhereItIsWritten(t *testing.T) {
 	}
 	withFault(t, &eval.PlantFalseInvariantUnasked, called, no, "go")
 	withFault(t, &eval.PlantFalseRemembered, called, no, "go") // found false before, by the first of these
+	withFault(t, &ir.PlantMomentsMixed, called, "!false at: n = 7, s = 21, after the round where i = 6", "go")
 	withFault(t, &ir.PlantFirstFalseSaid, small, "!false at: n = 6", "go")
 }
 

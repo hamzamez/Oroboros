@@ -759,10 +759,15 @@ func (q *hostAsk) known(e *Expr, at *hostBound) (x hval, ok, is bool) {
 
 // valuesOf are the values s's claim is false at, in the program's names: what the function was given, what the claim is of, and which round of a loop that is computed from.
 func (x *prover) valuesOf(r *hostRun, s *Stmt) string {
-	var out []string
+	var given, out []string
 	var seen []string
-	for _, v := range slices.Concat(x.f.Params, s.Args, x.roundsOf(s)) {
+	now := len(x.f.Params) + len(s.Args)
+	after := strings.Contains(s.Claim.Say, NotKept) && !PlantMomentsMixed
+	for k, v := range slices.Concat(x.f.Params, s.Args, x.roundsOf(s)) {
 		n := x.sourceName(v)
+		if after && k == now { // what the claim reads is what `again` was given, and these were before it
+			given, out = out, nil
+		}
 		if n == "" || strings.Contains(n, " ") || slices.Contains(seen, n) || len(out) == knownMax {
 			continue
 		}
@@ -774,8 +779,17 @@ func (x *prover) valuesOf(r *hostRun, s *Stmt) string {
 			out = append(out, n+" = "+t)
 		}
 	}
-	return strings.Join(out, ", ")
+	if given != nil && len(out) > 0 {
+		out[0] = "after the round where " + out[0]
+	}
+	return strings.Join(append(given, out...), ", ")
 }
+
+// NotKept is what is said of a loop's invariant that an `again` breaks.
+const NotKept = "it is not kept by every `again`"
+
+// PlantMomentsMixed says what `again` was given and what the round before it began with as the values of one moment: `s = 21, i = 6` of a sum that is 15 when i is 6 (TestAFalseInvariantIsRefusedWhereItIsWritten).
+var PlantMomentsMixed bool
 
 // roundsOf are the variables of loops that what s's claim is of is computed from.
 func (x *prover) roundsOf(s *Stmt) (out []V) {

@@ -18,9 +18,9 @@ Everything since [assessment-2027-01-01b](assessment-2027-01-01b.md): 96 commits
 
 ## 2. Right answers
 
-Seven wrong answers were found, all in main, and mended. None was found by the check, which passed each time: one by the raylib session, two from what the DirectX declarations ran into, and four by trying a new thing beside its older sibling.
+Eight wrong answers were found, all in main, and mended. Seven passed the check: one was found by the raylib session, two came from what the DirectX declarations ran into, and four from trying a new thing beside its older sibling. The eighth was found by the check before this merge, by a test that runs a program and asks Windows whether it is right.
 
-**Four of the seven are one fault**: a rule asked where a thing is made and not at another place where it begins, or is given.
+**Five of the eight are one fault**: a rule asked where a thing is made and not at another place where it begins, or is given.
 
 | | asked at | not asked at |
 |---|---|---|
@@ -28,14 +28,15 @@ Seven wrong answers were found, all in main, and mended. None was found by the c
 | [readtag](../gauntlet/results/readtag-2027-01-02.md) | a variant made here | one read out of a table, a map, a loop's variable |
 | [pairs](../gauntlet/results/pairs-2027-01-01.md) | each value of a relation | the two together, through a loop |
 | [filledparam](../gauntlet/results/filledparam-2027-01-02.md) | a table made here | one lent by a caller, or handed back by a call |
+| [zerohanded](../gauntlet/results/zerohanded-2027-01-02.md) | an answer made here, or the empty table answered here | one that another function answered and this one hands on |
 
-Step 5 was this fault's mend for one question, and it held: no wrong answer since is about who has a thing.
+Step 5 was this fault's mend for one question, who has a thing after a call, and the fifth shows where it ends: who made what a call answers was asked apart, at two places.
 
 ## 3. Has it shrunk
 
 **No.** 190,701 → 192,717 lines without tests and generated tables (`core`, `eval`, `ir`, `emit`, `presburger`): 2,511 added and 416 taken away. What was added is what programs asked for. What was to be taken away by step 5 was mostly conditions inside functions that stay.
 
-So the promise of the last assessment is due, and my view has changed in writing this. The size is a poor measure of the fault: a rule that is missing at one of three places makes a compiler shorter, and wrong. What the four above share is that **a value is given its fact in many places**: in the analysis of ranges alone 25 assignments and 73 uses of a helper, in the functions for a parameter, a call's answer, a join, a loop's variable, a λ's parameter and each operation. A rule about *what a value may be from its beginning* has to be written at each.
+So the promise of the last assessment is due, and my view has changed in writing this. The size is a poor measure of the fault: a rule that is missing at one of three places makes a compiler shorter, and wrong. What the five above share is that **a value is given its fact in many places**: in the analysis of ranges alone 25 assignments and 73 uses of a helper, in the functions for a parameter, a call's answer, a join, a loop's variable, a λ's parameter and each operation. A rule about *what a value may be from its beginning* has to be written at each.
 
 **What I would propose, and not a rewrite**: one door, `born(v)`, through which each value of a function gets its first fact, in the analysis of ranges, in the typing and in the shapes of content; each rule asked there once. It is the algebra's reading of SSA: a value has one definition, so what is known of it from its definition is said once. It is measured by a count: the rules that stand at more than one place today, and after. It is a question for hamza (§8).
 
@@ -54,7 +55,7 @@ So the promise of the last assessment is due, and my view has changed in writing
 
 - **Two of my notes were wrong**: that a test passed on main which fails there, and that a doubly built program was compiled by the new compiler when its build had failed. Both were seen by asking again. A build and its run belong in one command joined by `&&`.
 - **A name was taken without looking**: an example file of the book was replaced by another of the same name, and the chapter that used it failed in the round.
-- **The round before the merge was begun twice**, for the wrong answer it had itself led to.
+- **The check before the merge ran three times**, 55 minutes, 54 and 4. The rounds before it chose their tests by the compiler's files that had changed, and 71 tests that run an example whose code had changed were never run. A round now takes both.
 
 ## 6. The measures
 

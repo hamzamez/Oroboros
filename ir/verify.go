@@ -1676,7 +1676,7 @@ func sameTable(x, y string) bool {
 	return x == y || !PlantLentMarkCompared && unbuffer(x) == unbuffer(y)
 }
 
-// PlantLentMarkCompared compares the mark too (TestAnInoutParameterWrittenByAHostsFunction).
+// PlantLentMarkCompared compares the mark too (TestAnObjectIsATypeOfItsOwn).
 var PlantLentMarkCompared bool
 
 // litKind is the kind of a constant's literal where its value is of another, and "" where the two agree or are not known.

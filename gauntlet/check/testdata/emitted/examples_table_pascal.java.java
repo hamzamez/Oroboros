@@ -74,60 +74,59 @@ public final class examples_table_pascal.java {
 		int v79 = 0;
 		java.math.BigInteger v80 = v77;
 		for (;; v79 = (v79 + 1)) {
-			final int v81 = v52.length;
-			final boolean v82 = (v79 >= v81);
+			final boolean v82 = (v79 >= 101);
 			if (v82) {
 				break;
 			}
-			final java.math.BigInteger v89 = v52[v79];
-			final java.math.BigInteger v90 = (v80.add(v89));
-			v80 = v90;
+			final java.math.BigInteger v87 = v52[v79];
+			final java.math.BigInteger v88 = (v80.add(v87));
+			v80 = v88;
 			continue;
 		}
-		final String v91 = (v80.toString());
-		final String v93 = (v91.concat("\n"));
-		final byte[] v94 = (v93.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v95 = (java.lang.System.out);
-		final int v96 = v94.length;
-		v95.write(v94, 0, v96);
-		v95.flush();
-		final java.math.BigInteger[] v101 = new java.math.BigInteger[201];
-		java.util.Arrays.fill(v101, java.math.BigInteger.ZERO);
-		final java.math.BigInteger v104 = (java.math.BigInteger.valueOf(1));
-		v101[0] = v104;
-		int v108 = 1;
-		java.math.BigInteger[] v109 = v101;
-		for (;; v108 = (v108 + 1)) {
-			final boolean v111 = (v108 > 200);
-			if (v111) {
+		final String v89 = (v80.toString());
+		final String v91 = (v89.concat("\n"));
+		final byte[] v92 = (v91.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v93 = (java.lang.System.out);
+		final int v94 = v92.length;
+		v93.write(v92, 0, v94);
+		v93.flush();
+		final java.math.BigInteger[] v99 = new java.math.BigInteger[201];
+		java.util.Arrays.fill(v99, java.math.BigInteger.ZERO);
+		final java.math.BigInteger v102 = (java.math.BigInteger.valueOf(1));
+		v99[0] = v102;
+		int v106 = 1;
+		java.math.BigInteger[] v107 = v99;
+		for (;; v106 = (v106 + 1)) {
+			final boolean v109 = (v106 > 200);
+			if (v109) {
 				break;
 			}
-			int v115 = v108;
-			java.math.BigInteger[] v116 = v109;
-			for (;; v115 = (v115 + 1)) {
-				final boolean v118 = (v115 > 200);
-				final boolean v119 = (v118 || (v115 < v108));
-				if (v119) {
+			int v113 = v106;
+			java.math.BigInteger[] v114 = v107;
+			for (;; v113 = (v113 + 1)) {
+				final boolean v116 = (v113 > 200);
+				final boolean v117 = (v116 || (v113 < v106));
+				if (v117) {
 					break;
 				}
-				final java.math.BigInteger v127 = v116[v115];
-				final int v128 = (v115 - v108);
-				final java.math.BigInteger v129 = v116[v128];
-				final java.math.BigInteger v130 = (v127.add(v129));
-				v116[v115] = v130;
+				final java.math.BigInteger v125 = v114[v113];
+				final int v126 = (v113 - v106);
+				final java.math.BigInteger v127 = v114[v126];
+				final java.math.BigInteger v128 = (v125.add(v127));
+				v114[v113] = v128;
 				continue;
 			}
-			v109 = v116;
+			v107 = v114;
 			continue;
 		}
-		final java.math.BigInteger v137 = v109[200];
-		final String v138 = (v137.toString());
-		final String v140 = (v138.concat("\n"));
-		final byte[] v141 = (v140.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v142 = (java.lang.System.out);
-		final int v143 = v141.length;
-		v142.write(v141, 0, v143);
-		v142.flush();
+		final java.math.BigInteger v135 = v107[200];
+		final String v136 = (v135.toString());
+		final String v138 = (v136.concat("\n"));
+		final byte[] v139 = (v138.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v140 = (java.lang.System.out);
+		final int v141 = v139.length;
+		v140.write(v139, 0, v141);
+		v140.flush();
 		return;
 	}
 

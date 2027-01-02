@@ -56,7 +56,7 @@ entry:
   %v18 = call ptr @"packet~db9c0492ee"(ptr %v10, i64 %v12, i64 31, i64 32, i64 32, i64 33, i64 33)
   %v20 = call i64 @"sum~a8e83d2cbe"(ptr %v18)
   %v22 = mul nuw nsw i64 %v20, 1000000
-  %v24 = call i64 @"sum~11bf45e684"(ptr %v18)
+  %v24 = call i64 @"sum~9e54783ef5"(ptr %v18)
   %v25 = add nuw nsw i64 %v22, %v24
   ret i64 %v25
 }
@@ -73,7 +73,7 @@ entry:
   ret ptr %v11
 }
 
-define internal range(i64 0, 15301) i64 @"sum~11bf45e684"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 15301) i64 @"sum~9e54783ef5"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64

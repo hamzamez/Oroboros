@@ -20,10 +20,10 @@ func GenRun(v0 int) int {
 	var v29 int = 0
 	var v30 int = 2166136261
 	for ; ; v29 = (v29 + 1) {
-		if (v29 < len(v6)) {
-			v38 := (v30 ^ int(v6[v29]))
-			v40 := (v38 * 16777619)
-			v30 = (v40 & 4294967295)
+		if (v29 < 64) {
+			v37 := (v30 ^ int(v6[v29]))
+			v39 := (v37 * 16777619)
+			v30 = (v39 & 4294967295)
 			continue
 		}
 		break

@@ -46,110 +46,106 @@ public final class gauntlet_differential_cases_limb-subdiv.java {
 			if (v54) {
 				v55 = (int) (0);
 			} else {
-				final int v59 = v8.length;
-				final boolean v60 = (v46 >= v59);
+				final boolean v60 = (v46 >= 3);
 				int v61 = 0;
 				if (v60) {
 					v61 = (int) (0);
 				} else {
-					final int v67 = v8[v46];
-					v61 = v67;
+					final int v65 = v8[v46];
+					v61 = v65;
 				}
 				v55 = v61;
 			}
-			final boolean v69 = (v46 < 0);
-			int v70 = 0;
-			if (v69) {
-				v70 = (int) (0);
+			final boolean v67 = (v46 < 0);
+			int v68 = 0;
+			if (v67) {
+				v68 = (int) (0);
 			} else {
-				final int v74 = v28.length;
-				final boolean v75 = (v46 >= v74);
-				int v76 = 0;
-				if (v75) {
-					v76 = (int) (0);
+				final boolean v73 = (v46 >= 3);
+				int v74 = 0;
+				if (v73) {
+					v74 = (int) (0);
 				} else {
-					final int v82 = v28[v46];
-					v76 = v82;
+					final int v78 = v28[v46];
+					v74 = v78;
 				}
-				v70 = v76;
+				v68 = v74;
 			}
-			final int v83 = (v55 - v70);
-			final int v84 = (v83 - v47);
-			final boolean v86 = (v84 < 0);
-			int v87 = 0;
-			if (v86) {
-				final int v90 = (v84 + 16777216);
-				v87 = v90;
+			final int v79 = (v55 - v68);
+			final int v80 = (v79 - v47);
+			final boolean v82 = (v80 < 0);
+			int v83 = 0;
+			if (v82) {
+				final int v86 = (v80 + 16777216);
+				v83 = v86;
 			} else {
-				v87 = v84;
+				v83 = v80;
 			}
-			v48[v46] = v87;
-			final boolean v96 = (v84 < 0);
-			int v97 = 0;
-			if (v96) {
-				v97 = 1;
+			v48[v46] = v83;
+			final boolean v92 = (v80 < 0);
+			int v93 = 0;
+			if (v92) {
+				v93 = 1;
 			} else {
-				v97 = 0;
+				v93 = 0;
 			}
-			v47 = v97;
+			v47 = v93;
 			continue;
 		}
-		final int[] v104 = new int[3];
-		int v108 = 2;
-		int v109 = 0;
-		int[] v110 = v104;
+		final int[] v100 = new int[3];
+		int v104 = 2;
+		int v105 = 0;
+		int[] v106 = v100;
 		for (;;) {
-			final boolean v112 = (v108 < 0);
-			if (v112) {
+			final boolean v108 = (v104 < 0);
+			if (v108) {
 				break;
 			}
-			final int v116 = (v109 * 16777216);
-			final boolean v118 = (v108 < 0);
-			int v119 = 0;
-			if (v118) {
-				v119 = (int) (0);
+			final int v112 = (v105 * 16777216);
+			final boolean v114 = (v104 < 0);
+			int v115 = 0;
+			if (v114) {
+				v115 = (int) (0);
 			} else {
-				final int v123 = v48.length;
-				final boolean v124 = (v108 >= v123);
-				int v125 = 0;
-				if (v124) {
-					v125 = (int) (0);
+				final boolean v120 = (v104 >= 3);
+				int v121 = 0;
+				if (v120) {
+					v121 = (int) (0);
 				} else {
-					final int v131 = v48[v108];
-					v125 = v131;
+					final int v125 = v48[v104];
+					v121 = v125;
 				}
-				v119 = v125;
+				v115 = v121;
 			}
-			final int v132 = (v116 + v119);
-			final int v134 = (v132 / 7);
-			v110[v108] = v134;
-			final int v137 = (v108 - 1);
-			final int v139 = (v132 % 7);
-			v108 = v137;
-			v109 = v139;
+			final int v126 = (v112 + v115);
+			final int v128 = (v126 / 7);
+			v106[v104] = v128;
+			final int v131 = (v104 - 1);
+			final int v133 = (v126 % 7);
+			v104 = v131;
+			v105 = v133;
 			continue;
 		}
-		final int v145 = v110[v0];
-		final int v147 = (v0 + 1);
-		final boolean v149 = (v147 < 0);
-		int v150 = 0;
-		if (v149) {
-			v150 = (int) (0);
+		final int v139 = v106[v0];
+		final int v141 = (v0 + 1);
+		final boolean v143 = (v141 < 0);
+		int v144 = 0;
+		if (v143) {
+			v144 = (int) (0);
 		} else {
-			final int v154 = v110.length;
-			final boolean v155 = (v147 >= v154);
-			int v156 = 0;
-			if (v155) {
-				v156 = 0;
+			final boolean v149 = (v141 >= 3);
+			int v150 = 0;
+			if (v149) {
+				v150 = 0;
 			} else {
-				final int v162 = v110[v147];
-				v156 = v162;
+				final int v154 = v106[v141];
+				v150 = v154;
 			}
-			v150 = v156;
+			v144 = v150;
 		}
-		final long v164 = (((long) v150) * 100000000);
-		final long v165 = (v145 + v164);
-		return v165;
+		final long v156 = (((long) v144) * 100000000);
+		final long v157 = (v139 + v156);
+		return v157;
 	}
 
 }

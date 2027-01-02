@@ -7,17 +7,17 @@ export function genMain() {
 	const v3 = orotbl8323584ce0d308fb_Uint8Array;
 	let v5 = 0;
 	for (;; v5 = (v5 + 1)) {
-		if ((v5 < v3.length)) {
+		if ((v5 < 7)) {
 			console.log((String(v3[v5])));
 			continue;
 		}
 		break;
 	}
-	const v21 = orotbl281ca558946ab237_Uint8Array;
-	let v23 = 0;
-	for (;; v23 = (v23 + 1)) {
-		if ((v23 < v21.length)) {
-			console.log((String(v21[v23])));
+	const v19 = orotbl281ca558946ab237_Uint8Array;
+	let v21 = 0;
+	for (;; v21 = (v21 + 1)) {
+		if ((v21 < 5)) {
+			console.log((String(v19[v21])));
 			continue;
 		}
 		return;

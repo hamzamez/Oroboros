@@ -118,9 +118,10 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// nameless neither: that a call's writes have lost their names, read by the fits asked while the same compile goes on (prove.go)
 	// born neither: what the states of a program's function say, read while the same compile goes on (statename.go)
 	// unasked neither: how its kinds are sought, asked as it is made; nor onRung, asked of a definition's body by the same compile (bodies.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 53 {
+	// makes neither: what each table was made of, read as the function is typed, and an instance is stored typed (zeroKinds)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 54 {
 		// EndsAsked neither: the loops asked where they are defined, read while the same compile goes on (ends.go)
-		t.Errorf("Func has %d fields where the store was written for 53: store the new one (store.go) or say why not", n)
+		t.Errorf("Func has %d fields where the store was written for 54: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

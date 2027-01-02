@@ -12,17 +12,17 @@ export function genMain() {
 		continue;
 	}
 	console.log("report");
-	console.log(v5.length);
+	console.log(1000);
+	let v23 = 0;
 	let v24 = 0;
-	let v25 = 0;
-	for (;; v25 = (v25 + 1)) {
-		if ((v25 >= v5.length)) {
+	for (;; v24 = (v24 + 1)) {
+		if ((v24 >= 1000)) {
 			break;
 		}
-		v24 = (v24 + (v5[v25] * v5[v25]));
+		v23 = (v23 + (v5[v24] * v5[v24]));
 		continue;
 	}
-	console.log(v24);
+	console.log(v23);
 	return;
 }
 

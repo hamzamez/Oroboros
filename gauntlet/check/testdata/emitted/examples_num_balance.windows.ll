@@ -78,7 +78,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.8 = private unnamed_addr constant { i64, [22 x i8] } { i64 21, [22 x i8] c"C2H6 + O2 = CO2 + H2O\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"H2 = O2\00" }, align 8
 
-define internal { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } @"balanced~5b70fb3920"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1, ptr %v2, i64 range(i64 0, 140737488355320) %v3, ptr %v4, i64 range(i64 0, 145) %v5, ptr %v6, i64 range(i64 0, 145) %v7, ptr %v8, i64 range(i64 0, 145) %v9, ptr %v10) #0 {
+define internal { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } @"balanced~3b2f5fd6fa"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1, ptr %v2, i64 range(i64 0, 140737488355320) %v3, ptr %v4, i64 range(i64 0, 145) %v5, ptr %v6, i64 range(i64 0, 145) %v7, ptr %v8, i64 range(i64 0, 145) %v9, ptr %v10) #0 {
 entry:
   %.s12 = alloca ptr
   %.s18 = alloca ptr
@@ -207,7 +207,7 @@ entry:
   %v14 = extractvalue { i64, i64, i64, ptr, ptr } %.agg2, 2
   %v15 = extractvalue { i64, i64, i64, ptr, ptr } %.agg2, 3
   %v16 = extractvalue { i64, i64, i64, ptr, ptr } %.agg2, 4
-  %.agg4 = call { ptr, ptr, ptr } @"matrix.of~0a9538b986"(i64 %v12, i64 %v13, i64 %v3, ptr %v4, i64 %v5, ptr %v6, ptr %v16, i64 %v14)
+  %.agg4 = call { ptr, ptr, ptr } @"matrix.of~22af4db347"(i64 %v12, i64 %v13, i64 %v3, ptr %v4, i64 %v5, ptr %v6, ptr %v16, i64 %v14)
   %v17 = extractvalue { ptr, ptr, ptr } %.agg4, 0
   %v18 = extractvalue { ptr, ptr, ptr } %.agg4, 1
   %v19 = extractvalue { ptr, ptr, ptr } %.agg4, 2
@@ -1591,7 +1591,7 @@ entry:
   %.d49 = getelementptr inbounds i8, ptr %v11, i64 8
   %.e50 = getelementptr inbounds ptr, ptr %.d49, i64 %v23
   %v57 = load ptr, ptr %.e50
-  %.agg51 = call { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } @"balanced~5b70fb3920"(ptr %v57, ptr %v24, ptr %v25, i64 %v27, ptr %v26, i64 %v29, ptr %v28, i64 %v31, ptr %v30, i64 %v33, ptr %v32)
+  %.agg51 = call { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } @"balanced~3b2f5fd6fa"(ptr %v57, ptr %v24, ptr %v25, i64 %v27, ptr %v26, i64 %v29, ptr %v28, i64 %v31, ptr %v30, i64 %v33, ptr %v32)
   %v58 = extractvalue { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } %.agg51, 0
   %v59 = extractvalue { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } %.agg51, 1
   %v60 = extractvalue { ptr, ptr, ptr, i64, ptr, ptr, i64, ptr, i64 } %.agg51, 2
@@ -6012,7 +6012,7 @@ entry:
   ret ptr %v23
 }
 
-define internal { ptr, ptr, ptr } @"matrix.of~0a9538b986"(i64 range(i64 0, 13) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3, i64 range(i64 0, 145) %v4, ptr %v5, ptr nonnull dereferenceable(8) align 8 %v6, i64 range(i64 0, 12) %v7) #0 {
+define internal { ptr, ptr, ptr } @"matrix.of~22af4db347"(i64 range(i64 0, 13) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3, i64 range(i64 0, 145) %v4, ptr %v5, ptr nonnull dereferenceable(8) align 8 %v6, i64 range(i64 0, 12) %v7) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr

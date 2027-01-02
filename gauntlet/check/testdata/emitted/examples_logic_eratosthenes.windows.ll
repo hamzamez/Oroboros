@@ -37,79 +37,77 @@ entry:
 .head3:
   %v6 = load i64, ptr %.s5
   %v7 = load ptr, ptr %.s6
-  %v8 = load i64, ptr %v1
-  %v9 = icmp samesign sge i64 %v6, %v8
+  %v9 = icmp samesign sge i64 %v6, 100
   br i1 %v9, label %.then8, label %.else9
 .then8:
   store ptr %v7, ptr %.s10
   br label %.exit4
 .else9:
-  %v15 = add nuw nsw i64 %v6, 1
+  %v13 = add nuw nsw i64 %v6, 1
   %.d12 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v6
   %.b14 = load i8, ptr %.e13
-  %v16 = zext i8 %.b14 to i64
-  %v18 = icmp eq i64 %v16, 1
-  br i1 %v18, label %.then16, label %.else17
+  %v14 = zext i8 %.b14 to i64
+  %v16 = icmp eq i64 %v14, 1
+  br i1 %v16, label %.then16, label %.else17
 .then16:
-  %v22 = icmp eq i64 %v6, 2
-  %.sel20 = select i1 %v22, ptr @.str.0, ptr @.str.1
+  %v20 = icmp eq i64 %v6, 2
+  %.sel20 = select i1 %v20, ptr @.str.0, ptr @.str.1
   store ptr %.sel20, ptr %.s21
-  %v23 = load ptr, ptr %.s21
-  %v28 = call ptr @term.lang.text_add(ptr %v7, ptr %v23)
-  %v29 = call ptr @"lang.render~76824ee6fb"(i64 %v6)
-  %v30 = call ptr @term.lang.text_add(ptr %v28, ptr %v29)
-  %v31 = getelementptr i8, ptr %v29, i64 0
-  %v32 = getelementptr i8, ptr %v31, i64 0
-  %v33 = load i64, ptr %v31
-  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 1)
-  store ptr %v30, ptr %.s27
+  %v21 = load ptr, ptr %.s21
+  %v26 = call ptr @term.lang.text_add(ptr %v7, ptr %v21)
+  %v27 = call ptr @"lang.render~76824ee6fb"(i64 %v6)
+  %v28 = call ptr @term.lang.text_add(ptr %v26, ptr %v27)
+  %v29 = getelementptr i8, ptr %v27, i64 0
+  %v30 = getelementptr i8, ptr %v29, i64 0
+  %v31 = load i64, ptr %v29
+  %v33 = call i1 @term.lang.release(ptr %v30, i64 %v31, i64 1)
+  store ptr %v28, ptr %.s27
   br label %.join18
 .else17:
   store ptr %v7, ptr %.s27
   br label %.join18
 .join18:
-  %v19 = load ptr, ptr %.s27
-  store i64 %v15, ptr %.s5
-  store ptr %v19, ptr %.s6
+  %v17 = load ptr, ptr %.s27
+  store i64 %v13, ptr %.s5
+  store ptr %v17, ptr %.s6
   br label %.head3
 .exit4:
   %v5 = load ptr, ptr %.s10
-  %v37 = getelementptr i8, ptr %v1, i64 0
-  %v38 = load i64, ptr %v1
-  %v40 = call i1 @term.lang.release(ptr %v37, i64 %v38, i64 1)
+  %v35 = getelementptr i8, ptr %v1, i64 0
+  %v36 = load i64, ptr %v1
+  %v38 = call i1 @term.lang.release(ptr %v35, i64 %v36, i64 1)
   %.agg29 = call { ptr, i64 } @"win/print.print_str~2b0b762aca"(ptr %v5)
-  %v41 = extractvalue { ptr, i64 } %.agg29, 0
-  %v42 = extractvalue { ptr, i64 } %.agg29, 1
-  %v44 = call ptr @"sieve~ed193938bc"(i64 %v42, ptr %v41)
+  %v39 = extractvalue { ptr, i64 } %.agg29, 0
+  %v40 = extractvalue { ptr, i64 } %.agg29, 1
+  %v42 = call ptr @"sieve~ed193938bc"(i64 %v40, ptr %v39)
   store i64 2, ptr %.s34
   store i64 0, ptr %.s35
   br label %.head32
 .head32:
-  %v48 = load i64, ptr %.s34
-  %v49 = load i64, ptr %.s35
-  %v50 = load i64, ptr %v44
-  %v51 = icmp samesign sge i64 %v48, %v50
-  br i1 %v51, label %.then37, label %.else38
+  %v46 = load i64, ptr %.s34
+  %v47 = load i64, ptr %.s35
+  %v49 = icmp samesign sge i64 %v46, 1000000
+  br i1 %v49, label %.then37, label %.else38
 .then37:
-  store i64 %v49, ptr %.s39
+  store i64 %v47, ptr %.s39
   br label %.exit33
 .else38:
-  %v57 = add nuw nsw i64 %v48, 1
-  %.d41 = getelementptr inbounds i8, ptr %v44, i64 8
-  %.e42 = getelementptr inbounds i8, ptr %.d41, i64 %v48
+  %v53 = add nuw nsw i64 %v46, 1
+  %.d41 = getelementptr inbounds i8, ptr %v42, i64 8
+  %.e42 = getelementptr inbounds i8, ptr %.d41, i64 %v46
   %.b43 = load i8, ptr %.e42
-  %v58 = zext i8 %.b43 to i64
-  %v59 = add nuw nsw i64 %v49, %v58
-  store i64 %v57, ptr %.s34
-  store i64 %v59, ptr %.s35
+  %v54 = zext i8 %.b43 to i64
+  %v55 = add nuw nsw i64 %v47, %v54
+  store i64 %v53, ptr %.s34
+  store i64 %v55, ptr %.s35
   br label %.head32
 .exit33:
-  %v47 = load i64, ptr %.s39
-  %v60 = getelementptr i8, ptr %v44, i64 0
-  %v61 = load i64, ptr %v44
-  %v63 = call i1 @term.lang.release(ptr %v60, i64 %v61, i64 1)
-  %v64 = call i64 @"win/print.print_int~bbe5ab5219"(i64 %v47)
+  %v45 = load i64, ptr %.s39
+  %v56 = getelementptr i8, ptr %v42, i64 0
+  %v57 = load i64, ptr %v42
+  %v59 = call i1 @term.lang.release(ptr %v56, i64 %v57, i64 1)
+  %v60 = call i64 @"win/print.print_int~bbe5ab5219"(i64 %v45)
   ret void
 }
 

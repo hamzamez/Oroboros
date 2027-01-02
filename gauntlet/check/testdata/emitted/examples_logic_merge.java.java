@@ -8,35 +8,33 @@ public final class examples_logic_merge.java {
 		final byte[] v3 = orotbl8323584ce0d308fb_byte__;
 		int v5 = 0;
 		for (;; v5 = (v5 + 1)) {
-			final int v6 = v3.length;
-			final boolean v7 = (v5 < v6);
+			final boolean v7 = (v5 < 7);
 			if (v7) {
-				final int v10 = v3[v5];
-				final String v11 = (Long.toString(v10));
-				final String v13 = (v11.concat("\n"));
-				final byte[] v14 = (v13.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v15 = (java.lang.System.out);
-				final int v16 = v14.length;
-				v15.write(v14, 0, v16);
-				v15.flush();
+				final int v9 = v3[v5];
+				final String v10 = (Long.toString(v9));
+				final String v12 = (v10.concat("\n"));
+				final byte[] v13 = (v12.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				final java.io.PrintStream v14 = (java.lang.System.out);
+				final int v15 = v13.length;
+				v14.write(v13, 0, v15);
+				v14.flush();
 				continue;
 			}
 			break;
 		}
-		final byte[] v27 = orotbl281ca558946ab237_byte__;
-		int v29 = 0;
-		for (;; v29 = (v29 + 1)) {
-			final int v30 = v27.length;
-			final boolean v31 = (v29 < v30);
-			if (v31) {
-				final int v34 = v27[v29];
-				final String v35 = (Long.toString(v34));
-				final String v37 = (v35.concat("\n"));
-				final byte[] v38 = (v37.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v39 = (java.lang.System.out);
-				final int v40 = v38.length;
-				v39.write(v38, 0, v40);
-				v39.flush();
+		final byte[] v25 = orotbl281ca558946ab237_byte__;
+		int v27 = 0;
+		for (;; v27 = (v27 + 1)) {
+			final boolean v29 = (v27 < 5);
+			if (v29) {
+				final int v31 = v25[v27];
+				final String v32 = (Long.toString(v31));
+				final String v34 = (v32.concat("\n"));
+				final byte[] v35 = (v34.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				final java.io.PrintStream v36 = (java.lang.System.out);
+				final int v37 = v35.length;
+				v36.write(v35, 0, v37);
+				v36.flush();
 				continue;
 			}
 			break;

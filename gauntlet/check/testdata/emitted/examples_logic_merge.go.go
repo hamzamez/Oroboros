@@ -12,17 +12,17 @@ func GenMain() {
 	v3 := oroGentbl8323584ce0d308fb___byte[:]
 	var v5 int = 0
 	for ; ; v5 = (v5 + 1) {
-		if (v5 < len(v3)) {
+		if (v5 < 7) {
 			fmt.Println((strconv.Itoa(int(v3[v5]))))
 			continue
 		}
 		break
 	}
-	v21 := oroGentbl281ca558946ab237___byte[:]
-	var v23 int = 0
-	for ; ; v23 = (v23 + 1) {
-		if (v23 < len(v21)) {
-			fmt.Println((strconv.Itoa(int(v21[v23]))))
+	v19 := oroGentbl281ca558946ab237___byte[:]
+	var v21 int = 0
+	for ; ; v21 = (v21 + 1) {
+		if (v21 < 5) {
+			fmt.Println((strconv.Itoa(int(v19[v21]))))
 			continue
 		}
 		break

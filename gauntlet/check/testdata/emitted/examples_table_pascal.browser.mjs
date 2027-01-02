@@ -47,34 +47,34 @@ export function genMain() {
 	let v73 = 0;
 	let v74 = (BigInt(0));
 	for (;; v73 = (v73 + 1)) {
-		if ((v73 >= v46.length)) {
+		if ((v73 >= 101)) {
 			break;
 		}
 		v74 = ((v74 + v46[v73]));
 		continue;
 	}
 	console.log((String(v74)));
-	const v89 = new Array(201).fill(0n);
-	v89[0] = (BigInt(1));
-	let v96 = 1;
-	let v97 = v89;
-	for (;; v96 = (v96 + 1)) {
-		if ((v96 > 200)) {
+	const v87 = new Array(201).fill(0n);
+	v87[0] = (BigInt(1));
+	let v94 = 1;
+	let v95 = v87;
+	for (;; v94 = (v94 + 1)) {
+		if ((v94 > 200)) {
 			break;
 		}
-		let v103 = v96;
-		let v104 = v97;
-		for (;; v103 = (v103 + 1)) {
-			if (((v103 > 200) || (v103 < v96))) {
+		let v101 = v94;
+		let v102 = v95;
+		for (;; v101 = (v101 + 1)) {
+			if (((v101 > 200) || (v101 < v94))) {
 				break;
 			}
-			v104[v103] = ((v104[v103] + v104[(v103 - v96)]));
+			v102[v101] = ((v102[v101] + v102[(v101 - v94)]));
 			continue;
 		}
-		v97 = v104;
+		v95 = v102;
 		continue;
 	}
-	console.log((String(v97[200])));
+	console.log((String(v95[200])));
 	return;
 }
 

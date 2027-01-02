@@ -14,7 +14,7 @@ export function genRun(v0) {
 	let v29 = 0;
 	let v30 = 2166136261;
 	for (;; v29 = (v29 + 1)) {
-		if ((v29 < v6.length)) {
+		if ((v29 < 64)) {
 			v30 = ((((Math.imul(((v30 ^ v6[v29])), 16777619)) & 4294967295) >>> 0));
 			continue;
 		}

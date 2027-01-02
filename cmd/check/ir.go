@@ -325,7 +325,8 @@ func irPaths(source string) (layers, libs []string, err error) {
 // 10299: functions lent a table are compiled once (ADR 0336), and `os/host.argv`'s lengths are then owed in some 80 programs on windows, two or three each, with a few cells; json/tasks.oro and json/fleet.oro bring 45, a
 // reader's places as before; page/bounce.oro, written over, 11. The judge reads a table handed back as one as long, which took 65 away (jsonplaces-2027-01-02).
 // 10244: the judge reads past a table's reading to an assumption of it, and asks of the relations the one end of a range that its statement does not give (lentwalls-2027-01-02).
-const mostOwed = 10244
+// 10248: examples/io/roundtrip.oro reads its arguments by `os/host.argv` as a function of its own, whose lengths are owed as in the programs before it (valuerow-2027-01-02).
+const mostOwed = 10248
 
 func countEmittedN(outs []outcome) int {
 	n := 0

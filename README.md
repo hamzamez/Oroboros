@@ -183,20 +183,18 @@ rejected and why.
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
 
-**How much of each platform a program can reach**, measured by surveys that read each platform's own
-list of functions:
+**How much of each platform a program can call today**, each declaration checked against the platform's own
+source, headers or standard:
 
-| platform | declarable | callable today |
-|---|---:|---:|
-| Go's standard library | 88.2% | 61.0% |
-| the JDK | 81.6% | 61.0% |
-| Win32 | 91.2% | 45.1%, and 39.1% callable *and* linkable; up to 48.5% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
+| platform | declared |
+|---|---|
+| Go's standard library | 9,307 of 9,439 names, **98.6%**, in 171 packages ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)) |
+| the browser | every name that two engines have: 1,721 names, 8,833 members ([browser](gauntlet/results/browser-2026-12-24.md)) |
+| Windows | 8,399 functions and methods drafted from the SDK's headers, and 292 written by hand ([inlinearray](gauntlet/results/inlinearray-2027-01-01.md)) |
+| Android | none yet: its programs are to be class files, and the plain JVM stands in until they run |
 
-"Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
-9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-292 declarations are written by hand and 8,399 drafted from the SDK's headers, each checked
-against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
+A declaration says more than the platform's signature does: what its arguments must be, what it may throw or
+answer in place of a value, and whose a handle is, so a wrong call is refused while compiling.
 
 ## What is not built yet
 

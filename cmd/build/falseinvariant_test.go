@@ -1,9 +1,14 @@
 package build
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -30,4 +35,30 @@ func TestAFalseInvariantIsRefusedWhereItIsWritten(t *testing.T) {
 	}
 	withFault(t, &eval.PlantFalseInvariantUnasked, called, no, "go")
 	withFault(t, &eval.PlantFalseRemembered, called, no, "go") // found false before, by the first of these
+}
+
+// WHAT IS STAGED ONLY TO BE RUN ASKS NOTHING and reaches nothing. A first compile on Windows of a program that reads its arguments was told that what the library's `ReadFile` is given "was asked of nobody": a loop beside it had been run for its
+// invariant, and a second compile, which had the answer, was told nothing.
+func TestARunForInvariantsReachesNothing(t *testing.T) {
+	const src = "use io\nuse os\nexport fn main() () { io.print_int(len(os.Args())) }\n"
+	compile := func() error {
+		defer func(was bool, from int) { ir.NoCache, eval.CloseFrom = was, from }(ir.NoCache, eval.CloseFrom)
+		ir.NoCache, eval.CloseFrom = true, 0 // each call its body, which reached them
+		p := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return gen.Run(gen.Options{Target: "windows", Name: "p", Package: "main", Out: p + ".ll", Targets: "../../targets", Path: "../../lib", Src: p})
+	}
+	if err := compile(); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantRunReaches = true
+	defer func() { eval.PlantRunReaches = false }()
+	if err := compile(); err == nil || !strings.Contains(err.Error(), "asked of nobody") {
+		t.Errorf("PlantRunReaches: want a claim asked of nobody, and got %v", err)
+	}
 }

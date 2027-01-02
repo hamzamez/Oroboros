@@ -68,7 +68,7 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 			case ir.OCall:
 				// A LENDING VARIANT'S b′ is its lent buffer (emit/lend.go): the
 				// stores were in place, so the version is the same variable
-				if q := tg.Prims.At(s.Name); q.Lends() > 0 && q.LendArg+q.Lends() <= len(s.Args) && len(s.Res) >= q.Lends() {
+				if q := tg.Prims.At(s.Name); q.Lends() > 0 && !q.Program && q.LendArg+q.Lends() <= len(s.Args) && len(s.Res) >= q.Lends() {
 					k := q.Lends()
 					for i := 0; i < k; i++ {
 						p.Alias[s.Res[i]] = s.Args[q.LendArg+i]

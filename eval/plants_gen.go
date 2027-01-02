@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 583 planted faults, registered so that a memo can key on the active ones.
+// 587 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -281,11 +281,13 @@ func init() {
 		"PlantLemmaUnnamed":              &PlantLemmaUnnamed,
 		"PlantLentCallOpened":            &PlantLentCallOpened,
 		"PlantLentHandedUnnamed":         &PlantLentHandedUnnamed,
+		"PlantLentLeftApart":             &PlantLentLeftApart,
 		"PlantLentMapUnclaimed":          &PlantLentMapUnclaimed,
 		"PlantLentNameIsAfter":           &PlantLentNameIsAfter,
 		"PlantLentOneBuffer":             &PlantLentOneBuffer,
 		"PlantLentRecordUnread":          &PlantLentRecordUnread,
 		"PlantLentTableIsItsElement":     &PlantLentTableIsItsElement,
+		"PlantLentTableOpened":           &PlantLentTableOpened,
 		"PlantLentUnwritten":             &PlantLentUnwritten,
 		"PlantLentValueShared":           &PlantLentValueShared,
 		"PlantLentWholeLost":             &PlantLentWholeLost,
@@ -313,6 +315,7 @@ func init() {
 		"PlantLowerEndLost":              &PlantLowerEndLost,
 		"PlantMadeElementsUnsaid":        &PlantMadeElementsUnsaid,
 		"PlantMadeOfAPartUnread":         &PlantMadeOfAPartUnread,
+		"PlantMadeOfZeroOpened":          &PlantMadeOfZeroOpened,
 		"PlantMakerOwesNothing":          &PlantMakerOwesNothing,
 		"PlantMapCopyShares":             &PlantMapCopyShares,
 		"PlantMapEmptyInACallback":       &PlantMapEmptyInACallback,
@@ -470,6 +473,7 @@ func init() {
 		"PlantRunNeedsEveryValue":        &PlantRunNeedsEveryValue,
 		"PlantRunNotFinal":               &PlantRunNotFinal,
 		"PlantRunOnTheTarget":            &PlantRunOnTheTarget,
+		"PlantRunReaches":                &PlantRunReaches,
 		"PlantRunUndecidedIsFalse":       &PlantRunUndecidedIsFalse,
 		"PlantRunWithoutBudget":          &PlantRunWithoutBudget,
 		"PlantSaidOfAnySize":             &PlantSaidOfAnySize,

@@ -50,6 +50,7 @@ func (b *Builder) Clone() *Builder {
 	}
 	l.decl = c.decl
 	c.rows, c.forClaim, c.sorts, c.copies = maps.Clone(b.rows), maps.Clone(b.forClaim), slices.Clone(b.sorts), nil
+	c.lent = maps.Clone(b.lent)
 	c.l = &l
 	return &c
 }

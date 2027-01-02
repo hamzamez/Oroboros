@@ -41,7 +41,9 @@ func (p *Program) invariantsRun() {
 			msg := ""
 			run := func() bool {
 				InvariantsRun.Inc()
-				defer p.led.apart()()
+				if p.led != nil && !PlantRunReaches { // it asks nothing, and reaches nothing that is to be asked
+					defer p.led.back(p.led.at())
+				}
 				f, err := p.stagedAtUnknowns(n)
 				if err == nil {
 					msg = ir.RunFalse(p.Target, f, func(c *ir.Claim) bool { return strings.HasPrefix(c.Say, core.LoopInvariantDef) })
@@ -57,3 +59,6 @@ func (p *Program) invariantsRun() {
 		})
 	}
 }
+
+// PlantRunReaches has what is run for its invariants reach what it calls, as code that runs does (TestARunForInvariantsReachesNothing).
+var PlantRunReaches bool

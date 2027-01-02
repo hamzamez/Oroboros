@@ -23,7 +23,8 @@ type Builder struct {
 	sorts    []sortClaim // that a value is of a kind (sorts.go)
 	forClaim map[V]bool  // what is read for a claim alone (reread.go)
 	rows     map[V][]string
-	copies   *Copies // the definitions' bodies in what it makes (copies.go)
+	lent     map[V]bool // a function's parameters that are lent it to be written (Lent)
+	copies   *Copies    // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -49,16 +50,27 @@ func (b *Builder) Next() V { return V(b.l.nv) }
 func (b *Builder) Declared(v V) string { return b.decl[v] }
 
 func (b *Builder) Declare(v V, ty string) {
+	if t, table := strings.CutPrefix(ty, "array "); table && b.lent[v] {
+		ty = "buffer " + t
+	}
 	if ty != "" {
 		b.decl[v] = ty
 	}
 }
 
+// Lent says that v, a parameter, is a buffer the function is lent: a table its type is declared of is one still written.
+func (b *Builder) Lent(v V) {
+	if b.lent == nil {
+		b.lent = map[V]bool{}
+	}
+	b.lent[v] = true
+	b.Redeclare(v, b.decl[v])
+}
+
 // Redeclare is v of ty again, of no declared type where ty is "".
 func (b *Builder) Redeclare(v V, ty string) {
-	if delete(b.decl, v); ty != "" {
-		b.decl[v] = ty
-	}
+	delete(b.decl, v)
+	b.Declare(v, ty)
 }
 
 // Rows says v is a table of products whose components are in these sets, side by side.

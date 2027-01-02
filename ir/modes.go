@@ -173,8 +173,19 @@ func (c *relCtx) callModes(s *Stmt, at loc, m *modes, all func(mode), first func
 				m.args[j].mode = keeps
 			}
 		}
+		lent := p.Lends()
+		if p.LendArg+lent > len(s.Args) || lent > len(s.Res) || PlantLentToABodyBorrowed {
+			lent = 0
+		}
+		for k := 0; k < lent; k++ { // WHAT A BODY IS LENT TO WRITE IT ANSWERS FIRST, and the storage is the answer's (ADR 0336), as a host's statement's is below
+			a := p.LendArg + k
+			m.args[a] = operand{takes, s.Res[k]}
+			if d, ok := c.def[c.rootOf(s.Args[a])]; ok && !PlantLentAgainLost && c.loopBetween(d.r, at) {
+				m.args[a].mode = passesOn
+			}
+		}
 		for k, v := range s.Res {
-			if c.table(v) && (!isText(v) || k < len(p.Made) && p.Made[k] && !PlantAnsweredTextsUnowned) {
+			if k >= lent && c.table(v) && (!isText(v) || k < len(p.Made) && p.Made[k] && !PlantAnsweredTextsUnowned) {
 				m.made = append(m.made, v)
 			}
 		}
@@ -284,6 +295,9 @@ func ownMessages(tg *emit.Target) bool {
 
 // PlantMessageKept has a message hold what it holds for good, as before (TestWhatAMessageHoldsIsGivenBack).
 var PlantMessageKept bool
+
+// PlantLentToABodyBorrowed gives a table back after the last reading of what it was before a body wrote it (TestABodyLentATableIsCompiledOnce).
+var PlantLentToABodyBorrowed bool
 
 // PlantLentAgainLost leaves such a buffer to nobody, never given back (TestATableLentAtEachEntryDiesOnce).
 var PlantLentAgainLost bool

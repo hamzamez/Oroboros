@@ -35,6 +35,8 @@ type body struct {
 	params     []ir.V
 	val        Val // what it answers, over outs
 	outs       []ir.V
+	lent       int    // how many buffers it is lent: its first parameters, whose last versions are its first answers (Prim.Lends)
+	at         []int  // of each value of val, in remade's order, which of outs it is
 	bad        string // why its calls are not closed
 	kinds      []string
 	answers    []string
@@ -637,7 +639,7 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 		}
 	}
 	// A PLACE THAT IT IS LENT is what the place holds, given, and what is left in it, answered: `x ∈ T inout` is T → T × R (ADR 0335, 0336). A place that holds a table or a map is not, whose storage the body would write.
-	lent, places := e.modes(f.def, f), []place(nil)
+	lent, places, buffers := e.modes(f.def, f), []place(nil), false
 	for i := range as {
 		if lent == nil || !lent(i) {
 			continue
@@ -652,9 +654,10 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 		if places == nil {
 			as = slices.Clone(as)
 		}
-		if as[i] = e.read(p); !noStorage(as[i]) {
+		if as[i] = e.read(p); !lendable(as[i]) {
 			return nil, false
 		}
+		buffers = buffers || holdsTable(as[i])
 		places = append(places, p)
 	}
 	open := false
@@ -664,13 +667,20 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 		k.WriteString(f.def)
 		vs = make([]Val, len(as))
 		for i, a := range as {
-			if vs[i], ok = e.asGiven(read(a, &open), whole); !ok {
+			if lent == nil || !lent(i) {
+				a = read(a, &open)
+			}
+			if vs[i], ok = e.asGiven(a, whole); !ok {
 				return
 			}
 			k.WriteString("|")
-			if _, ok = e.remade(vs[i], &k, func(d dyn) dyn { args = append(args, e.name(d.v)); return d }); !ok {
+			if _, ok = e.remade(vs[i], &k, func(d dyn) dyn { args = append(args, d.v); return d }); !ok {
 				return
 			}
+		}
+		args, _, _ = lentFirst(args, buffersIn(vs))
+		for i, v := range args {
+			args[i] = e.name(v)
 		}
 		return k.String(), vs, args, true
 	}
@@ -702,7 +712,7 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 			trace("closed: %s is staged at its calls: %s", f.def, b.bad)
 		}
 	}
-	if b.bad != "" || e.cur.closed || open && holdsTable(b.val) && !PlantOpenTableAnswered {
+	if b.bad != "" || e.cur.closed || open && (holdsTable(b.val) || buffers) && !PlantOpenTableAnswered { // what it writes of one it may read of the other
 		return nil, false
 	}
 	// A CALL OF CONSTANTS, of a body that does nothing but answer, is a value: worked out where it stands, as it is where nothing is closed
@@ -714,7 +724,7 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	res := e.b.Call(e.cur.Region, b.name, e.tg.Prims.At(b.name), args)
 	i := 0
 	v, _ := e.remade(b.val, nil, func(d dyn) dyn {
-		r := dyn{res[i]}
+		r := dyn{res[b.at[i]]}
 		e.knows(r.v, b.e, d.v)
 		i++
 		return r
@@ -722,7 +732,7 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	if len(places) > 0 {
 		t := v.(tup)
 		for i, p := range places {
-			e.write(p, t.vs[i])
+			e.write(p, e.versions(e.read(p), t.vs[i]))
 		}
 		v = t.vs[len(places)]
 	}
@@ -732,17 +742,106 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 // PlantLentCallOpened stages a body at each call that lends it a place, as before (TestABodyLentAPlaceIsCompiledOnce).
 var PlantLentCallOpened bool
 
-// noStorage says v has no storage in it: numbers, texts, truth values and variants of them.
-func noStorage(v Val) bool {
+// lendable says v is of numbers, texts, truth values, variants and buffers.
+func lendable(v Val) bool {
 	switch a := v.(type) {
 	case dyn, lit, num:
 		return true
+	case tab:
+		return a.live && !a.strided && !PlantLentTableOpened
 	case rec:
-		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !noStorage(x) })
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !lendable(x) })
 	case tup:
-		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !noStorage(x) })
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !lendable(x) })
 	}
 	return false
+}
+
+// PlantLentLeftApart has a table a body is lent be of one set as it is given and of another as it is left.
+var PlantLentLeftApart bool
+
+// PlantLentTableOpened stages a body at each call that lends it a table.
+var PlantLentTableOpened bool
+
+// buffersIn is each buffer in vs, a table of products one for each of its columns.
+func buffersIn(vs []Val) (out []ir.V) {
+	for _, v := range vs {
+		switch a := v.(type) {
+		case tab:
+			if a.live {
+				for _, c := range a.cols {
+					out = append(out, c.(dyn).v)
+				}
+			}
+		case rec:
+			out = append(out, buffersIn(a.vs)...)
+		case tup:
+			out = append(out, buffersIn(a.vs)...)
+		}
+	}
+	return
+}
+
+// lentFirst is vs with those of first before the others, and where each went; false where one of first is none of vs, or is twice there.
+func lentFirst(vs, first []ir.V) (out []ir.V, at []int, ok bool) {
+	at = make([]int, len(vs))
+	out, ok = slices.Clone(first), true
+	for _, v := range first {
+		n := 0
+		for _, x := range vs {
+			if x == v {
+				n++
+			}
+		}
+		ok = ok && n == 1
+	}
+	for i, v := range vs {
+		if j := slices.Index(first, v); j >= 0 {
+			at[i] = j
+			continue
+		}
+		at[i] = len(out)
+		out = append(out, v)
+	}
+	return
+}
+
+// placed is vs with each where at says it went.
+func placed(vs []string, at []int) []string {
+	out := make([]string, len(vs))
+	for i, v := range vs {
+		out[at[i]] = v
+	}
+	return out
+}
+
+// versions is now with each buffer of it the next version of was's.
+func (e *ev) versions(was, now Val) Val {
+	each := func(ws, ns []Val) []Val {
+		out := slices.Clone(ns)
+		for i := range ns {
+			if i < len(ws) && len(ws) == len(ns) {
+				out[i] = e.versions(ws[i], ns[i])
+			}
+		}
+		return out
+	}
+	switch n := now.(type) {
+	case tab:
+		if w, ok := was.(tab); ok && w.live && n.live {
+			return e.version(w, n)
+		}
+	case rec:
+		if w, ok := was.(rec); ok {
+			return rec{n.labels, each(w.vs, n.vs)}
+		}
+	case tup:
+		if w, ok := was.(tup); ok {
+			n.vs = each(w.vs, n.vs)
+			return n
+		}
+	}
+	return now
 }
 
 // heldNotes are how many operations a function has in the unsigned word and past every word: the program's are its functions' together, said once.
@@ -1025,13 +1124,16 @@ func (e *ev) remade(v Val, key *strings.Builder, to func(dyn) dyn) (Val, bool) {
 		say("]")
 		return a, true
 	case tab:
-		if a.live || a.strided || !shapeKept(a.shape) {
+		if a.strided || !shapeKept(a.shape) {
 			return nil, false
 		}
-		say("[%s %d ", kind(a.shape), len(a.cols))
+		if a.live { // one that is lent (closedCall), and never one that is read
+			say("lent ")
+		}
+		say("[%s %v %d ", kind(a.shape), unsaid(a.shape), len(a.cols))
 		cols, ok := each(a.cols)
 		say("]")
-		return tab{shape: unsaid(a.shape), cols: cols}, ok
+		return tab{shape: unsaid(a.shape), cols: cols, live: a.live}, ok
 	}
 	return nil, false
 }
@@ -1040,7 +1142,7 @@ func (e *ev) remade(v Val, key *strings.Builder, to func(dyn) dyn) (Val, bool) {
 func shapeKept(v Val) bool { // of leaves nothing is said of, a buffer's own (unfoundOf) among them
 	switch a := v.(type) {
 	case dyn:
-		return unfound(a.v)
+		return unfound(a.v) || madeLeaf(a.v) && !PlantMadeOfZeroOpened
 	case tup:
 		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !shapeKept(x) })
 	case rec:
@@ -1050,6 +1152,9 @@ func shapeKept(v Val) bool { // of leaves nothing is said of, a buffer's own (un
 	}
 	return false
 }
+
+// PlantMadeOfZeroOpened stages a body at each call that is given a table made of zeros.
+var PlantMadeOfZeroOpened bool
 
 // unsaid is a shape of leaves of no buffer.
 func unsaid(v Val) Val {
@@ -1062,6 +1167,9 @@ func unsaid(v Val) Val {
 	}
 	switch a := v.(type) {
 	case dyn:
+		if madeLeaf(a.v) { // of a buffer made of a zero its kind, which is known
+			return a
+		}
 		return dyn{-1}
 	case tup:
 		a.vs = of(a.vs)
@@ -1145,6 +1253,13 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	in := make([]Val, len(as))
 	sig := e.p.Sigs[f.def]
 	b.ensured = sig != nil && sig.Ensures != nil
+	lent := e.modes(f.def, f)
+	saidAt := func(i int) string {
+		if t := lentSet(sig.Params[i].Type); t != "" && lent != nil && lent(i) {
+			return t
+		}
+		return sig.Params[i].Type
+	}
 	for i, a := range as {
 		in[i], _ = o.remade(a, nil, func(d dyn) dyn {
 			v := e.b.Fresh()
@@ -1161,12 +1276,12 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			e.nameBound(d.v, f.lam.Params[i])
 			if sig != nil && len(sig.Params) == len(as) { // owed at each call, and so known here (header)
 				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
-				b.said[len(b.params)-1] = p.denotes(sig.Params[i].Type)
+				b.said[len(b.params)-1] = p.denotes(saidAt(i))
 			}
 		} else if !ok && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid && !(table && PlantTablesSetUnsaid) {
 			// A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is: what a body was told of one was widened to the word while the claims it was proven by were still taken for proven: the
 			// function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-27)
-			said := p.saidOf(in[i], p.denotes(sig.Params[i].Type), false)
+			said := p.saidOf(in[i], p.denotes(saidAt(i)), false)
 			b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
 			if from := len(b.params) - len(said); from >= 0 {
 				for j, t := range said {
@@ -1177,6 +1292,17 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	}
 	for _, v := range in {
 		e.oneLength(v)
+	}
+	buffers := buffersIn(in)
+	b.lent = len(buffers)
+	order, at, _ := lentFirst(b.params, buffers)
+	if b.said != nil {
+		b.said = append(b.said, make([]string, len(order)-len(b.said))...)
+		b.said = placed(b.said, at)
+	}
+	b.params = order
+	for _, v := range buffers {
+		e.b.Lent(v)
 	}
 	e.places(f.def, f, in)
 	e.given(f.def, in)
@@ -1199,13 +1325,13 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	var backSaid []string
 	for i, x := range in {
 		if _, is := x.(place); is && ok {
-			if x, ok = e.asGiven(e.settled(e.read(x)), false); !ok {
+			if x, ok = e.asGiven(e.read(x), false); !ok {
 				break
 			}
 			back = append(back, x)
 			said := ""
 			if sig != nil && len(sig.Params) == len(as) {
-				said = p.denotes(core.CellElem(sig.Params[i].Type))
+				said = p.denotes(saidAt(i))
 			}
 			backSaid = append(backSaid, p.saidOf(x, said, false)...)
 		}
@@ -1219,6 +1345,18 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	}
 	if !ok {
 		b.bad = "what it answers is " + kind(v)
+		return
+	}
+	left := buffersIn(back)
+	b.outs, b.at, ok = lentFirst(b.outs, left)
+	if ok = ok && len(left) == len(buffers); ok && len(left) > 0 {
+		l := ir.LineageOf(b.region.Region, func(v ir.V) (ir.V, bool) { was, ok := e.versionOf[v]; return was, ok })
+		for i, v := range left {
+			ok = ok && l.Version(v, buffers[i])
+		}
+	}
+	if !ok {
+		b.bad = "it leaves another table in a place it is lent"
 		return
 	}
 	if len(b.outs) == 0 {
@@ -1239,11 +1377,14 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			}
 			parts = append(backSaid, parts...)
 		}
+		if len(parts) == len(b.at) {
+			parts = placed(parts, b.at)
+		}
 		if len(parts) == len(b.outs) {
 			for j, x := range b.outs {
 				b.says = append(b.says, p.denotes(parts[j]))
 				switch t := b.says[j]; {
-				case t == "":
+				case t == "" || j < b.lent:
 				case strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int":
 					e.b.Declare(x, t)
 				case e.b.Declared(x) == "" && ir.HostSet(p.Target, t) && !PlantAnswersHostSetUnsaid: // which of the host's sets hold a file and a reader both is its header's to say
@@ -1276,6 +1417,9 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		}
 	}
 	q.Body = true
+	if b.lent > 0 {
+		q.LendOf, q.LendN = b.name, b.lent
+	}
 	p.Target.SetPrim(b.name, q)
 	for i := range b.region.Stmts { // as its header says
 		if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivesNew && s.Claim.Held == 0 {
@@ -1851,6 +1995,16 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 				y, grew = ir.JoinSets(p.Target, s.long[j], lens[j], s.grew)
 				s.long[j], anew = y, anew || grew
 			}
+		}
+		// A TABLE LENT IS GIVEN AND LEFT IN ONE STORAGE: the two are of one set, the least that holds both
+		for j := 0; j < g.lent && !PlantLentLeftApart; j++ {
+			y, grew := ir.JoinSets(p.Target, s.given[j], s.answers[j], s.grew)
+			if s.given[j] = y; grew {
+				s.grew++
+				s.dirty = true
+			}
+			y, grew = ir.JoinSets(p.Target, s.answers[j], s.given[j], s.grew)
+			s.answers[j], anew = y, anew || grew
 		}
 		if anew {
 			for h := range s.from {

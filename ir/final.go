@@ -355,7 +355,7 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 						union(s.Res[i], s.Args[p.LendArg+i])
 					}
 					for j, a := range s.Args {
-						if (j < p.LendArg || j >= p.LendArg+k) && j < len(p.Args) {
+						if (j < p.LendArg || j >= p.LendArg+k || p.Program && !PlantLentToABodyUnfixed) && j < len(p.Args) { // and a body, whose header says what it reads and writes, does
 							fix(a, p.Args[j])
 						}
 					}
@@ -694,7 +694,7 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 					continue
 				}
 				for j, v := range s.Res {
-					if s.Op == OCall && j < tg.Prims.At(s.Name).Lends() {
+					if q := tg.Prims.At(s.Name); s.Op == OCall && j < q.Lends() && (!q.Program || PlantLentToABodyUnfixed) {
 						continue // b′: the lent buffer's own class, its stores the λ's
 					}
 					if isTable(v) && !(s.Op == OCall && tg.Prims.At(s.Name).Kind == "stmt") {
@@ -1331,3 +1331,6 @@ var PlantConflictUnsaid bool
 
 // PlantCellTableFree lets a table put in a cell be held as its own entries let it, a []byte at the host's *[]int (TestACellsTableIsItsOwn).
 var PlantCellTableFree bool
+
+// PlantLentToABodyUnfixed has a table lent to a body keep the set its own function gives it, where the two share one storage (TestABodyLentATableIsCompiledOnce).
+var PlantLentToABodyUnfixed bool

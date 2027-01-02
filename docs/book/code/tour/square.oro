@@ -1,8 +1,0 @@
-use io
-
-export fn square(n ∈ Int) (Int) { n * n }
-
-export fn main() {
-    io.print_int(square(12))
-    io.print_int(square(10000000000))
-}
